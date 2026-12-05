@@ -4,10 +4,6 @@ Steph Prime · illustrated discussion draft · rebuilt 2 December 2026
 
 **[Read or download the six-page PDF](damage-propagation.pdf)** · **[Download the companion ZIP](companion.zip)** · [Editorial proposal](editorial-proposal.md) · [Verification record](verification.md)
 
-On a phone, open the PDF link and use GitHub's **Download raw file** button if the inline preview is unavailable. Everything here is committed to the repository; these are not temporary chat-workspace links.
-
-This rebuild preserves the approved direction: a direct title, no subtitle, square cells, the complete interval proof in the main text, a glossary, two short sourced quotations, and a precise account of what Lean certifies. It is a reconstruction of the November draft, not a byte-for-byte recovery of the former PDF or ZIP.
-
 ## Two sets, two experiments
 
 Flip exactly one initial bit in an elementary cellular automaton on the infinite line.
