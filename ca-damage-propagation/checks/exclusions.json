@@ -1,0 +1,1122 @@
+{
+  "1": {
+    "depth": 2,
+    "source": 2,
+    "word": "00000"
+  },
+  "2": {
+    "depth": 2,
+    "source": 3,
+    "word": "00011"
+  },
+  "3": {
+    "depth": 2,
+    "source": 1,
+    "word": "00000"
+  },
+  "5": {
+    "depth": 2,
+    "source": 2,
+    "word": "00000"
+  },
+  "6": {
+    "depth": 2,
+    "source": 2,
+    "word": "00111"
+  },
+  "7": {
+    "depth": 2,
+    "source": 2,
+    "word": "10110"
+  },
+  "9": {
+    "depth": 2,
+    "source": 1,
+    "word": "00001"
+  },
+  "10": {
+    "depth": 2,
+    "source": 2,
+    "word": "00101"
+  },
+  "11": {
+    "depth": 2,
+    "source": 1,
+    "word": "00010"
+  },
+  "12": {
+    "depth": 2,
+    "source": 1,
+    "word": "01100"
+  },
+  "13": {
+    "depth": 2,
+    "source": 2,
+    "word": "00010"
+  },
+  "14": {
+    "depth": 2,
+    "source": 3,
+    "word": "00010"
+  },
+  "16": {
+    "depth": 2,
+    "source": 2,
+    "word": "10100"
+  },
+  "17": {
+    "depth": 2,
+    "source": 3,
+    "word": "00000"
+  },
+  "18": {
+    "depth": 2,
+    "source": 2,
+    "word": "00010"
+  },
+  "19": {
+    "depth": 2,
+    "source": 2,
+    "word": "00001"
+  },
+  "20": {
+    "depth": 2,
+    "source": 3,
+    "word": "11010"
+  },
+  "21": {
+    "depth": 2,
+    "source": 2,
+    "word": "01101"
+  },
+  "22": {
+    "depth": 2,
+    "source": 1,
+    "word": "00100"
+  },
+  "23": {
+    "depth": 2,
+    "source": 2,
+    "word": "00010"
+  },
+  "24": {
+    "depth": 2,
+    "source": 1,
+    "word": "00110"
+  },
+  "25": {
+    "depth": 2,
+    "source": 3,
+    "word": "00000"
+  },
+  "26": {
+    "depth": 2,
+    "source": 2,
+    "word": "00111"
+  },
+  "27": {
+    "depth": 2,
+    "source": 2,
+    "word": "00001"
+  },
+  "28": {
+    "depth": 2,
+    "source": 1,
+    "word": "01100"
+  },
+  "29": {
+    "depth": 2,
+    "source": 1,
+    "word": "01100"
+  },
+  "30": {
+    "depth": 2,
+    "source": 3,
+    "word": "00010"
+  },
+  "31": {
+    "depth": 2,
+    "source": 2,
+    "word": "01001"
+  },
+  "32": {
+    "depth": 2,
+    "source": 2,
+    "word": "10001"
+  },
+  "33": {
+    "depth": 2,
+    "source": 1,
+    "word": "00001"
+  },
+  "34": {
+    "depth": 2,
+    "source": 3,
+    "word": "00011"
+  },
+  "35": {
+    "depth": 3,
+    "source": 4,
+    "word": "0110001"
+  },
+  "37": {
+    "depth": 2,
+    "source": 2,
+    "word": "00000"
+  },
+  "38": {
+    "depth": 2,
+    "source": 2,
+    "word": "00111"
+  },
+  "39": {
+    "depth": 2,
+    "source": 3,
+    "word": "01011"
+  },
+  "40": {
+    "depth": 2,
+    "source": 2,
+    "word": "01001"
+  },
+  "41": {
+    "depth": 2,
+    "source": 1,
+    "word": "00001"
+  },
+  "42": {
+    "depth": 2,
+    "source": 2,
+    "word": "00111"
+  },
+  "43": {
+    "depth": 2,
+    "source": 3,
+    "word": "00111"
+  },
+  "44": {
+    "depth": 2,
+    "source": 1,
+    "word": "01100"
+  },
+  "45": {
+    "depth": 2,
+    "source": 3,
+    "word": "00001"
+  },
+  "46": {
+    "depth": 2,
+    "source": 2,
+    "word": "00001"
+  },
+  "47": {
+    "depth": 2,
+    "source": 1,
+    "word": "11101"
+  },
+  "48": {
+    "depth": 2,
+    "source": 1,
+    "word": "11000"
+  },
+  "49": {
+    "depth": 3,
+    "source": 2,
+    "word": "1000110"
+  },
+  "50": {
+    "depth": 2,
+    "source": 2,
+    "word": "00010"
+  },
+  "52": {
+    "depth": 2,
+    "source": 1,
+    "word": "11010"
+  },
+  "53": {
+    "depth": 2,
+    "source": 2,
+    "word": "01111"
+  },
+  "55": {
+    "depth": 2,
+    "source": 2,
+    "word": "01110"
+  },
+  "56": {
+    "depth": 2,
+    "source": 1,
+    "word": "00110"
+  },
+  "58": {
+    "depth": 2,
+    "source": 2,
+    "word": "00100"
+  },
+  "59": {
+    "depth": 3,
+    "source": 4,
+    "word": "0001110"
+  },
+  "61": {
+    "depth": 2,
+    "source": 2,
+    "word": "11001"
+  },
+  "62": {
+    "depth": 2,
+    "source": 1,
+    "word": "00001"
+  },
+  "63": {
+    "depth": 2,
+    "source": 1,
+    "word": "11100"
+  },
+  "65": {
+    "depth": 2,
+    "source": 2,
+    "word": "10000"
+  },
+  "66": {
+    "depth": 2,
+    "source": 3,
+    "word": "00011"
+  },
+  "67": {
+    "depth": 2,
+    "source": 1,
+    "word": "00000"
+  },
+  "68": {
+    "depth": 2,
+    "source": 3,
+    "word": "00110"
+  },
+  "69": {
+    "depth": 2,
+    "source": 2,
+    "word": "01000"
+  },
+  "70": {
+    "depth": 2,
+    "source": 3,
+    "word": "00110"
+  },
+  "71": {
+    "depth": 2,
+    "source": 3,
+    "word": "00110"
+  },
+  "72": {
+    "depth": 2,
+    "source": 2,
+    "word": "00010"
+  },
+  "73": {
+    "depth": 2,
+    "source": 3,
+    "word": "00011"
+  },
+  "74": {
+    "depth": 2,
+    "source": 2,
+    "word": "00101"
+  },
+  "75": {
+    "depth": 2,
+    "source": 3,
+    "word": "01110"
+  },
+  "76": {
+    "depth": 2,
+    "source": 1,
+    "word": "01110"
+  },
+  "77": {
+    "depth": 2,
+    "source": 2,
+    "word": "00010"
+  },
+  "78": {
+    "depth": 2,
+    "source": 3,
+    "word": "00010"
+  },
+  "79": {
+    "depth": 2,
+    "source": 2,
+    "word": "01000"
+  },
+  "80": {
+    "depth": 2,
+    "source": 2,
+    "word": "10100"
+  },
+  "81": {
+    "depth": 2,
+    "source": 3,
+    "word": "01000"
+  },
+  "82": {
+    "depth": 2,
+    "source": 3,
+    "word": "00011"
+  },
+  "83": {
+    "depth": 2,
+    "source": 1,
+    "word": "00101"
+  },
+  "84": {
+    "depth": 2,
+    "source": 1,
+    "word": "01000"
+  },
+  "86": {
+    "depth": 2,
+    "source": 1,
+    "word": "01000"
+  },
+  "87": {
+    "depth": 2,
+    "source": 2,
+    "word": "10010"
+  },
+  "88": {
+    "depth": 2,
+    "source": 2,
+    "word": "00010"
+  },
+  "89": {
+    "depth": 2,
+    "source": 1,
+    "word": "01110"
+  },
+  "91": {
+    "depth": 2,
+    "source": 2,
+    "word": "01010"
+  },
+  "92": {
+    "depth": 2,
+    "source": 1,
+    "word": "01000"
+  },
+  "93": {
+    "depth": 2,
+    "source": 2,
+    "word": "00010"
+  },
+  "94": {
+    "depth": 2,
+    "source": 3,
+    "word": "00010"
+  },
+  "95": {
+    "depth": 2,
+    "source": 2,
+    "word": "10101"
+  },
+  "96": {
+    "depth": 2,
+    "source": 2,
+    "word": "10001"
+  },
+  "97": {
+    "depth": 2,
+    "source": 2,
+    "word": "01101"
+  },
+  "98": {
+    "depth": 2,
+    "source": 3,
+    "word": "00011"
+  },
+  "100": {
+    "depth": 2,
+    "source": 3,
+    "word": "00110"
+  },
+  "101": {
+    "depth": 2,
+    "source": 1,
+    "word": "10000"
+  },
+  "103": {
+    "depth": 2,
+    "source": 3,
+    "word": "01111"
+  },
+  "104": {
+    "depth": 2,
+    "source": 2,
+    "word": "00010"
+  },
+  "106": {
+    "depth": 2,
+    "source": 2,
+    "word": "01000"
+  },
+  "107": {
+    "depth": 2,
+    "source": 1,
+    "word": "01000"
+  },
+  "109": {
+    "depth": 2,
+    "source": 2,
+    "word": "00100"
+  },
+  "110": {
+    "depth": 2,
+    "source": 2,
+    "word": "00001"
+  },
+  "111": {
+    "depth": 2,
+    "source": 1,
+    "word": "11110"
+  },
+  "112": {
+    "depth": 2,
+    "source": 1,
+    "word": "11100"
+  },
+  "113": {
+    "depth": 2,
+    "source": 1,
+    "word": "00010"
+  },
+  "114": {
+    "depth": 2,
+    "source": 3,
+    "word": "00011"
+  },
+  "115": {
+    "depth": 3,
+    "source": 2,
+    "word": "0111000"
+  },
+  "116": {
+    "depth": 2,
+    "source": 1,
+    "word": "01000"
+  },
+  "117": {
+    "depth": 2,
+    "source": 3,
+    "word": "10111"
+  },
+  "118": {
+    "depth": 2,
+    "source": 3,
+    "word": "00111"
+  },
+  "119": {
+    "depth": 2,
+    "source": 3,
+    "word": "00111"
+  },
+  "120": {
+    "depth": 2,
+    "source": 2,
+    "word": "00010"
+  },
+  "121": {
+    "depth": 2,
+    "source": 1,
+    "word": "00010"
+  },
+  "122": {
+    "depth": 2,
+    "source": 2,
+    "word": "00100"
+  },
+  "123": {
+    "depth": 2,
+    "source": 3,
+    "word": "01111"
+  },
+  "124": {
+    "depth": 2,
+    "source": 1,
+    "word": "01000"
+  },
+  "125": {
+    "depth": 2,
+    "source": 2,
+    "word": "01111"
+  },
+  "126": {
+    "depth": 2,
+    "source": 1,
+    "word": "00001"
+  },
+  "127": {
+    "depth": 2,
+    "source": 2,
+    "word": "01111"
+  },
+  "128": {
+    "depth": 2,
+    "source": 1,
+    "word": "10111"
+  },
+  "129": {
+    "depth": 2,
+    "source": 1,
+    "word": "00001"
+  },
+  "130": {
+    "depth": 2,
+    "source": 3,
+    "word": "00011"
+  },
+  "131": {
+    "depth": 2,
+    "source": 1,
+    "word": "00010"
+  },
+  "132": {
+    "depth": 2,
+    "source": 3,
+    "word": "00111"
+  },
+  "133": {
+    "depth": 2,
+    "source": 2,
+    "word": "00010"
+  },
+  "134": {
+    "depth": 2,
+    "source": 1,
+    "word": "00110"
+  },
+  "135": {
+    "depth": 2,
+    "source": 2,
+    "word": "00110"
+  },
+  "136": {
+    "depth": 2,
+    "source": 3,
+    "word": "00101"
+  },
+  "137": {
+    "depth": 2,
+    "source": 1,
+    "word": "00001"
+  },
+  "138": {
+    "depth": 2,
+    "source": 2,
+    "word": "00101"
+  },
+  "139": {
+    "depth": 2,
+    "source": 1,
+    "word": "00010"
+  },
+  "140": {
+    "depth": 2,
+    "source": 1,
+    "word": "01100"
+  },
+  "141": {
+    "depth": 2,
+    "source": 3,
+    "word": "01101"
+  },
+  "142": {
+    "depth": 2,
+    "source": 1,
+    "word": "00010"
+  },
+  "143": {
+    "depth": 2,
+    "source": 3,
+    "word": "01101"
+  },
+  "144": {
+    "depth": 2,
+    "source": 2,
+    "word": "10100"
+  },
+  "145": {
+    "depth": 2,
+    "source": 2,
+    "word": "00100"
+  },
+  "146": {
+    "depth": 2,
+    "source": 2,
+    "word": "00010"
+  },
+  "148": {
+    "depth": 2,
+    "source": 3,
+    "word": "00111"
+  },
+  "149": {
+    "depth": 2,
+    "source": 2,
+    "word": "01100"
+  },
+  "151": {
+    "depth": 2,
+    "source": 1,
+    "word": "01101"
+  },
+  "152": {
+    "depth": 2,
+    "source": 3,
+    "word": "00101"
+  },
+  "154": {
+    "depth": 2,
+    "source": 1,
+    "word": "11000"
+  },
+  "155": {
+    "depth": 2,
+    "source": 2,
+    "word": "01000"
+  },
+  "157": {
+    "depth": 2,
+    "source": 3,
+    "word": "11001"
+  },
+  "158": {
+    "depth": 2,
+    "source": 1,
+    "word": "00010"
+  },
+  "159": {
+    "depth": 2,
+    "source": 1,
+    "word": "10100"
+  },
+  "160": {
+    "depth": 2,
+    "source": 2,
+    "word": "10001"
+  },
+  "161": {
+    "depth": 2,
+    "source": 1,
+    "word": "00001"
+  },
+  "162": {
+    "depth": 2,
+    "source": 2,
+    "word": "00011"
+  },
+  "163": {
+    "depth": 2,
+    "source": 1,
+    "word": "00111"
+  },
+  "164": {
+    "depth": 2,
+    "source": 2,
+    "word": "10011"
+  },
+  "166": {
+    "depth": 2,
+    "source": 1,
+    "word": "00110"
+  },
+  "167": {
+    "depth": 2,
+    "source": 1,
+    "word": "00111"
+  },
+  "168": {
+    "depth": 2,
+    "source": 2,
+    "word": "01001"
+  },
+  "169": {
+    "depth": 2,
+    "source": 1,
+    "word": "00000"
+  },
+  "171": {
+    "depth": 2,
+    "source": 2,
+    "word": "01000"
+  },
+  "172": {
+    "depth": 2,
+    "source": 1,
+    "word": "01010"
+  },
+  "173": {
+    "depth": 2,
+    "source": 2,
+    "word": "00101"
+  },
+  "174": {
+    "depth": 2,
+    "source": 2,
+    "word": "00010"
+  },
+  "175": {
+    "depth": 2,
+    "source": 2,
+    "word": "10000"
+  },
+  "176": {
+    "depth": 2,
+    "source": 1,
+    "word": "11000"
+  },
+  "177": {
+    "depth": 2,
+    "source": 2,
+    "word": "00011"
+  },
+  "178": {
+    "depth": 2,
+    "source": 2,
+    "word": "00010"
+  },
+  "179": {
+    "depth": 2,
+    "source": 1,
+    "word": "00111"
+  },
+  "180": {
+    "depth": 2,
+    "source": 3,
+    "word": "01100"
+  },
+  "181": {
+    "depth": 2,
+    "source": 2,
+    "word": "00011"
+  },
+  "182": {
+    "depth": 2,
+    "source": 1,
+    "word": "00111"
+  },
+  "183": {
+    "depth": 2,
+    "source": 1,
+    "word": "00111"
+  },
+  "184": {
+    "depth": 2,
+    "source": 3,
+    "word": "01100"
+  },
+  "185": {
+    "depth": 2,
+    "source": 2,
+    "word": "00000"
+  },
+  "186": {
+    "depth": 2,
+    "source": 2,
+    "word": "00100"
+  },
+  "187": {
+    "depth": 2,
+    "source": 3,
+    "word": "00100"
+  },
+  "188": {
+    "depth": 2,
+    "source": 1,
+    "word": "01010"
+  },
+  "189": {
+    "depth": 2,
+    "source": 3,
+    "word": "00011"
+  },
+  "190": {
+    "depth": 2,
+    "source": 2,
+    "word": "00010"
+  },
+  "191": {
+    "depth": 2,
+    "source": 3,
+    "word": "01100"
+  },
+  "192": {
+    "depth": 2,
+    "source": 1,
+    "word": "10100"
+  },
+  "193": {
+    "depth": 2,
+    "source": 1,
+    "word": "01000"
+  },
+  "194": {
+    "depth": 2,
+    "source": 3,
+    "word": "00011"
+  },
+  "196": {
+    "depth": 2,
+    "source": 3,
+    "word": "00110"
+  },
+  "197": {
+    "depth": 2,
+    "source": 2,
+    "word": "01101"
+  },
+  "199": {
+    "depth": 2,
+    "source": 1,
+    "word": "10011"
+  },
+  "200": {
+    "depth": 2,
+    "source": 2,
+    "word": "00010"
+  },
+  "202": {
+    "depth": 2,
+    "source": 2,
+    "word": "00101"
+  },
+  "203": {
+    "depth": 2,
+    "source": 1,
+    "word": "10000"
+  },
+  "205": {
+    "depth": 2,
+    "source": 1,
+    "word": "10001"
+  },
+  "206": {
+    "depth": 2,
+    "source": 1,
+    "word": "00010"
+  },
+  "207": {
+    "depth": 2,
+    "source": 1,
+    "word": "10000"
+  },
+  "208": {
+    "depth": 2,
+    "source": 1,
+    "word": "10100"
+  },
+  "209": {
+    "depth": 2,
+    "source": 2,
+    "word": "00100"
+  },
+  "210": {
+    "depth": 2,
+    "source": 3,
+    "word": "00011"
+  },
+  "211": {
+    "depth": 2,
+    "source": 2,
+    "word": "00010"
+  },
+  "212": {
+    "depth": 2,
+    "source": 3,
+    "word": "00111"
+  },
+  "213": {
+    "depth": 2,
+    "source": 1,
+    "word": "10110"
+  },
+  "214": {
+    "depth": 2,
+    "source": 3,
+    "word": "00101"
+  },
+  "215": {
+    "depth": 2,
+    "source": 2,
+    "word": "00011"
+  },
+  "216": {
+    "depth": 2,
+    "source": 2,
+    "word": "00010"
+  },
+  "217": {
+    "depth": 2,
+    "source": 3,
+    "word": "00001"
+  },
+  "218": {
+    "depth": 2,
+    "source": 2,
+    "word": "00110"
+  },
+  "220": {
+    "depth": 2,
+    "source": 1,
+    "word": "01000"
+  },
+  "221": {
+    "depth": 2,
+    "source": 3,
+    "word": "00001"
+  },
+  "222": {
+    "depth": 2,
+    "source": 1,
+    "word": "00010"
+  },
+  "224": {
+    "depth": 2,
+    "source": 2,
+    "word": "10001"
+  },
+  "225": {
+    "depth": 2,
+    "source": 3,
+    "word": "00000"
+  },
+  "226": {
+    "depth": 2,
+    "source": 3,
+    "word": "00011"
+  },
+  "227": {
+    "depth": 2,
+    "source": 2,
+    "word": "00000"
+  },
+  "228": {
+    "depth": 2,
+    "source": 3,
+    "word": "00110"
+  },
+  "229": {
+    "depth": 2,
+    "source": 2,
+    "word": "00001"
+  },
+  "230": {
+    "depth": 2,
+    "source": 1,
+    "word": "00110"
+  },
+  "231": {
+    "depth": 2,
+    "source": 1,
+    "word": "00110"
+  },
+  "232": {
+    "depth": 2,
+    "source": 2,
+    "word": "00010"
+  },
+  "233": {
+    "depth": 2,
+    "source": 1,
+    "word": "00000"
+  },
+  "234": {
+    "depth": 2,
+    "source": 2,
+    "word": "00110"
+  },
+  "235": {
+    "depth": 2,
+    "source": 2,
+    "word": "00000"
+  },
+  "236": {
+    "depth": 2,
+    "source": 1,
+    "word": "01010"
+  },
+  "237": {
+    "depth": 2,
+    "source": 3,
+    "word": "01011"
+  },
+  "238": {
+    "depth": 2,
+    "source": 3,
+    "word": "00010"
+  },
+  "241": {
+    "depth": 2,
+    "source": 1,
+    "word": "00010"
+  },
+  "242": {
+    "depth": 2,
+    "source": 3,
+    "word": "00011"
+  },
+  "243": {
+    "depth": 2,
+    "source": 1,
+    "word": "00100"
+  },
+  "244": {
+    "depth": 2,
+    "source": 1,
+    "word": "01000"
+  },
+  "245": {
+    "depth": 2,
+    "source": 2,
+    "word": "00001"
+  },
+  "246": {
+    "depth": 2,
+    "source": 1,
+    "word": "00110"
+  },
+  "247": {
+    "depth": 2,
+    "source": 1,
+    "word": "00110"
+  },
+  "248": {
+    "depth": 2,
+    "source": 2,
+    "word": "00010"
+  },
+  "249": {
+    "depth": 2,
+    "source": 2,
+    "word": "00000"
+  },
+  "250": {
+    "depth": 2,
+    "source": 2,
+    "word": "00100"
+  },
+  "251": {
+    "depth": 2,
+    "source": 2,
+    "word": "01110"
+  },
+  "252": {
+    "depth": 2,
+    "source": 1,
+    "word": "01000"
+  },
+  "254": {
+    "depth": 2,
+    "source": 3,
+    "word": "00010"
+  }
+}

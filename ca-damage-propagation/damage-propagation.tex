@@ -1,0 +1,167 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.78in,top=0.72in,bottom=0.72in]{geometry}
+\usepackage{fontspec}
+\setmainfont{P052-Roman.otf}[BoldFont=P052-Bold.otf,ItalicFont=P052-Italic.otf,BoldItalicFont=P052-BoldItalic.otf]
+\setsansfont{NimbusSans-Regular.otf}[BoldFont=NimbusSans-Bold.otf,ItalicFont=NimbusSans-Italic.otf]
+\setmonofont{DejaVu Sans Mono}[Scale=0.82]
+\usepackage{amsmath,amssymb,graphicx,xcolor,booktabs,tabularx,array}
+\usepackage[most]{tcolorbox}
+\usepackage{fancyhdr,titlesec,hyperref}
+\definecolor{ink}{HTML}{183047}\definecolor{blue}{HTML}{2374AB}
+\definecolor{pale}{HTML}{F0F5F8}\definecolor{muted}{HTML}{526575}
+\hypersetup{colorlinks=true,urlcolor=blue,linkcolor=blue,pdftitle={Damage Propagation in Elementary Cellular Automata},pdfauthor={Steph Prime}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{muted}DAMAGE PROPAGATION}
+\fancyhead[R]{\sffamily\footnotesize\color{muted}DISCUSSION DRAFT · REBUILT V2.3}
+\fancyfoot[L]{\sffamily\footnotesize\color{muted}Steph Prime · 2 December 2026}
+\fancyfoot[R]{\sffamily\footnotesize\color{muted}\thepage\ / 6}
+\renewcommand{\headrulewidth}{0pt}\setlength{\headheight}{14pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{7pt}
+\setlength{\tabcolsep}{7pt}\renewcommand{\arraystretch}{1.18}
+\titleformat{\section}{\sffamily\Large\bfseries\color{ink}}{}{0pt}{}
+\titleformat{\subsection}{\sffamily\normalsize\bfseries\color{ink}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{7pt}{9pt}\titlespacing*{\subsection}{0pt}{8pt}{2pt}
+\newtcolorbox{callout}{colback=pale,colframe=pale,boxrule=0pt,arc=0pt,left=9pt,right=9pt,top=6pt,bottom=6pt}
+\newcommand{\kicker}[1]{{\sffamily\small\bfseries\color{blue}#1}\par}
+\newcommand{\captiontext}[1]{\par{\small\color{muted}#1}\par}
+\newcommand{\refnum}[1]{\textcolor{blue}{[#1]}}
+\begin{document}
+\kicker{ELEMENTARY CELLULAR AUTOMATA}
+{\sffamily\fontsize{27}{30}\selectfont\bfseries\color{ink}Damage Propagation in\\Elementary Cellular Automata\par}
+
+Flip one cell in a cellular automaton. Which later cells change? One way to answer is to evolve both versions and compare them. Another is to follow a chain of locally sensitive updates through the original run. These two procedures can give different answers.
+
+This note classifies all 256 elementary rules by the relationship between actual damage propagation and reachability through locally sensitive updates. The key result is a short interval argument: for every \textbf{center-permutive} elementary rule, sensitive paths reach every cell that actually changes.
+
+\subsection{Two sets, two experiments}
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}p{0.20\linewidth}X@{}}
+Actual damage $D_t$ & Evolve the original row and a copy with one initial bit flipped. Mark the sites whose values differ at time $t$.\\[4pt]
+Reachability $R_t$ & On the original trajectory, draw an edge whenever flipping one parent \emph{alone} would flip the child's next value. Follow these edges from the initial source to time $t$.\\
+\end{tabularx}
+\begin{center}\includegraphics[width=\linewidth,height=2.80in,keepaspectratio]{figures/rule54.pdf}\end{center}
+\captiontext{\textbf{Figure 1. Rule 54, one flipped cell in a zero background.} The rule is $f(l,c,r)=c\oplus(l\lor r)$. Each square represents one cell. Blue outlines mark reached sites; orange fills mark actual damage. White interiors mean unchanged, not necessarily state zero. At $t=2$, $R_2=\{-2,-1,0,1,2\}$ but $D_2=\{-2,2\}$. Reachability is an interval; damage has gaps.}
+\begin{callout}
+\textbf{Scope throughout.} An infinite line of binary cells; simultaneous updates; each cell reads its left neighbor, itself, and its right neighbor; exactly one initial bit is flipped. Every guarantee means \emph{every initial row, every source, and every finite time}, including $t=0$. Sensitive edges always use the original trajectory.
+\end{callout}
+
+\newpage
+\kicker{TWO PROPAGATION MECHANISMS}
+\section{Cancellation and joint effects}
+At one step, a single-source change is exactly what a sensitive edge tests. After several steps, the same source can change several inputs of a later cell. Their combined effect need not match a collection of isolated-input tests.
+\begin{center}\includegraphics[width=\linewidth,height=3.35in,keepaspectratio]{figures/failures.pdf}\end{center}
+\captiontext{\textbf{Figure 2. Two exact two-step examples.} Each triangle shrinks from five cells to three to one; it is the final target's complete dependency cone. The center source is flipped. Cell labels give baseline/perturbed values; outlines and fills separately encode reachability and damage. Any extension of the initial five bits to the infinite line gives the same final target result.}
+\subsection{Rule 90: paths reach a cell whose value does not change}
+The update is $f(l,c,r)=l\oplus r$, where $\oplus$ means XOR. The flip creates two changed children. Each has a sensitive edge to the final target, but their two contributions cancel: $1\oplus1=0$. The target lies in $R_2$ and not in $D_2$. Thus \textbf{path existence need not guarantee damage}.
+\subsection{Rule 128: a cell changes without a sensitive path}
+Here $f(l,c,r)=l\land c\land r$ (AND). Flipping the middle bit changes the first output row from $000$ to $111$. On the baseline $000$, toggling any one input still gives output $0$, so no sensitive edge enters the final target. Changing all three inputs together gives $1$. Thus \textbf{damage need not have a baseline sensitive path}.
+\begin{callout}
+The distinction has a history. Bagnoli, Rechtman and Ruffo describe how ``the defects can interact and annihilate themselves'' \refnum{1, preprint p.\,2}. The classification here asks which rules guarantee a set inclusion despite such interactions.
+\end{callout}
+
+\newpage
+\kicker{THE CENTRAL ARGUMENT}
+\section{The interval theorem}
+A rule is \textbf{center-permutive} if flipping the center input always flips the output, whatever its neighbors are. For binary rules this is equivalent to
+\[f(l,c,r)=c\oplus g(l,r)\]
+for some Boolean function $g$ \refnum{3}. Consequently, every site has a sensitive vertical edge to itself at the next time.
+\begin{callout}
+\textbf{Interval Theorem.} For a center-permutive elementary cellular automaton and one initial flip, $R_t$ is a nonempty integer interval, $R_t\subseteq R_{t+1}$, and
+\[D_t\subseteq R_t\qquad\text{for all }t\geq0.\]
+The containment compares sites at each time. It does not say that $D_t$ is an interval or that every reached site changes.
+\end{callout}
+\begin{center}\includegraphics[width=\linewidth,height=2.2in,keepaspectratio]{figures/interval.pdf}\end{center}
+\captiontext{\textbf{Figure 3. The geometry behind the proof.} Vertical sensitive edges preserve all sites in $[L,U]$. Only $L-1$ and $U+1$ can be added next. An exterior target has at most one parent \emph{inside the reached interval}; under the inductive assumption $D_t\subseteq R_t$, the other parent inputs are unchanged between runs. Question marks leave interior damage unspecified.}
+\subsection{Proof, in two inductions}
+\textbf{1. Reachability stays an interval.} Initially $R_0=\{j\}$. Suppose $R_t=[L,U]$. Vertical edges retain every site of $[L,U]$, and radius one allows new sites only at $L-1$ and $U+1$. Adding either, both, or neither endpoint leaves a nonempty interval. This also proves $R_t\subseteq R_{t+1}$.
+
+\textbf{2. Damage stays inside it.} Initially $D_0=R_0$. Assume $D_t\subseteq R_t$, and consider a site $i$ that changes at time $t+1$. If $i\in R_t$, its vertical edge already reaches it. Otherwise, its three consecutive parents meet $R_t$ in at most one site. At most one parent therefore differs between the runs. Since the output differs, exactly one parent differs, and that isolated flip is sensitive on the baseline neighborhood. Its parent is reached, so the edge reaches $i$. Thus $D_{t+1}\subseteq R_{t+1}$.\hfill$\square$
+\captiontext{There are $2^4=16$ choices for the four-entry truth table of $g$. Eight yield affine rules; the nonlinear eight are Rules 54, 57, 99, 108, 147, 156, 198 and 201. The proof covers all sixteen directly.}
+
+\newpage
+\kicker{THE COMPLETE CLASSIFICATION}
+\section{Classification of all 256 rules}
+Combine the interval theorem with the other family arguments and a finite counterexample for every excluded rule. \textbf{32 rules satisfy $D_t\subseteq R_t$, 76 satisfy $R_t\subseteq D_t$, and 10 satisfy both.} The two rule sets overlap.
+\begin{center}\begin{tabular}{lrr}
+\toprule & $R_t\subseteq D_t$ holds & $R_t\subseteq D_t$ fails\\\midrule
+$D_t\subseteq R_t$ holds & \textbf{10} & \textbf{22}\\
+$D_t\subseteq R_t$ fails & \textbf{66} & \textbf{158}\\\bottomrule
+\end{tabular}\end{center}
+\captiontext{``Holds'' means valid for all backgrounds, sources and times. ``Fails'' means at least one counterexample exists; it does not mean every run fails. The four cells total 256.}
+\subsection{Every actual change has a path: $D_t\subseteq R_t$}
+
+{\small\begin{tabularx}{\linewidth}{@{}p{0.25\linewidth}rX@{}}
+\toprule\textbf{Disjoint family}&\textbf{Count}&\textbf{Reason the guarantee lasts for all times}\\\midrule
+Center-permutive &16&The interval theorem. Eight affine and eight nonlinear rules.\\
+Affine, not center-permutive&8&Damage equals path-count parity; an odd count requires a path. Rules 0, 15, 85, 90, 165, 170, 240, 255.\\
+Isolated-bit preservation&2&Rules 4 and 223 have exact agreement. Rule 4 retains isolated ones; a derivative identity preserves the path relation.\\
+Two-step stabilization&2&Rules 36 and 219 settle by time 2. Changed sites have paths by then and persistent sensitive center edges afterward.\\
+Two-step constant image&4&Rules 8, 64, 239, 253 send every row to the same constant row by time 2, erasing all damage.\\\bottomrule
+\end{tabularx}}
+\subsection{Every reached site actually changes: $R_t\subseteq D_t$}
+\textbf{68 sign-consistent rules.} Each essential input has a fixed increasing or decreasing influence. All structural paths between fixed spacetime endpoints have the same sign, preventing opposing influences from cancelling. This holds for unate rules with at most two essential inputs, or with three essential inputs whose outer signs agree.
+
+\textbf{8 rules that shift after one step.} Rules 2, 16, 42, 112, 171, 191, 241 and 247 satisfy a shift identity after the first update. A separate local sensitivity identity is needed to show that path reachability stays within the shifted true effect. Shifting alone is not the proof.
+\begin{callout}
+\textbf{Exact agreement:} 0, 4, 15, 51, 85, 170, 204, 223, 240, 255.\\
+These are two constants, six copy/negate rules, and two nonlinear rules, \textbf{4 and 223}. Here ``nonlinear'' means not affine over the two-element field.
+\end{callout}
+
+\newpage
+\kicker{EVIDENCE AND TERMINOLOGY}
+\section{Proof, computation and formalization}
+The all-time conclusions come from proofs of preserved structure. Finite searches serve a different role: a single exact witness disproves a universal guarantee. The reconstruction reproduced the checks below. This is AI-assisted review, not external peer review.
+
+{\small\begin{tabularx}{\linewidth}{@{}p{0.25\linewidth}>{\raggedright\arraybackslash}X@{}}
+\toprule\textbf{Evidence}&\textbf{Verification scope}\\\midrule
+Interval theorem & The full induction above; the recovered verifier reproduces 2,944 local containment checks and 8,192 local interval checks.\\
+Classification inclusions & The earlier family proofs are preserved in the companion. Complete finite identities for the exceptional families were rechecked during reconstruction.\\
+Classification exclusions & 224 rules fail $D_t\subseteq R_t$: 220 at depth 2 and four (35, 49, 59, 115) at depth 3. All 180 rules failing $R_t\subseteq D_t$ have depth-2 witnesses. A second implementation checks all 404 directional certificates.\\
+Lean verification & Lean 4.14.0 checks \texttt{intervalTheorem} and \texttt{rule54Interval} in namespace \texttt{Sensitivity}: interval reachability and damage containment. Their dependencies contain only standard foundational axioms. The full classification is not formalized here.\\\bottomrule
+\end{tabularx}}
+\subsection{A compact glossary}
+
+{\small\begin{tabularx}{\linewidth}{@{}>{\bfseries}p{0.24\linewidth}X@{}}
+Configuration & The complete row of bits. It need not be random, periodic, or generated from a special seed.\\
+Elementary rule & A binary function of three neighboring bits. Wolfram's rule number $n$ stores the eight outputs: $f(l,c,r)=\lfloor n/2^{4l+2c+r}\rfloor\bmod 2$.\\
+Boolean sensitivity & Whether toggling one selected input, holding the others fixed, toggles the output.\\
+Reachability & Existence of a time-respecting path of sensitive edges from the source. It does not count paths or take their parity.\\
+Center-permutive & Flipping the center input always flips the output. Equivalently, $f=c\oplus g(l,r)$.\\
+Affine / XOR & An XOR of selected inputs and an optional constant. XOR is addition modulo two: $1\oplus1=0$.\\
+Unate / essential & Unate: each input has a fixed monotonic direction. Essential: changing that input can change the output in at least one context.\\
+Invariant & A property preserved by each update, such as the interval shape of $R_t$.\\
+\end{tabularx}}
+\subsection{Scope of the result}
+The interval argument does not extend automatically to arbitrary multiple flips or larger neighborhoods. Finite simulations are exact for the displayed targets when their backward dependency cones fit inside the simulated rows without boundary effects or identified parent variables. The path/damage distinction is established background; novelty of this classification remains unestablished.
+
+\newpage
+\kicker{CONTEXT AND REPRODUCIBILITY}
+\section{Related work and reproducibility}
+Boolean-derivative methods already distinguish independently propagated defects from the differences between two evolving configurations \refnum{1}. Baetens and Gravner compare these processes on the infinite lattice, including Rule 54, in their study of defect and damage shapes \refnum{2}.
+\begin{callout}
+``The defect shape does not have an a priori relation to the (appropriately scaled) damaged set''\par
+{\small — Baetens and Gravner, preprint introduction, printed p.\,2 \refnum{2}.}
+\end{callout}
+That passage concerns asymptotic shapes. The present question is a universal \emph{finite-time} one: which elementary rules guarantee $D_t\subseteq R_t$, $R_t\subseteq D_t$, or equality for every background and single-site flip? Center permutivity supplies a standard algebraic form \refnum{3}; the interval argument uses its geometry. Recent work also explains affine damage through path parity, in contrast to integer path counts \refnum{4}.
+\subsection{Primary references}
+{\small
+\textbf{[1]} F. Bagnoli, R. Rechtman and S. Ruffo. \emph{Damage spreading and Lyapunov exponents in cellular automata}. Physics Letters A \textbf{172} (1992), 34–38. \href{https://doi.org/10.1016/0375-9601(92)90185-O}{DOI}; \href{https://arxiv.org/pdf/cond-mat/9811159}{author preprint}, §§1–2. The quotation on p.\,2 of this note is from preprint p.\,2.
+
+\textbf{[2]} J. M. Baetens and J. Gravner. \emph{Stability of cellular automata trajectories revisited: branching walks and Lyapunov profiles}. Journal of Nonlinear Science \textbf{26} (2016), 1329–1367. \href{https://doi.org/10.1007/s00332-016-9307-8}{DOI}; \href{https://arxiv.org/pdf/1406.5553v3}{open preprint}, especially §3. The quotation above is on printed p.\,2 (PDF p.\,3).
+
+\textbf{[3]} L. Mariot, L. Manzoni and A. Dennunzio. \emph{Search space reduction of asynchrony immune cellular automata}. Natural Computing \textbf{19} (2020), 287–293. \href{https://doi.org/10.1007/s11047-020-09788-1}{DOI}; \href{https://d-nb.info/1214989292/34}{open published text}, §2, p.\,289, for the center-permutive decomposition.
+
+\textbf{[4]} M. Rollier and J. M. Baetens. \emph{Exact Lyapunov spectra of affine cellular automata and the parity rule on networks}. \href{https://arxiv.org/abs/2606.14521v2}{arXiv:2606.14521v2}, 10 November 2026, preprint. See §2.3 for configuration differences versus walks of influence.
+}
+\subsection{Companion material and reconstruction}
+{\small
+The \href{https://github.com/sudodotslashsteph/math-and-ca/tree/restore-ca-discussion/ca-damage-propagation}{companion in the repository} contains the recovered proof records, reconstructed Lean source, regenerated figures and numerical data, and the rerun checks. From its directory:
+\begin{verbatim}
+python3 checks/interval_verify.py
+python3 checks/classification.py
+lean lean/Interval.lean
+\end{verbatim}
+Use Lean 4.14.0 (commit \texttt{410fab728470}). Both theorem axiom reports contain only \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}; no admitted proof or custom axiom is used. The Lean result certifies interval reachability and containment, not the 32/76/10 classification.
+
+This edition rebuilds the November discussion draft after its temporary files became unavailable; it is not a byte-for-byte recovery. The proof Pages were recovered directly and the Lean source reconstructed from the recorded upload text, then checked again. Research question and explorer direction: Steph Prime. Proof development, computation, review and reconstruction involved Codex. Novelty remains unestablished.
+}
+\end{document}

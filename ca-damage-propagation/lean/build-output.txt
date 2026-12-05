@@ -1,0 +1,3 @@
+Lean (version 4.14.0, x86_64-unknown-linux-gnu, commit 410fab728470, Release)
+'Sensitivity.intervalTheorem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Sensitivity.rule54Interval' depends on axioms: [propext, Classical.choice, Quot.sound]

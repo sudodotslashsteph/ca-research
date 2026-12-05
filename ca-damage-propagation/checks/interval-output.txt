@@ -1,0 +1,11 @@
+center-permutive rules: [51, 54, 57, 60, 99, 102, 105, 108, 147, 150, 153, 156, 195, 198, 201, 204]
+local effect-containment checks: 2944
+local interval-preservation checks: 8192
+negative controls (AND, OR): PASS
+new exclusions at depth 2 : 220
+new exclusions at depth 3 : 4
+depth-three rules: [35, 49, 59, 115]
+all-depth proved rules (using prior other-family proofs): [0, 4, 8, 15, 36, 51, 54, 57, 60, 64, 85, 90, 99, 102, 105, 108, 147, 150, 153, 156, 165, 170, 195, 198, 201, 204, 219, 223, 239, 240, 253, 255]
+classification: proved 32 disproved 224 open 0
+exclusion search cases (early stop per rule): 45014
+full-row certificate cross-checks: 224

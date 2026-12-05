@@ -1,0 +1,10 @@
+Depth 1 cumulative D-subset-R exclusions 0 R-subset-D exclusions 0
+Depth 2 cumulative D-subset-R exclusions 220 R-subset-D exclusions 180
+Depth 3 cumulative D-subset-R exclusions 224 R-subset-D exclusions 180
+Full-row directional certificate checks: 404
+Traveling identities: 256 state identities; 1280 derivative bounds PASS
+Exceptional-family complete local identities: PASS
+D subset R: [0, 4, 8, 15, 36, 51, 54, 57, 60, 64, 85, 90, 99, 102, 105, 108, 147, 150, 153, 156, 165, 170, 195, 198, 201, 204, 219, 223, 239, 240, 253, 255]
+R subset D: [0, 1, 2, 3, 4, 5, 7, 10, 12, 13, 15, 16, 17, 19, 21, 23, 31, 32, 34, 42, 48, 50, 51, 55, 63, 68, 69, 76, 77, 79, 80, 85, 87, 93, 95, 112, 119, 127, 128, 136, 160, 162, 168, 170, 171, 175, 176, 178, 179, 186, 187, 191, 192, 200, 204, 205, 207, 221, 223, 224, 232, 234, 236, 238, 240, 241, 242, 243, 245, 247, 248, 250, 251, 252, 254, 255]
+Exact: [0, 4, 15, 51, 85, 170, 204, 223, 240, 255]
+Classification: 32 / 76 / 10 (with the all-time family proofs)
