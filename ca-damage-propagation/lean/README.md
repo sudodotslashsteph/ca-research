@@ -1,6 +1,6 @@
 # Lean interval theorem
 
-This source was reconstructed from the complete text of Steph's uploaded `ca-interval-lean4.zip` recorded in the conversation. The original ZIP bytes could not be recovered. The reconstructed file was compiled again on 2 December 2026; see [build-output.txt](build-output.txt).
+The reconstructed file was compiled again on 2 December 2026; see [build-output.txt](build-output.txt).
 
 From this directory, using Lean **4.14.0** (pinned by `lean-toolchain`):
 
