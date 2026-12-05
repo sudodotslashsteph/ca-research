@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ECA Damage Propagation — Claim Audit & Interactive Explorer</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: #fafaf9;
+    color: #183047;
+  }
+  h1, h2, .serif-heading {
+    font-family: 'Source Serif 4', Georgia, serif;
+  }
+  .mono {
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .chart-container {
+    position: relative;
+    width: 100%;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+    height: 300px;
+    max-height: 380px;
+    overflow: hidden;
+  }
+  @media (min-width: 768px) {
+    .chart-container {
+      height: 330px;
+    }
+  }
+  .sim-canvas-wrap {
+    position: relative;
+    width: 100%;
+    overflow-x: auto;
+  }
+</style>
+</head>
+<body class="antialiased selection:bg-sky-100 selection:text-sky-900">
+<!-- Chosen Palette: Warm Neutral Stone (#fafaf9) with Ink Slate (#183047), Blueprint Blue (#2374ab) for Reachability R_t, and Warm Amber-Orange (#ea580c) for Actual Damage D_t -->
+<!-- Application Structure Plan: Designed as a five-part interactive audit and mathematical exploration dashboard: (1) Executive Verdict & Recommended r/cellular_automata Title Banner with core KPIs; (2) Interactive Live Spacetime CA Simulator (HTML5 Canvas) recreating Rule 54, Rule 90, Rule 128, Rule 35 depth-3 exception, Rule 138 shift failure, periodic ring wrap-around, and custom 0-255 rule exploration; (3) Complete 256-Rule & 88-Canonical-Class Classification Explorer with toggleable Chart.js visuals and filterable proof-family cards; (4) Interval Theorem Inductive Proof Walkthrough & Boundary Stress-Test Matrix; (5) Claim-by-Claim Audit Ledger, Pre-Posting Checklist, and Copy-Ready Reddit Launch Kit. This structure prioritizes active experimentation with the underlying CA mechanics first, followed by structural classification, formal verification boundaries, and actionable publishing guidance. -->
+<!-- Visualization & Content Choices: (1) Custom HTML5 Canvas Spacetime Grid -> Goal: Visualize D_t vs R_t & sensitive edges -> Interaction: Preset selector, custom rule 0-255 input, clickable initial bits/flips, infinite vs periodic ring toggle, step slider -> Justification: Directly mirrors the paper's square-cell visual grammar without SVG; (2) Chart.js Grouped Bar Chart -> Goal: Compare 256 rules vs 88 canonical equivalence classes across the 4 disjoint inclusion outcomes -> Interaction: Dataset toggle button & rich tooltips -> Justification: Clarifies overlapping vs disjoint counts; (3) Chart.js Horizontal Bar Chart -> Goal: Compare the 7 mathematical proof mechanisms across forward and reverse guarantees -> Interaction: Hover tooltips & linked family inspector -> Justification: Shows relative structural coverage; (4) Interactive HTML/CSS Induction Stepper & Audit Table -> Goal: Organize proof steps, boundary stress tests, and verification status -> Interaction: Step buttons, status filters, one-click clipboard copy -> Library/Method: Vanilla JS + Tailwind CSS + Chart.js Canvas (Confirming NO SVG and NO Mermaid JS). -->
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+<header class="sticky top-0 z-30 bg-stone-50/95 backdrop-blur border-b border-stone-200">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-2.5">
+      <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#183047] text-white mono text-xs font-semibold">CA</span>
+      <div>
+        <div class="text-sm font-bold tracking-tight text-[#183047]">ECA Damage Propagation Audit</div>
+        <div class="text-xs text-stone-500">Draft v2.3 Verification &amp; Launch Kit</div>
+      </div>
+    </div>
+    <nav class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs font-medium">
+      <a href="#verdict" class="px-2.5 py-1.5 rounded-md text-stone-700 hover:bg-stone-200/70 transition">Verdict</a>
+      <a href="#simulator" class="px-2.5 py-1.5 rounded-md text-stone-700 hover:bg-stone-200/70 transition">Live Simulator</a>
+      <a href="#classification" class="px-2.5 py-1.5 rounded-md text-stone-700 hover:bg-stone-200/70 transition">256-Rule Audit</a>
+      <a href="#theorem" class="px-2.5 py-1.5 rounded-md text-stone-700 hover:bg-stone-200/70 transition">Interval Proof</a>
+      <a href="#ledger" class="px-2.5 py-1.5 rounded-md text-stone-700 hover:bg-stone-200/70 transition">Evidence Ledger</a>
+      <a href="#reddit" class="px-2.5 py-1.5 rounded-md bg-[#2374ab] text-white hover:bg-[#1b5d8a] transition">Reddit Kit</a>
+    </nav>
+  </div>
+</header>
+
+<main class="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-12">
+
+  <section id="verdict" class="space-y-6">
+    <div class="bg-white rounded-2xl border border-stone-200 shadow-sm p-6 sm:p-8">
+      <div class="flex flex-wrap items-center gap-2 mb-3">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+          <span>&#10003;</span> Core Mathematical Claims Hold
+        </span>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200">
+          <span>&#9888;</span> Nested Companion Files Self-Reported
+        </span>
+      </div>
+      <h1 class="text-2xl sm:text-4xl font-bold text-[#183047] tracking-tight leading-tight">
+        Independent Claim Audit: Damage Propagation in Elementary Cellular Automata
+      </h1>
+      <p class="mt-3 text-sm sm:text-base text-stone-600 leading-relaxed max-w-4xl">
+        Every core mathematical theorem, algebraic identity, finite counterexample, and diagram trajectory in Steph Prime's discussion draft (v2.3) holds up under independent, from-first-principles verification. The Interval Theorem for all 16 center-permutive rules is valid, the exact <strong>32 / 76 / 10</strong> classification across all 256 Elementary Cellular Automata (ECAs) reproduces rule for rule, all seven infinite-time family proofs check out, and all <strong>404</strong> directional exclusions match verbatim. Before posting to <span class="mono text-xs bg-stone-100 px-1.5 py-0.5 rounded">r/cellular_automata</span>, note that nested companion scripts and Lean sources were inaccessible for verbatim inspection and four minor logistical items should be tightened.
+      </p>
+
+      <div class="mt-6 p-4 sm:p-5 rounded-xl bg-stone-50 border border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="text-xs font-semibold uppercase tracking-wider text-[#2374ab]">Recommended r/cellular_automata Title</div>
+          <p id="hero-title-text" class="text-sm sm:text-base font-semibold text-[#183047]">
+            Flip one bit in an Elementary CA: classifying all 256 rules by when local sensitivity paths match actual damage (plus a short proof for Rule 54)
+          </p>
+        </div>
+        <button onclick="copyText('hero-title-text', this)" class="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-[#183047] text-white hover:bg-slate-800 transition cursor-pointer">
+          <span>&#128203;</span> Copy Title
+        </button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+      <div class="bg-white rounded-xl border border-stone-200 p-4 shadow-sm">
+        <div class="text-xs font-medium text-stone-500">Total ECA Space</div>
+        <div class="mt-1 text-2xl font-bold text-[#183047]">256 <span class="text-sm font-normal text-stone-500">/ 88 classes</span></div>
+        <div class="mt-1 text-xs text-stone-600">Closed under L/R &amp; 0/1 symmetry</div>
+      </div>
+      <div class="bg-white rounded-xl border border-stone-200 p-4 shadow-sm">
+        <div class="text-xs font-medium text-stone-500">Forward Guarantee (D<sub>t</sub> &sube; R<sub>t</sub>)</div>
+        <div class="mt-1 text-2xl font-bold text-[#2374ab]">32 <span class="text-sm font-normal text-stone-500">rules (16 cls)</span></div>
+        <div class="mt-1 text-xs text-stone-600">Every change has a sensitive path</div>
+      </div>
+      <div class="bg-white rounded-xl border border-stone-200 p-4 shadow-sm">
+        <div class="text-xs font-medium text-stone-500">Reverse Guarantee (R<sub>t</sub> &sube; D<sub>t</sub>)</div>
+        <div class="mt-1 text-2xl font-bold text-amber-600">76 <span class="text-sm font-normal text-stone-500">rules (30 cls)</span></div>
+        <div class="mt-1 text-xs text-stone-600">Every reached site changes</div>
+      </div>
+      <div class="bg-white rounded-xl border border-stone-200 p-4 shadow-sm">
+        <div class="text-xs font-medium text-stone-500">Exact Agreement (D<sub>t</sub> = R<sub>t</sub>)</div>
+        <div class="mt-1 text-2xl font-bold text-emerald-700">10 <span class="text-sm font-normal text-stone-500">rules (6 cls)</span></div>
+        <div class="mt-1 text-xs text-stone-600">Only Rules 4 &amp; 223 are nonlinear</div>
+      </div>
+      <div class="bg-white rounded-xl border border-stone-200 p-4 shadow-sm col-span-2 lg:col-span-1">
+        <div class="text-xs font-medium text-stone-500">Directional Exclusions</div>
+        <div class="mt-1 text-2xl font-bold text-[#183047]">404 <span class="text-sm font-normal text-stone-500">witnesses</span></div>
+        <div class="mt-1 text-xs text-stone-600">224 D&sube;R (4 at d=3) + 180 R&sube;D (d=2)</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="simulator" class="bg-white rounded-2xl border border-stone-200 shadow-sm p-6 sm:p-8 space-y-6">
+    <div>
+      <div class="text-xs font-semibold uppercase tracking-wider text-[#2374ab]">Interactive Verification Sandbox</div>
+      <h2 class="text-xl sm:text-2xl font-bold text-[#183047] mt-1">Two Sets, Two Experiments: Live Spacetime Simulator</h2>
+      <p class="mt-2 text-sm text-stone-600 leading-relaxed">
+        This interactive engine computes <strong>Actual Damage D<sub>t</sub></strong> (sites whose bit values differ between the unperturbed baseline run and the perturbed run) alongside <strong>Baseline Reachability R<sub>t</sub></strong> (sites reachable from the initial flip via chains of single-parent Boolean sensitivities on the unperturbed trajectory). Select any benchmark scenario from the audit—including Rule 54's gapped damage inside a contiguous reached interval, Rule 90's path cancellation, Rule 128's unreached joint effect, Rule 35's minimal depth-3 failure, and Rule 54's periodic-ring wrap-around failure—or test any rule 0–255 directly.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div class="lg:col-span-4 space-y-4 bg-stone-50 p-4 rounded-xl border border-stone-200">
+        <div>
+          <label for="preset-select" class="block text-xs font-semibold uppercase tracking-wider text-stone-600 mb-1.5">Audit Benchmark Scenario</label>
+          <select id="preset-select" class="w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-xs sm:text-sm font-medium text-[#183047] focus:outline-none focus:ring-2 focus:ring-[#2374ab]">
+            <option value="rule54_line">1. Rule 54 — Interval Theorem (Infinite Line)</option>
+            <option value="rule90_cancel">2. Rule 90 — Two Paths Cancel (R_2 &nsub; D_2)</option>
+            <option value="rule128_joint">3. Rule 128 — Joint Effect (D_2 &nsub; R_2)</option>
+            <option value="rule35_depth3">4. Rule 35 — Minimal Depth-3 Failure (D_3 &nsub; R_3)</option>
+            <option value="rule138_shift">5. Rule 138 — Shift Without Bound (R_2 &nsub; D_2)</option>
+            <option value="rule54_gap">6. Rule 54 — Gapped Multi-Flip Breaks D_1 &sube; R_1</option>
+            <option value="rule54_ring">7. Rule 54 — Periodic Ring N=4 Pinch Failure</option>
+            <option value="rule4_exact">8. Rule 4 — Nonlinear Exact Agreement (D_t = R_t)</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="rule-input" class="block text-xs font-semibold text-stone-600 mb-1">Rule (0–255)</label>
+            <input id="rule-input" type="number" min="0" max="255" value="54" class="w-full rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm mono font-semibold text-[#183047]">
+          </div>
+          <div>
+            <label for="steps-input" class="block text-xs font-semibold text-stone-600 mb-1">Steps (T)</label>
+            <input id="steps-input" type="number" min="1" max="8" value="4" class="w-full rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm mono font-semibold text-[#183047]">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="boundary-select" class="block text-xs font-semibold text-stone-600 mb-1">Topology</label>
+            <select id="boundary-select" class="w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-medium text-[#183047]">
+              <option value="infinite">Infinite Line (Z)</option>
+              <option value="ring">Periodic Ring (Z/NZ)</option>
+            </select>
+          </div>
+          <div>
+            <label for="bg-select" class="block text-xs font-semibold text-stone-600 mb-1">Exterior Fill</label>
+            <select id="bg-select" class="w-full rounded-lg border border-stone-300 bg-white px-2.5 py-1.5 text-xs font-medium text-[#183047]">
+              <option value="0">All 0s</option>
+              <option value="1">All 1s</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="space-y-2 pt-1 border-t border-stone-200">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-stone-600">Initial Row (Click to toggle bit)</span>
+            <span id="row-width-badge" class="text-[11px] mono text-stone-500">9 cells</span>
+          </div>
+          <div id="base-bits-editor" class="flex flex-wrap gap-1"></div>
+
+          <div class="flex items-center justify-between pt-1">
+            <span class="text-xs font-semibold text-stone-600">Initial Flips (Click to toggle flip)</span>
+            <button id="reset-flips-btn" class="text-[11px] text-[#2374ab] hover:underline cursor-pointer">Center flip only</button>
+          </div>
+          <div id="flip-bits-editor" class="flex flex-wrap gap-1"></div>
+        </div>
+
+        <div id="scenario-note" class="p-3 rounded-lg bg-white border border-stone-200 text-xs text-stone-600 leading-relaxed"></div>
+      </div>
+
+      <div class="lg:col-span-8 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-stone-50 px-4 py-2.5 rounded-xl border border-stone-200 text-xs">
+          <div class="flex flex-wrap items-center gap-4">
+            <span class="inline-flex items-center gap-1.5 font-medium text-[#183047]">
+              <span class="w-3.5 h-3.5 inline-block border-2 border-[#2374ab] bg-white rounded-xs"></span> Reached (R<sub>t</sub>)
+            </span>
+            <span class="inline-flex items-center gap-1.5 font-medium text-[#183047]">
+              <span class="w-3.5 h-3.5 inline-block bg-amber-400/80 border border-stone-300 rounded-xs"></span> Changed (D<sub>t</sub>)
+            </span>
+            <span class="inline-flex items-center gap-1.5 font-medium text-[#183047]">
+              <span class="w-3.5 h-3.5 inline-block border-2 border-[#2374ab] bg-amber-400/80 rounded-xs"></span> Both (D<sub>t</sub> &cap; R<sub>t</sub>)
+            </span>
+          </div>
+          <div class="flex items-center gap-3 mono text-[11px]">
+            <label class="inline-flex items-center gap-1 cursor-pointer">
+              <input id="show-edges-chk" type="checkbox" checked class="accent-[#2374ab]"> Sensitive edges
+            </label>
+            <label class="inline-flex items-center gap-1 cursor-pointer">
+              <input id="show-bits-chk" type="checkbox" checked class="accent-[#2374ab]"> Bit pairs (b/p)
+            </label>
+          </div>
+        </div>
+
+        <div class="sim-canvas-wrap bg-white rounded-xl border border-stone-200 p-3 flex justify-center">
+          <canvas id="ca-canvas" width="680" height="360"></canvas>
+        </div>
+
+        <div id="sim-metrics-bar" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <div class="p-3 rounded-xl bg-stone-50 border border-stone-200">
+            <div class="text-stone-500 font-medium">Forward Inclusion (D<sub>t</sub> &sube; R<sub>t</sub>)</div>
+            <div id="metric-forward" class="mt-1 font-bold text-sm text-emerald-700">Holds across t = 0..4</div>
+            <div id="metric-unreached" class="mt-0.5 mono text-[11px] text-stone-500">Unreached damage: &empty;</div>
+          </div>
+          <div class="p-3 rounded-xl bg-stone-50 border border-stone-200">
+            <div class="text-stone-500 font-medium">Reverse Inclusion (R<sub>t</sub> &sube; D<sub>t</sub>)</div>
+            <div id="metric-reverse" class="mt-1 font-bold text-sm text-amber-700">Fails at t = 2</div>
+            <div id="metric-cancelled" class="mt-0.5 mono text-[11px] text-stone-500">Reached unchanged: {-1, 0, 1}</div>
+          </div>
+          <div class="p-3 rounded-xl bg-stone-50 border border-stone-200">
+            <div class="text-stone-500 font-medium">Rule Algebraic Class</div>
+            <div id="metric-rule-class" class="mt-1 font-bold text-sm text-[#183047]">Center-Permutive (Nonlinear)</div>
+            <div id="metric-rule-truth" class="mt-0.5 mono text-[11px] text-stone-500">Table: 00110110</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="classification" class="space-y-6">
+    <div class="bg-white rounded-2xl border border-stone-200 shadow-sm p-6 sm:p-8 space-y-6">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <div class="text-xs font-semibold uppercase tracking-wider text-[#2374ab]">Exhaustive Rule Taxonomy</div>
+          <h2 class="text-xl sm:text-2xl font-bold text-[#183047] mt-1">Complete Classification of All 256 ECAs &amp; 88 Canonical Classes</h2>
+          <p class="mt-2 text-sm text-stone-600 leading-relaxed max-w-3xl">
+            Because 10 rules satisfy both inclusions simultaneously, the raw headline counts (32 and 76) overlap. Partitioning the rule space into four disjoint cells—and reducing modulo left–right reflection and 0/1 conjugation into the 88 standard canonical equivalence classes—clarifies the exact structure. Click between views below or inspect any of the seven infinite-time proof families.
+          </p>
+        </div>
+        <div class="inline-flex rounded-lg bg-stone-100 p-1 border border-stone-200 shrink-0 self-start">
+          <button id="btn-view-256" onclick="setClassView('256')" class="px-3 py-1.5 rounded-md text-xs font-semibold bg-white text-[#183047] shadow-xs cursor-pointer transition">All 256 Rules</button>
+          <button id="btn-view-88" onclick="setClassView('88')" class="px-3 py-1.5 rounded-md text-xs font-semibold text-stone-600 hover:text-[#183047] cursor-pointer transition">88 Canonical Classes</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-stone-50 rounded-xl border border-stone-200 p-4 flex flex-col justify-between">
+          <div class="mb-2">
+            <h3 class="text-sm font-bold text-[#183047]">Four Disjoint Inclusion Outcomes</h3>
+            <p id="chart-disjoint-subtitle" class="text-xs text-stone-500">Total = 256 rules (10 exact, 22 D&sube;R only, 66 R&sube;D only, 158 neither)</p>
+          </div>
+          <div class="chart-container">
+            <canvas id="disjointChart"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-stone-50 rounded-xl border border-stone-200 p-4 flex flex-col justify-between">
+          <div class="mb-2">
+            <h3 class="text-sm font-bold text-[#183047]">All-Time Mathematical Proof Mechanisms</h3>
+            <p class="text-xs text-stone-500">Five disjoint families prove D<sub>t</sub> &sube; R<sub>t</sub> (32); two prove R<sub>t</sub> &sube; D<sub>t</sub> (76)</p>
+          </div>
+          <div class="chart-container">
+            <canvas id="familyChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-3 pt-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm font-bold text-[#183047]">Interactive Proof-Family &amp; Exception Explorer</h3>
+          <div class="flex flex-wrap gap-1.5 text-xs" id="family-filter-btns">
+            <button data-fam="all" class="fam-btn px-2.5 py-1 rounded-md font-semibold bg-[#183047] text-white cursor-pointer">All Families</button>
+            <button data-fam="forward" class="fam-btn px-2.5 py-1 rounded-md font-medium bg-stone-100 text-stone-700 hover:bg-stone-200 cursor-pointer">D<sub>t</sub> &sube; R<sub>t</sub> (32)</button>
+            <button data-fam="reverse" class="fam-btn px-2.5 py-1 rounded-md font-medium bg-stone-100 text-stone-700 hover:bg-stone-200 cursor-pointer">R<sub>t</sub> &sube; D<sub>t</sub> (76)</button>
+            <button data-fam="exceptions" class="fam-btn px-2.5 py-1 rounded-md font-medium bg-stone-100 text-stone-700 hover:bg-stone-200 cursor-pointer">Depth-3 Exceptions</button>
+          </div>
+        </div>
+
+        <div id="family-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="theorem" class="bg-white rounded-2xl border border-stone-200 shadow-sm p-6 sm:p-8 space-y-6">
+    <div>
+      <div class="text-xs font-semibold uppercase tracking-wider text-[#2374ab]">Central Mathematical Result &amp; Stress Tests</div>
+      <h2 class="text-xl sm:text-2xl font-bold text-[#183047] mt-1">The Interval Theorem &amp; Sharp Hypothesis Boundaries</h2>
+      <p class="mt-2 text-sm text-stone-600 leading-relaxed">
+        A rule is <strong>center-permutive</strong> iff flipping the center input always flips the output: f(l, c, r) = c &oplus; g(l, r) for one of the 16 two-input Boolean functions g (8 affine rules plus 8 nonlinear rules: <strong>54, 57, 99, 108, 147, 156, 198, 201</strong>; 4 canonical nonlinear classes). Step through the two-part induction below and inspect our three boundary stress tests showing where the proof generalizes and where it breaks.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-7 bg-stone-50 rounded-xl border border-stone-200 p-5 space-y-4">
+        <div class="flex flex-wrap gap-1.5" id="proof-step-tabs">
+          <button data-step="0" class="proof-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#2374ab] text-white cursor-pointer">0. Base Case (t = 0)</button>
+          <button data-step="1" class="proof-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-stone-700 border border-stone-200 cursor-pointer">1. Interval Persistence</button>
+          <button data-step="2" class="proof-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-stone-700 border border-stone-200 cursor-pointer">2. Exterior Target Cone</button>
+          <button data-step="3" class="proof-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-stone-700 border border-stone-200 cursor-pointer">3. 2,944 Local Checks</button>
+        </div>
+
+        <div id="proof-step-content" class="bg-white rounded-xl border border-stone-200 p-4 space-y-3"></div>
+      </div>
+
+      <div class="lg:col-span-5 space-y-3">
+        <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-800">Stress Test 1: Contiguous Block Flips</span>
+            <span class="text-xs font-semibold text-emerald-700">Holds Verbatim</span>
+          </div>
+          <p class="mt-1.5 text-xs text-stone-700 leading-relaxed">
+            The induction uses only that R<sub>0</sub> = D<sub>0</sub> is a nonempty interval, never that its width is 1. Thus D<sub>t</sub> &sube; R<sub>t</sub> holds for any contiguous block [A, B] of initial flips (verified across 800 randomized trials), directly connecting to Baetens &amp; Gravner's 21-cell interval initialization for Rule 54.
+          </p>
+        </div>
+
+        <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-800">Stress Test 2: Gapped Multi-Flips</span>
+            <span class="text-xs font-semibold text-amber-700">Fails at t = 1</span>
+          </div>
+          <p class="mt-1.5 text-xs text-stone-700 leading-relaxed">
+            Once two initial flips leave a 1-cell unflipped gap, all 8 nonlinear center-permutive rules violate D<sub>1</sub> &sube; R<sub>1</sub> in one step (e.g., Rule 54 on baseline <span class="mono">101</span> &rarr; <span class="mono">000</span> flips the center output with zero sensitive edges). Only the 16 affine rules satisfy D<sub>1</sub> &sube; R<sub>1</sub> for arbitrary multi-site perturbations.
+          </p>
+        </div>
+
+        <div class="p-4 rounded-xl bg-sky-50/70 border border-sky-200">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-sky-900">Stress Test 3: Finite Periodic Rings</span>
+            <span class="text-xs font-semibold text-[#2374ab]">4 Fail / 4 Hold (N=3..10)</span>
+          </div>
+          <p class="mt-1.5 text-xs text-stone-700 leading-relaxed">
+            On periodic rings, Rules <strong>54, 108, 147, 201</strong> (whose blind outer toggle obeys l = r) fail D<sub>t</sub> &sube; R<sub>t</sub> once the expanding interval wraps around and pinches a single unreached cell (starting at N = 3). Rules <strong>57, 99, 156, 198</strong> (l &ne; r blind toggle) show 0 violations across N = 3..10 because directional expansion prevents an asymmetric pinch pair.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="ledger" class="bg-white rounded-2xl border border-stone-200 shadow-sm p-6 sm:p-8 space-y-6">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div>
+        <div class="text-xs font-semibold uppercase tracking-wider text-[#2374ab]">Verification Boundaries &amp; Pre-Posting Polish</div>
+        <h2 class="text-xl sm:text-2xl font-bold text-[#183047] mt-1">Claim-by-Claim Audit Ledger &amp; Literature Check</h2>
+        <p class="mt-2 text-sm text-stone-600 leading-relaxed max-w-3xl">
+          A rigorous review separates mathematical claims (independently re-derived and verified from first principles) from software-artifact claims (reported in <span class="mono text-xs">README.md</span> and <span class="mono text-xs">verification.md</span> while nested companion sources were inaccessible for verbatim inspection). Filter the audit ledger below and review the four recommended pre-posting fixes.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-1.5 text-xs shrink-0">
+        <button data-audit="all" class="audit-filter-btn px-3 py-1.5 rounded-lg font-semibold bg-[#183047] text-white cursor-pointer">All (8)</button>
+        <button data-audit="verified" class="audit-filter-btn px-3 py-1.5 rounded-lg font-medium bg-stone-100 text-stone-700 hover:bg-stone-200 cursor-pointer">Verified (5)</button>
+        <button data-audit="self" class="audit-filter-btn px-3 py-1.5 rounded-lg font-medium bg-stone-100 text-stone-700 hover:bg-stone-200 cursor-pointer">Self-Reported (2)</button>
+        <button data-audit="novelty" class="audit-filter-btn px-3 py-1.5 rounded-lg font-medium bg-stone-100 text-stone-700 hover:bg-stone-200 cursor-pointer">Novelty (1)</button>
+      </div>
+    </div>
+
+    <div class="overflow-x-auto rounded-xl border border-stone-200">
+      <table class="w-full text-left border-collapse text-xs sm:text-sm">
+        <thead>
+          <tr class="bg-stone-50 border-b border-stone-200 text-stone-600 text-xs uppercase tracking-wider">
+            <th class="py-3 px-4 font-semibold">Claim / Artifact</th>
+            <th class="py-3 px-4 font-semibold">Audit Status</th>
+            <th class="py-3 px-4 font-semibold">Independent Verification Findings</th>
+          </tr>
+        </thead>
+        <tbody id="audit-table-body" class="divide-y divide-stone-200"></tbody>
+      </table>
+    </div>
+
+    <div class="pt-2">
+      <h3 class="text-sm font-bold text-[#183047] mb-3">Four Focused Adjustments Before Sharing</h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+        <div class="p-4 rounded-xl bg-stone-50 border border-stone-200 flex gap-3">
+          <span class="w-6 h-6 rounded-full bg-[#2374ab] text-white font-bold flex items-center justify-center shrink-0">1</span>
+          <div>
+            <div class="font-bold text-[#183047]">Unify the Live GitHub URL in the PDF</div>
+            <p class="mt-1 text-stone-600 leading-relaxed">Page 6 of <span class="mono">damage-propagation.pdf</span> points to an inaccessible non-main branch (<span class="mono">math-and-ca/tree/restore-ca-discussion</span>), whereas the live repo uses <span class="mono">ca-research/tree/main/ca-damage-propagation</span>. Align PDF, README, and Reddit links.</p>
+          </div>
+        </div>
+        <div class="p-4 rounded-xl bg-stone-50 border border-stone-200 flex gap-3">
+          <span class="w-6 h-6 rounded-full bg-[#2374ab] text-white font-bold flex items-center justify-center shrink-0">2</span>
+          <div>
+            <div class="font-bold text-[#183047]">Export R<sub>t</sub> &sube; R<sub>t+1</sub> in Interval.lean</div>
+            <p class="mt-1 text-stone-600 leading-relaxed">The boxed Interval Theorem on page 3 states three conclusions (interval shape, monotonic growth R<sub>t</sub> &sube; R<sub>t+1</sub>, and D<sub>t</sub> &sube; R<sub>t</sub>), while <span class="mono">verification.md</span> notes monotonicity is not exported as a separate lemma in <span class="mono">Interval.lean</span>.</p>
+          </div>
+        </div>
+        <div class="p-4 rounded-xl bg-stone-50 border border-stone-200 flex gap-3">
+          <span class="w-6 h-6 rounded-full bg-[#2374ab] text-white font-bold flex items-center justify-center shrink-0">3</span>
+          <div>
+            <div class="font-bold text-[#183047]">Include the 88 Canonical Classes in the Post</div>
+            <p class="mt-1 text-stone-600 leading-relaxed">Regulars on <span class="mono">r/cellular_automata</span> work modulo left–right reflection and 0/1 conjugation. Highlighting the canonical split (<strong>6</strong> exact, <strong>10</strong> D&sube;R only, <strong>24</strong> R&sube;D only, <strong>48</strong> neither; 4 nonlinear center-permutive classes: 54, 57, 108, 156) signals domain rigor.</p>
+          </div>
+        </div>
+        <div class="p-4 rounded-xl bg-stone-50 border border-stone-200 flex gap-3">
+          <span class="w-6 h-6 rounded-full bg-[#2374ab] text-white font-bold flex items-center justify-center shrink-0">4</span>
+          <div>
+            <div class="font-bold text-[#183047]">Cite Vichniac (1990) in a Future Revision</div>
+            <p class="mt-1 text-stone-600 leading-relaxed">Both Bagnoli et al. (1992) and Baetens &amp; Gravner (2016) credit Gérard Vichniac (<em>Boolean derivatives on cellular automata</em>, <em>Physica D</em> 45, 1990, 63–74) for introducing Boolean derivatives to CAs. Adding it completes the historical lineage.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="reddit" class="bg-white rounded-2xl border border-stone-200 shadow-sm p-6 sm:p-8 space-y-6">
+    <div>
+      <div class="text-xs font-semibold uppercase tracking-wider text-[#2374ab]">Community Strategy &amp; Copy-Ready Kit</div>
+      <h2 class="text-xl sm:text-2xl font-bold text-[#183047] mt-1">r/cellular_automata Title Options &amp; Launch Playbook</h2>
+      <p class="mt-2 text-sm text-stone-600 leading-relaxed">
+        On <span class="mono text-xs bg-stone-100 px-1.5 py-0.5 rounded">r/cellular_automata</span>, concrete visual hooks outperform dry academic titles, and keeping "Lean" and "AI" out of the headline avoids knee-jerk skepticism toward AI-assisted formalization posts. Lead with Figure 1 (<span class="mono text-xs">rule54.png</span>) as an Image Post, then immediately post the concise top-level comment below containing the human-readable 4-sentence proof, canonical counts, Codex/Lean scope disclosure, and an open invitation to verify literature priority.
+      </p>
+    </div>
+
+    <div class="space-y-3" id="title-options-list"></div>
+
+    <div class="bg-stone-50 rounded-xl border border-stone-200 p-5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 class="text-sm font-bold text-[#183047]">Ready-to-Paste Top-Level Comment Template</h3>
+          <p class="text-xs text-stone-500">Includes the 2&times;2 disjoint counts, 88 canonical classes, 4-sentence proof, transparency disclosure, and prior-art question</p>
+        </div>
+        <button onclick="copyText('reddit-comment-box', this)" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#2374ab] text-white hover:bg-[#1b5d8a] transition cursor-pointer">
+          <span>&#128203;</span> Copy Comment Markdown
+        </button>
+      </div>
+      <pre id="reddit-comment-box" class="bg-white rounded-lg border border-stone-200 p-4 text-xs mono text-stone-700 whitespace-pre-wrap leading-relaxed overflow-x-auto">Flip one initial bit in an Elementary Cellular Automaton on the infinite line and compare two sets at time *t*:
+
+- **Actual damage D(t):** cells whose states differ between the original trajectory and the perturbed trajectory.
+- **Reachability R(t):** cells reachable from the initial flip along *locally sensitive edges* on the original trajectory (where toggling one parent alone toggles the child's next state).
+
+They are not the same: in **Rule 90** (XOR), two sensitive paths can meet and cancel (`1 ⊕ 1 = 0`, so `R(t) ⊈ D(t)`). In **Rule 128** (AND), flipping all three inputs `111 → 000` changes the next center bit `1 → 0` even though no single parent flip on `000` changes the output (`D(t) ⊈ R(t)`).
+
+### Exact classification across all 256 rules (and 88 canonical equivalence classes)
+Quantifying over *all* initial configurations, *all* single-bit flip positions, and *all* finite times *t ≥ 0*:
+
+- **Exact agreement (`D(t) = R(t)`):** **10 rules** (6 canonical classes) — `0, 4, 15, 51, 85, 170, 204, 223, 240, 255` (only Rules 4 and 223 are nonlinear).
+- **Forward only (`D(t) ⊆ R(t)` holds, `R(t) ⊆ D(t)` fails):** **22 rules** (10 canonical classes) — includes Rule 54 and all 8 nonlinear center-permutive rules.
+- **Reverse only (`R(t) ⊆ D(t)` holds, `D(t) ⊆ R(t)` fails):** **66 rules** (24 canonical classes) — 68 sign-consistent unate rules + 8 shift rules minus the 10 exact rules.
+- **Neither holds:** **158 rules** (48 canonical classes).
+
+*(Note: 220 rules fail `D(t) ⊆ R(t)` by depth 2, and exactly 4 rules—`35, 49, 59, 115`—first fail at depth 3.)*
+
+### Why Rule 54 never produces unreached damage (the 4-sentence proof)
+Rule 54 (`f(l,c,r) = c ⊕ (l ∨ r)`) is **center-permutive**: flipping the center bit *always* flips the output regardless of its neighbors.
+1. Every reached cell therefore has a vertical sensitive edge to itself at `t + 1`, and radius-1 updates can only add `L - 1` or `U + 1`, so `R(t)` stays a contiguous interval `[L, U]` at every step.
+2. Assume inductively that all actual damage at time *t* lies inside `[L, U]`.
+3. Any cell outside `[L, U]` has at most one parent inside `[L, U]`, so at most one of its three inputs differs between the two runs.
+4. If that exterior cell changes state at `t + 1`, that single differing parent must be locally sensitive on the baseline neighborhood—putting the child inside `R(t + 1)`.
+
+This covers all **16 center-permutive ECAs** (8 affine + 8 nonlinear: `54, 57, 99, 108, 147, 156, 198, 201`) for any single flip—or any contiguous interval of flips—on the infinite line (though finite periodic rings can break it once the interval wraps around and pinches a cell).
+
+**Links &amp; transparency:**
+- Repository &amp; 6-page illustrated note: https://github.com/sudodotslashsteph/ca-research/tree/main/ca-damage-propagation
+- Proof development, Python verification scripts, and Lean 4.14.0 formalization of the Interval Theorem involved Codex (AI-assisted review, not external peer review; Lean certifies the Interval Theorem rather than the full 32/76/10 classification).
+- **Question for the sub:** Bagnoli–Rechtman–Ruffo (1992) and Baetens–Gravner (2016) study Boolean derivatives vs. damage spreading asymptotically, but has anyone seen this exact finite-time universal classification or the center-permutive interval theorem in prior CA literature?</pre>
+    </div>
+  </section>
+
+</main>
+
+<footer class="border-t border-stone-200 bg-stone-100/70 mt-12">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-stone-500">
+    <div>Independent Audit &amp; Interactive Companion for <em>Damage Propagation in Elementary Cellular Automata</em> (Draft v2.3)</div>
+    <div class="mono">Pure HTML5 Canvas + Chart.js &bull; Zero SVG</div>
+  </div>
+</footer>
+
+<script>
+const PRESETS = {
+  rule54_line: {
+    rule: 54,
+    steps: 4,
+    boundary: 'infinite',
+    bg: 0,
+    base: [0, 0, 0, 0, 0, 0, 0, 0, 0],
+    flips: [4],
+    note: 'Rule 54 (f = c ⊕ (l ∨ r)) is center-permutive. Notice how R_t (blue outlines) expands as a contiguous interval [-t, t], while actual damage D_t (amber fill) has gaps at t = 2 ({-2, 2}) and t = 4 ({-4, 0, 4}). Every changed cell stays strictly inside R_t.'
+  },
+  rule90_cancel: {
+    rule: 90,
+    steps: 3,
+    boundary: 'infinite',
+    bg: 0,
+    base: [0, 0, 0, 0, 0, 0, 0],
+    flips: [3],
+    note: 'Rule 90 (f = l ⊕ r) is affine. At t = 2, two sensitive paths reach the center cell from (-1, 1) and (+1, 1), placing it in R_2, but their XOR contributions cancel (1 ⊕ 1 = 0), leaving it unchanged in D_2. Thus R_t ⊈ D_t.'
+  },
+  rule128_joint: {
+    rule: 128,
+    steps: 2,
+    boundary: 'infinite',
+    bg: 1,
+    base: [1, 1, 1, 1, 1],
+    flips: [2],
+    note: 'Rule 128 (f = l ∧ c ∧ r). Flipping the center bit turns the t = 1 row from 000 (baseline) to 111 (perturbed). On baseline 000, toggling any single input still outputs 0, so zero sensitive edges enter (0, 2)—yet changing all three together outputs 1 (D_2 ⊈ R_2).'
+  },
+  rule35_depth3: {
+    rule: 35,
+    steps: 3,
+    boundary: 'infinite',
+    bg: 0,
+    base: [0, 0, 1, 1, 0, 0, 0, 1, 0],
+    flips: [5],
+    note: 'Rule 35 is one of the 4 minimal depth-3 exceptions (alongside 49, 59, 115). D_t ⊆ R_t holds at t = 1 and t = 2, but at t = 2 adjacent counter-oriented changes yield baseline (1,1,0) vs perturbed (1,0,1) at index 4—flipping t = 3 from 0 to 1 with zero incoming sensitive edges.'
+  },
+  rule138_shift: {
+    rule: 138,
+    steps: 2,
+    boundary: 'infinite',
+    bg: 0,
+    base: [0, 0, 1, 0, 0],
+    flips: [2],
+    note: 'Rule 138 satisfies the shift identity F² = T_a F, yet fails R_t ⊆ D_t at depth 2 because baseline sensitive paths spill outside the shifted footprint. This proves why the 8 passing shift rules require the additional Boolean-semiring derivative bound J(Fx) ∘ J(x) ≤ T_a J(x).'
+  },
+  rule54_gap: {
+    rule: 54,
+    steps: 2,
+    boundary: 'infinite',
+    bg: 0,
+    base: [0, 0, 1, 0, 1, 0, 0],
+    flips: [2, 4],
+    note: 'Hypothesis stress test: two initial flips separated by an unflipped 1-cell gap (101 → 000). At t = 1, the center cell flips (1 → 0) even though neither outer flip is locally sensitive in isolation on 101—breaking D_1 ⊆ R_1 immediately.'
+  },
+  rule54_ring: {
+    rule: 54,
+    steps: 3,
+    boundary: 'ring',
+    bg: 0,
+    base: [0, 0, 1, 0],
+    flips: [2],
+    note: 'Boundary stress test on a 4-cell periodic ring (base 0010, flip index 2). At t = 1, R_1 = {1, 2, 3} wraps around and pinches index 0. At t = 2, index 0 flips (0 → 1) via simultaneous left and right parent changes on baseline (1, 0, 1), breaking D_2 ⊆ R_2.'
+  },
+  rule4_exact: {
+    rule: 4,
+    steps: 4,
+    boundary: 'infinite',
+    bg: 0,
+    base: [0, 0, 0, 0, 0, 0, 0, 0, 0],
+    flips: [4],
+    note: 'Rule 4 (isolated-1 preservation) is one of only two nonlinear ECAs (with Rule 223) achieving exact agreement D_t = R_t for all backgrounds, sources, and times via idempotence F² = F and the derivative identity J(Fx)J(x) = J(x).'
+  }
+};
+
+const FAMILIES = [
+  {
+    name: '1. Center-Permutive (Interval Theorem)',
+    group: 'forward',
+    badge: 'D_t ⊆ R_t • 16 Rules (8 Canonical)',
+    badgeClass: 'bg-sky-50 text-[#2374ab] border-sky-200',
+    rules: '8 Affine + 8 Nonlinear: 54, 57, 99, 108, 147, 156, 198, 201',
+    mechanism: 'f(l, c, r) = c ⊕ g(l, r). Vertical sensitive edges keep R_t a growing interval [L, U]; any exterior target meets [L, U] in at most one parent, forcing any actual change to follow a baseline sensitive edge.',
+    checks: '2,944 local containment checks (16 × 8 × 23) + 8,192 local interval checks; Lean 4.14.0 certified.'
+  },
+  {
+    name: '2. Affine Non-Center-Permutive',
+    group: 'forward',
+    badge: 'D_t ⊆ R_t • 8 Rules (4 Canonical)',
+    badgeClass: 'bg-sky-50 text-[#2374ab] border-sky-200',
+    rules: '0, 15, 85, 90, 165, 170, 240, 255',
+    mechanism: 'Configuration-independent Jacobian J. Actual damage equals the mod-2 parity of integer walk counts (J^t)_{ij}; any odd walk count is ≥ 1, guaranteeing at least one sensitive path.',
+    checks: 'Exact linear-algebraic identity over GF(2) for all t ≥ 0.'
+  },
+  {
+    name: '3. Isolated-Bit Preservation (Exact Agreement)',
+    group: 'forward',
+    badge: 'D_t = R_t • 2 Rules (2 Canonical)',
+    badgeClass: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+    rules: '4, 223 (the only two nonlinear exact-agreement ECAs)',
+    mechanism: 'Idempotent (F² = F) and satisfies the exact derivative identity J(Fx)J(x) = J(x) in both Boolean and integer arithmetic, locking D_t = R_t = D_1 for all t ≥ 1.',
+    checks: '320 local window-offset checks (160 per rule).'
+  },
+  {
+    name: '4. Two-Step Stabilization',
+    group: 'forward',
+    badge: 'D_t ⊆ R_t • 2 Rules (1 Canonical)',
+    badgeClass: 'bg-sky-50 text-[#2374ab] border-sky-200',
+    rules: '36, 219',
+    mechanism: 'Settles identically by time 2 (F³ = F²). All t = 2 damage lies in R_2, and every changed site lands in {(0,0,0), (0,1,0)} (Rule 36) or {(1,0,1), (1,1,1)} (Rule 219), carrying a persistent vertical sensitive edge forever after.',
+    checks: '128 7-bit window checks + 160 active target checks.'
+  },
+  {
+    name: '5. Two-Step Constant Image',
+    group: 'forward',
+    badge: 'D_t ⊆ R_t • 4 Rules (2 Canonical)',
+    badgeClass: 'bg-sky-50 text-[#2374ab] border-sky-200',
+    rules: '8, 64, 239, 253',
+    mechanism: 'Maps every initial configuration to the uniform all-0 or all-1 row by t = 2, erasing all damage (D_t = ∅ ⊆ R_t for all t ≥ 2) after passing depth-1 containment.',
+    checks: 'Exhaustive finite 5-bit cone verification.'
+  },
+  {
+    name: '6. Sign-Consistent Unate Rules',
+    group: 'reverse',
+    badge: 'R_t ⊆ D_t • 68 Rules (26 Canonical)',
+    badgeClass: 'bg-amber-50 text-amber-800 border-amber-200',
+    rules: 'Unate ECAs with ≤ 2 essential inputs, or 3 essential inputs with outer signs s_L = s_R',
+    mechanism: 'Step counts satisfy k_L + k_R ≡ Δx (mod 2) and k_C ≡ t − Δx (mod 2), assigning every reachable lattice site (i, t) a path-independent polarity τ(i, t) ∈ {+1, −1}. Simultaneous parent flips reinforce rather than cancel.',
+    checks: 'Exact structural parity & monotonicity induction across all 104 unate ECAs.'
+  },
+  {
+    name: '7. Shift + Boolean-Semiring Derivative Bound',
+    group: 'reverse',
+    badge: 'R_t ⊆ D_t • 8 Rules (4 Canonical)',
+    badgeClass: 'bg-amber-50 text-amber-800 border-amber-200',
+    rules: '2, 16, 42, 112, 171, 191, 241, 247',
+    mechanism: 'Satisfy F² = T_a F (D_t = T_a^{t−1} R_1) plus the Boolean-semiring derivative bound J(Fx) ∘ J(x) ≤ T_a J(x) (note: holds over Boolean OR/AND, fails over integer path counts).',
+    checks: '256 state identities + 1,280 Boolean derivative checks (8 × 32 × 5).'
+  },
+  {
+    name: '8. Depth-3 Forward Exceptions (Sole Non-Depth-2 Failures)',
+    group: 'exceptions',
+    badge: 'D_t ⊈ R_t at t = 3 • 4 Rules (1 Canonical Orbit)',
+    badgeClass: 'bg-rose-50 text-rose-800 border-rose-200',
+    rules: '35, 49, 59, 115',
+    mechanism: 'Single reflection/conjugation symmetry orbit. None of their four blind joint-effect transitions (e.g., 110 → 101 in Rule 35) are reachable in 1 step from a single flip; two steps are required to synthesize adjacent counter-oriented changes.',
+    checks: 'All other 220 D_t ⊆ R_t exclusions and all 180 R_t ⊆ D_t exclusions fail by depth 2.'
+  }
+];
+
+const PROOF_STEPS = [
+  {
+    title: 'Base Case (t = 0): Single Flip or Contiguous Interval',
+    equation: 'R_0 = D_0 = {j}  (or any nonempty integer interval [A, B])',
+    body: 'At time t = 0, a single initial flip at site j defines both the initial actual damage D_0 = {j} and the initial reachability set R_0 = {j}. A single integer {j} is a nonempty integer interval [L_0, U_0] with L_0 = U_0 = j, and D_0 ⊆ R_0 holds trivially.',
+    diagram: '[ ... | 0 | 0 | [j: D_0 = R_0] | 0 | 0 | ... ]   →   Interval [L_0, U_0] = [j, j]'
+  },
+  {
+    title: 'Induction 1: Reachability Stays a Growing Interval',
+    equation: 'R_t = [L, U]  ⇒  R_t ⊆ R_{t+1}  and  R_{t+1} = [L − δ_L, U + δ_R],  δ_L, δ_R ∈ {0, 1}',
+    body: 'Because f(l, c, r) = c ⊕ g(l, r), toggling the center input c flips the output for every pair (l, r). Thus every site x ∈ [L, U] has a vertical sensitive edge (x, t) → (x, t+1), guaranteeing [L, U] ⊆ R_{t+1}. Since the neighborhood radius is 1, parents in [L, U] can only reach sites in [L−1, U+1]. Adding either, both, or neither endpoint preserves a nonempty integer interval.',
+    diagram: 'Time t:       [ L  ·  ·  ·  U ]\n                ↓  ↓  ↓  ↓  ↓   (mandatory vertical sensitive edges)\nTime t+1:  (L-1)[ L  ·  ·  ·  U ](U+1)   →   Contiguous interval preserved!'
+  },
+  {
+    title: 'Induction 2: Exterior Damage Must Have a Sensitive Edge',
+    equation: 'D_t ⊆ [L, U]  and  i ∈ D_{t+1} \\ [L, U]  ⇒  |parents(i) ∩ [L, U]| = 1  ⇒  i ∈ R_{t+1}',
+    body: 'Suppose D_t ⊆ R_t = [L, U], and consider any site i ∈ D_{t+1} that changes at t+1. If i ∈ [L, U], its vertical sensitive edge already puts i ∈ R_{t+1}. If i ∉ [L, U], its three consecutive parents {i−1, i, i+1} intersect [L, U] in at most one site (specifically L if i = L−1, or U if i = U+1). By the inductive hypothesis, at most one parent differs between the baseline and perturbed runs. Since i changes output, that sole interior parent must differ AND toggle f in isolation on the baseline neighborhood—supplying a sensitive edge into i.',
+    diagram: 'Time t:    [ · · ·  U ]   (U+1)   (U+2)   ← Only U can differ; U+1, U+2 unchanged\n                    \\      |      /\nTime t+1:            [Changed U+1]        ← Output changed ⇒ single flip at U was sensitive!'
+  },
+  {
+    title: 'Exhaustive Local Combinatorial Verification (2,944 Checks)',
+    equation: '16 center-permutive rules × 8 baseline triples × 23 interval-consistent pairs = 2,944 checks',
+    body: 'For any local 3-cell parent window {0, 1, 2}, there are 23 pairs (R_local, D_local) with D_local ⊆ R_local ⊆ {0, 1, 2} where R_local is an interval (excluding only the gapped subset R_local = {0, 2}). Across all 16 center-permutive rules and 8 baseline neighborhoods (2,944 total local states), whenever the center output differs between baseline and perturbed inputs, at least one baseline-sensitive parent lies in R_local.',
+    diagram: '16 rules × 8 triples × (27 subset pairs − 4 gapped R={0,2} pairs) = 2,944 verified cases'
+  }
+];
+
+const AUDIT_ITEMS = [
+  {
+    claim: 'Interval Theorem & 16 Center-Permutive Rules',
+    category: 'verified',
+    status: 'Verified from First Principles',
+    badgeClass: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+    details: 'Two-part induction holds on Z for single flips and contiguous intervals. All 16 rules (8 affine + 8 nonlinear: 54, 57, 99, 108, 147, 156, 198, 201) and 2,944 local checks (16 × 8 × 23) match verbatim.'
+  },
+  {
+    claim: 'Complete 256-Rule Classification (32 / 76 / 10)',
+    category: 'verified',
+    status: 'Verified from First Principles',
+    badgeClass: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+    details: 'Exhaustive backward dependency-cone search through depth 3 plus all 7 all-time family proofs reproduce 10 exact, 22 D⊆R only, 66 R⊆D only, 158 neither (canonical 88-class split: 6 / 10 / 24 / 48).'
+  },
+  {
+    claim: '404 Directional Exclusions & Depth-3 Orbit',
+    category: 'verified',
+    status: 'Verified from First Principles',
+    badgeClass: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+    details: '220 depth-2 + 4 depth-3 (Rules 35, 49, 59, 115) exclusions for D_t ⊆ R_t; 180 depth-2 + 0 depth-3 exclusions for R_t ⊆ D_t. Zero rules fail at depth 1.'
+  },
+  {
+    claim: 'Figures 1 & 2 (Rules 54, 90, 128 Trajectories)',
+    category: 'verified',
+    status: 'Verified from First Principles',
+    badgeClass: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+    details: 'Every cell state, reached outline R_t, damage fill D_t, and sensitive edge in the paper diagrams matches exact simulation.'
+  },
+  {
+    claim: 'Primary Literature References [1]–[4] & Quotes',
+    category: 'verified',
+    status: 'Substantively Verified',
+    badgeClass: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+    details: 'DOIs, metadata, and quotes for Bagnoli et al. (1992), Baetens & Gravner (2016), Mariot et al. (2020, p. 289), and Rollier & Baetens (Nov 2026, §2.3) confirmed; Vichniac (1990) recommended for v2.4.'
+  },
+  {
+    claim: 'Lean 4.14.0 Certification (lean/Interval.lean)',
+    category: 'self',
+    status: 'Self-Reported (Source Inaccessible)',
+    badgeClass: 'bg-amber-50 text-amber-800 border-amber-200',
+    details: 'Documentation reports exit status 0 and standard axioms [propext, Classical.choice, Quot.sound] for intervalTheorem and rule54Interval (not full 256-rule classification); raw .lean file was inaccessible for line-by-line audit.'
+  },
+  {
+    claim: 'Companion Python Scripts & Proof Records',
+    category: 'self',
+    status: 'Self-Reported (Source Inaccessible)',
+    badgeClass: 'bg-amber-50 text-amber-800 border-amber-200',
+    details: 'SHA256SUMS.txt and summary counts (including 8,192 interval checks) are internally consistent, but nested checks/*.py and proof-record/*.md files were inaccessible for verbatim inspection.'
+  },
+  {
+    claim: 'Novelty / Priority in CA Literature',
+    category: 'novelty',
+    status: 'Plausibly Novel; Priority Unestablished',
+    badgeClass: 'bg-sky-50 text-[#2374ab] border-sky-200',
+    details: 'Targeted search across Vichniac (1990), Bagnoli et al. (1992), Baetens & De Baets (2010), Baetens & Gravner (2016), Mariot et al. (2020), and Rollier & Baetens (2026) found no prior statement of the Interval Theorem or 32/76/10 classification.'
+  }
+];
+
+const TITLE_OPTIONS = [
+  {
+    rank: 'Option 1 • Recommended',
+    badge: 'Best Overall Balance',
+    badgeClass: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+    title: 'Flip one bit in an Elementary CA: classifying all 256 rules by when local sensitivity paths match actual damage (plus a short proof for Rule 54)',
+    why: 'Immediately clear to general CA readers ("flip one bit"), signals completeness ("all 256 rules"), and connects directly to Rule 54 without triggering AI/Lean headline skepticism.'
+  },
+  {
+    rank: 'Option 2 • Punchy & Visual',
+    badge: 'Best for Image Post (Figure 1)',
+    badgeClass: 'bg-sky-50 text-[#2374ab] border-sky-200',
+    title: 'Actual damage vs. sensitivity paths across all 256 Elementary CAs: only 10 rules always match (and why Rule 54 traps all damage inside an interval)',
+    why: 'The "only 10 rules always match" statistic creates immediate curiosity while pairing naturally with Figure 1’s blue-outline / amber-fill gap diagram.'
+  },
+  {
+    rank: 'Option 3 • Theorem-First',
+    badge: 'Best for Math-Focused Readers',
+    badgeClass: 'bg-stone-100 text-stone-700 border-stone-200',
+    title: 'Why Rule 54 (and all 16 center-permutive ECAs) can never produce damage outside a sensitivity path — plus a complete classification of all 256 rules',
+    why: 'Leads with the sharpest theoretical surprise (nonlinear Rule 54 obeys an all-time containment guarantee), though slightly more technical up front.'
+  },
+  {
+    rank: 'Option 4 • Prior-Art Hook',
+    badge: 'Best for Literature Feedback',
+    badgeClass: 'bg-amber-50 text-amber-800 border-amber-200',
+    title: 'Is this 256-rule ECA classification already known? Comparing actual single-flip damage vs. Boolean-derivative reachability',
+    why: 'Directly invites specialists familiar with Bagnoli–Rechtman–Ruffo and Baetens–Gravner to weigh in on priority.'
+  },
+  {
+    rank: 'Option 5 • Minimalist',
+    badge: 'Cleanest Neutral Framing',
+    badgeClass: 'bg-stone-100 text-stone-700 border-stone-200',
+    title: 'Damage spreading vs. local sensitivity paths in all 256 Elementary Cellular Automata [6-page illustrated note + code]',
+    why: 'Matches the restrained tone of the discussion draft; pair with Figure 1 as an image post so it stands out in the feed.'
+  }
+];
+
+let simState = {
+  rule: 54,
+  steps: 4,
+  boundary: 'infinite',
+  bg: 0,
+  base: [0, 0, 0, 0, 0, 0, 0, 0, 0],
+  flips: new Set([4])
+};
+
+function evalECA(rule, l, c, r) {
+  const idx = (l << 2) | (c << 1) | r;
+  return (rule >> idx) & 1;
+}
+
+function isCenterPermutive(rule) {
+  for (let l = 0; l <= 1; l++) {
+    for (let r = 0; r <= 1; r++) {
+      if (evalECA(rule, l, 0, r) === evalECA(rule, l, 1, r)) return false;
+    }
+  }
+  return true;
+}
+
+function isAffine(rule) {
+  const c0 = evalECA(rule, 0, 0, 0);
+  const aL = evalECA(rule, 1, 0, 0) ^ c0;
+  const aC = evalECA(rule, 0, 1, 0) ^ c0;
+  const aR = evalECA(rule, 0, 0, 1) ^ c0;
+  for (let l = 0; l <= 1; l++) {
+    for (let c = 0; c <= 1; c++) {
+      for (let r = 0; r <= 1; r++) {
+        const pred = c0 ^ (aL & l) ^ (aC & c) ^ (aR & r);
+        if (evalECA(rule, l, c, r) !== pred) return false;
+      }
+    }
+  }
+  return true;
+}
+
+function runSimulation() {
+  const { rule, steps, boundary, bg, base, flips } = simState;
+  const W = base.length;
+  const pad = boundary === 'infinite' ? steps + 2 : 0;
+  const totalW = W + 2 * pad;
+
+  let curBase = new Array(totalW).fill(bg);
+  let curPert = new Array(totalW).fill(bg);
+  for (let i = 0; i < W; i++) {
+    curBase[pad + i] = base[i];
+    curPert[pad + i] = flips.has(i) ? (base[i] ^ 1) : base[i];
+  }
+
+  let reached = new Set();
+  for (let f of flips) {
+    if (f >= 0 && f < W) reached.add(pad + f);
+  }
+
+  const history = [];
+
+  for (let t = 0; t <= steps; t++) {
+    const rowBase = curBase.slice(pad, pad + W);
+    const rowPert = curPert.slice(pad, pad + W);
+    const rowD = new Set();
+    const rowR = new Set();
+    for (let i = 0; i < W; i++) {
+      if (curBase[pad + i] !== curPert[pad + i]) rowD.add(i);
+      if (reached.has(pad + i)) rowR.add(i);
+    }
+
+    const edges = [];
+    if (t < steps) {
+      const nextBase = new Array(totalW).fill(0);
+      const nextPert = new Array(totalW).fill(0);
+      const nextReached = new Set();
+
+      for (let x = 0; x < totalW; x++) {
+        let lIdx, rIdx;
+        if (boundary === 'ring') {
+          lIdx = (x - 1 + totalW) % totalW;
+          rIdx = (x + 1) % totalW;
+        } else {
+          lIdx = Math.max(0, x - 1);
+          rIdx = Math.min(totalW - 1, x + 1);
+        }
+        const bl = curBase[lIdx], bc = curBase[x], br = curBase[rIdx];
+        const pl = curPert[lIdx], pc = curPert[x], pr = curPert[rIdx];
+        nextBase[x] = evalECA(rule, bl, bc, br);
+        nextPert[x] = evalECA(rule, pl, pc, pr);
+
+        const outBase = nextBase[x];
+        if (reached.has(lIdx) && evalECA(rule, bl ^ 1, bc, br) !== outBase) {
+          nextReached.add(x);
+          if (lIdx >= pad && lIdx < pad + W && x >= pad && x < pad + W) {
+            edges.push([lIdx - pad, x - pad]);
+          }
+        }
+        if (reached.has(x) && evalECA(rule, bl, bc ^ 1, br) !== outBase) {
+          nextReached.add(x);
+          if (x >= pad && x < pad + W) {
+            edges.push([x - pad, x - pad]);
+          }
+        }
+        if (reached.has(rIdx) && evalECA(rule, bl, bc, br ^ 1) !== outBase) {
+          nextReached.add(x);
+          if (rIdx >= pad && rIdx < pad + W && x >= pad && x < pad + W) {
+            edges.push([rIdx - pad, x - pad]);
+          }
+        }
+      }
+
+      history.push({ t, rowBase, rowPert, rowD, rowR, edges });
+      curBase = nextBase;
+      curPert = nextPert;
+      reached = nextReached;
+    } else {
+      history.push({ t, rowBase, rowPert, rowD, rowR, edges: [] });
+    }
+  }
+
+  renderSimCanvas(history);
+  updateSimMetrics(history);
+}
+
+function renderSimCanvas(history) {
+  const canvas = document.getElementById('ca-canvas');
+  const ctx = canvas.getContext('2d');
+  const showEdges = document.getElementById('show-edges-chk').checked;
+  const showBits = document.getElementById('show-bits-chk').checked;
+
+  const W = simState.base.length;
+  const T = history.length;
+  const cellSize = W <= 7 ? 46 : (W <= 9 ? 42 : 36);
+  const gapX = 8;
+  const gapY = showEdges ? 24 : 10;
+  const leftMargin = 54;
+  const topMargin = 20;
+  const bottomMargin = 28;
+
+  const neededW = leftMargin + W * (cellSize + gapX) + 16;
+  const neededH = topMargin + T * cellSize + (T - 1) * gapY + bottomMargin;
+  canvas.width = Math.max(480, neededW);
+  canvas.height = neededH;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const gridStartX = leftMargin + Math.max(0, (canvas.width - leftMargin - 16 - W * (cellSize + gapX)) / 2);
+
+  const centerOffset = simState.boundary === 'infinite' ? Math.floor(W / 2) : 0;
+
+  for (let rowIdx = 0; rowIdx < T; rowIdx++) {
+    const step = history[rowIdx];
+    const y = topMargin + rowIdx * (cellSize + gapY);
+
+    ctx.fillStyle = '#526575';
+    ctx.font = '600 12px "JetBrains Mono", monospace';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(`t = ${step.t}`, gridStartX - 12, y + cellSize / 2);
+
+    for (let i = 0; i < W; i++) {
+      const x = gridStartX + i * (cellSize + gapX);
+      const isD = step.rowD.has(i);
+      const isR = step.rowR.has(i);
+
+      ctx.fillStyle = isD ? '#fbbf24' : '#ffffff';
+      ctx.fillRect(x, y, cellSize, cellSize);
+
+      if (isR) {
+        ctx.strokeStyle = '#2374ab';
+        ctx.lineWidth = 2.75;
+        ctx.strokeRect(x + 1.25, y + 1.25, cellSize - 2.5, cellSize - 2.5);
+      } else {
+        ctx.strokeStyle = '#d6d3d1';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(x + 0.5, y + 0.5, cellSize - 1, cellSize - 1);
+      }
+
+      if (showBits) {
+        ctx.fillStyle = isD ? '#183047' : '#57534e';
+        ctx.font = `${isD ? '700' : '500'} 11px "JetBrains Mono", monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`${step.rowBase[i]}/${step.rowPert[i]}`, x + cellSize / 2, y + cellSize / 2);
+      }
+    }
+
+    if (showEdges && rowIdx < T - 1) {
+      const nextY = topMargin + (rowIdx + 1) * (cellSize + gapY);
+      ctx.strokeStyle = '#2374ab';
+      ctx.fillStyle = '#2374ab';
+      ctx.lineWidth = 1.6;
+
+      for (const [pIdx, cIdx] of step.edges) {
+        const x1 = gridStartX + pIdx * (cellSize + gapX) + cellSize / 2;
+        const y1 = y + cellSize + 2;
+        const x2 = gridStartX + cIdx * (cellSize + gapX) + cellSize / 2;
+        const y2 = nextY - 3;
+
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        const angle = Math.atan2(y2 - y1, x2 - x1);
+        const headLen = 5.5;
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
+        ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+  }
+
+  const axisY = topMargin + T * cellSize + (T - 1) * gapY + 14;
+  ctx.fillStyle = '#78716c';
+  ctx.font = '500 11px "JetBrains Mono", monospace';
+  ctx.textAlign = 'center';
+  for (let i = 0; i < W; i++) {
+    const x = gridStartX + i * (cellSize + gapX) + cellSize / 2;
+    const label = simState.boundary === 'ring' ? `${i}` : `${i - centerOffset}`;
+    ctx.fillText(label, x, axisY);
+  }
+}
+
+function updateSimMetrics(history) {
+  const centerOffset = simState.boundary === 'infinite' ? Math.floor(simState.base.length / 2) : 0;
+  const fmtSet = (s) => {
+    if (s.size === 0) return '∅';
+    return '{' + Array.from(s).sort((a, b) => a - b).map(v => v - centerOffset).join(', ') + '}';
+  };
+
+  let fwdFailStep = null;
+  let revFailStep = null;
+  let unreachedLast = new Set();
+  let cancelledLast = new Set();
+
+  for (const step of history) {
+    const unreached = new Set([...step.rowD].filter(x => !step.rowR.has(x)));
+    const cancelled = new Set([...step.rowR].filter(x => !step.rowD.has(x)));
+    if (unreached.size > 0 && fwdFailStep === null) {
+      fwdFailStep = { t: step.t, set: unreached };
+    }
+    if (cancelled.size > 0 && revFailStep === null) {
+      revFailStep = { t: step.t, set: cancelled };
+    }
+    if (step.t === history.length - 1) {
+      unreachedLast = unreached;
+      cancelledLast = cancelled;
+    }
+  }
+
+  const fwdEl = document.getElementById('metric-forward');
+  const unreachEl = document.getElementById('metric-unreached');
+  if (fwdFailStep) {
+    fwdEl.textContent = `Fails at t = ${fwdFailStep.t}`;
+    fwdEl.className = 'mt-1 font-bold text-sm text-rose-700';
+    unreachEl.textContent = `D_${fwdFailStep.t} \\ R_${fwdFailStep.t}: ${fmtSet(fwdFailStep.set)}`;
+  } else {
+    fwdEl.textContent = `Holds across t = 0..${history.length - 1}`;
+    fwdEl.className = 'mt-1 font-bold text-sm text-emerald-700';
+    unreachEl.textContent = `Unreached at t=${history.length - 1}: ${fmtSet(unreachedLast)}`;
+  }
+
+  const revEl = document.getElementById('metric-reverse');
+  const cancelEl = document.getElementById('metric-cancelled');
+  if (revFailStep) {
+    revEl.textContent = `Fails at t = ${revFailStep.t}`;
+    revEl.className = 'mt-1 font-bold text-sm text-amber-700';
+    cancelEl.textContent = `R_${revFailStep.t} \\ D_${revFailStep.t}: ${fmtSet(revFailStep.set)}`;
+  } else {
+    revEl.textContent = `Holds across t = 0..${history.length - 1}`;
+    revEl.className = 'mt-1 font-bold text-sm text-emerald-700';
+    cancelEl.textContent = `Cancelled at t=${history.length - 1}: ${fmtSet(cancelledLast)}`;
+  }
+
+  const r = simState.rule;
+  const cp = isCenterPermutive(r);
+  const aff = isAffine(r);
+  let label = 'Non-Center-Permutive (Nonlinear)';
+  if (cp && aff) label = 'Center-Permutive (Affine)';
+  else if (cp && !aff) label = 'Center-Permutive (Nonlinear)';
+  else if (!cp && aff) label = 'Affine (Non-Center-Permutive)';
+
+  document.getElementById('metric-rule-class').textContent = label;
+  document.getElementById('metric-rule-truth').textContent = `Binary: ${r.toString(2).padStart(8, '0')}`;
+}
+
+function renderBitEditors() {
+  const baseDiv = document.getElementById('base-bits-editor');
+  const flipDiv = document.getElementById('flip-bits-editor');
+  document.getElementById('row-width-badge').textContent = `${simState.base.length} cells`;
+
+  baseDiv.innerHTML = '';
+  flipDiv.innerHTML = '';
+
+  simState.base.forEach((bit, idx) => {
+    const bBtn = document.createElement('button');
+    bBtn.className = `w-7 h-7 rounded text-xs mono font-bold border transition cursor-pointer ${
+      bit === 1 ? 'bg-[#183047] text-white border-[#183047]' : 'bg-white text-stone-700 border-stone-300 hover:bg-stone-100'
+    }`;
+    bBtn.textContent = bit;
+    bBtn.onclick = () => {
+      simState.base[idx] ^= 1;
+      renderBitEditors();
+      runSimulation();
+    };
+    baseDiv.appendChild(bBtn);
+
+    const isFlipped = simState.flips.has(idx);
+    const fBtn = document.createElement('button');
+    fBtn.className = `w-7 h-7 rounded text-xs mono font-bold border transition cursor-pointer ${
+      isFlipped ? 'bg-amber-400 text-[#183047] border-amber-500' : 'bg-white text-stone-400 border-stone-200 hover:bg-stone-100'
+    }`;
+    fBtn.textContent = isFlipped ? 'F' : '·';
+    fBtn.title = isFlipped ? 'Flipped at t=0' : 'Unflipped at t=0';
+    fBtn.onclick = () => {
+      if (simState.flips.has(idx)) simState.flips.delete(idx);
+      else simState.flips.add(idx);
+      renderBitEditors();
+      runSimulation();
+    };
+    flipDiv.appendChild(fBtn);
+  });
+}
+
+function loadPreset(key) {
+  const p = PRESETS[key];
+  if (!p) return;
+  simState = {
+    rule: p.rule,
+    steps: p.steps,
+    boundary: p.boundary,
+    bg: p.bg,
+    base: [...p.base],
+    flips: new Set(p.flips)
+  };
+  document.getElementById('rule-input').value = p.rule;
+  document.getElementById('steps-input').value = p.steps;
+  document.getElementById('boundary-select').value = p.boundary;
+  document.getElementById('bg-select').value = String(p.bg);
+  document.getElementById('scenario-note').textContent = p.note;
+  renderBitEditors();
+  runSimulation();
+}
+
+let disjointChartInstance = null;
+let familyChartInstance = null;
+
+function wrapLabel(str, maxLen = 16) {
+  if (str.length <= maxLen) return str;
+  const words = str.split(' ');
+  const lines = [];
+  let current = '';
+  for (const w of words) {
+    if ((current + ' ' + w).trim().length <= maxLen) {
+      current = (current + ' ' + w).trim();
+    } else {
+      if (current) lines.push(current);
+      current = w;
+    }
+  }
+  if (current) lines.push(current);
+  return lines;
+}
+
+function initCharts() {
+  const ctxDisjoint = document.getElementById('disjointChart').getContext('2d');
+  disjointChartInstance = new Chart(ctxDisjoint, {
+    type: 'bar',
+    data: {
+      labels: [
+        wrapLabel('Exact Agreement (D = R)'),
+        wrapLabel('Forward Only (D ⊂ R)'),
+        wrapLabel('Reverse Only (R ⊂ D)'),
+        wrapLabel('Neither Holds')
+      ],
+      datasets: [{
+        label: 'ECA Rules (Total = 256)',
+        data: [10, 22, 66, 158],
+        backgroundColor: ['#0d9488', '#2374ab', '#ea580c', '#94a3b8'],
+        borderRadius: 6,
+        maxBarThickness: 54
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: (ctx) => {
+              const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
+              const pct = ((ctx.raw / total) * 100).toFixed(1);
+              return ` ${ctx.raw} (${pct}%)`;
+            }
+          }
+        }
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          grid: { color: '#e7e5e4' },
+          ticks: { color: '#57534e', font: { size: 11 } }
+        },
+        x: {
+          grid: { display: false },
+          ticks: { color: '#183047', font: { size: 11, weight: '600' } }
+        }
+      }
+    }
+  });
+
+  const ctxFamily = document.getElementById('familyChart').getContext('2d');
+  familyChartInstance = new Chart(ctxFamily, {
+    type: 'bar',
+    data: {
+      labels: [
+        wrapLabel('Sign-Consistent Unate (R ⊆ D)'),
+        wrapLabel('Center-Permutive (D ⊆ R)'),
+        wrapLabel('Shift + Derivative (R ⊆ D)'),
+        wrapLabel('Affine Non-CP (D ⊆ R)'),
+        wrapLabel('2-Step Constant (D ⊆ R)'),
+        wrapLabel('Isolated-Bit Exact (D = R)'),
+        wrapLabel('2-Step Stabilize (D ⊆ R)')
+      ],
+      datasets: [{
+        label: 'Rules Certified',
+        data: [68, 16, 8, 8, 4, 2, 2],
+        backgroundColor: ['#ea580c', '#2374ab', '#f59e0b', '#3b82f6', '#60a5fa', '#0d9488', '#93c5fd'],
+        borderRadius: 5,
+        maxBarThickness: 24
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: (ctx) => ` ${ctx.raw} rules proven for all t ≥ 0`
+          }
+        }
+      },
+      scales: {
+        x: {
+          beginAtZero: true,
+          grid: { color: '#e7e5e4' },
+          ticks: { color: '#57534e', font: { size: 11 } }
+        },
+        y: {
+          grid: { display: false },
+          ticks: { color: '#183047', font: { size: 10.5, weight: '600' } }
+        }
+      }
+    }
+  });
+}
+
+function setClassView(mode) {
+  const btn256 = document.getElementById('btn-view-256');
+  const btn88 = document.getElementById('btn-view-88');
+  const subtitle = document.getElementById('chart-disjoint-subtitle');
+
+  if (mode === '256') {
+    btn256.className = 'px-3 py-1.5 rounded-md text-xs font-semibold bg-white text-[#183047] shadow-xs cursor-pointer transition';
+    btn88.className = 'px-3 py-1.5 rounded-md text-xs font-semibold text-stone-600 hover:text-[#183047] cursor-pointer transition';
+    subtitle.textContent = 'Total = 256 rules (10 exact, 22 D⊆R only, 66 R⊆D only, 158 neither)';
+    disjointChartInstance.data.datasets[0].data = [10, 22, 66, 158];
+  } else {
+    btn88.className = 'px-3 py-1.5 rounded-md text-xs font-semibold bg-white text-[#183047] shadow-xs cursor-pointer transition';
+    btn256.className = 'px-3 py-1.5 rounded-md text-xs font-semibold text-stone-600 hover:text-[#183047] cursor-pointer transition';
+    subtitle.textContent = 'Total = 88 canonical classes (6 exact, 10 D⊆R only, 24 R⊆D only, 48 neither)';
+    disjointChartInstance.data.datasets[0].data = [6, 10, 24, 48];
+  }
+  disjointChartInstance.update();
+}
+
+function renderFamilyCards(filter = 'all') {
+  const grid = document.getElementById('family-cards-grid');
+  grid.innerHTML = '';
+  const items = filter === 'all' ? FAMILIES : FAMILIES.filter(f => f.group === filter);
+  for (const f of items) {
+    const card = document.createElement('div');
+    card.className = 'p-4 rounded-xl bg-stone-50 border border-stone-200 space-y-2 flex flex-col justify-between';
+    card.innerHTML = `
+      <div class="space-y-1.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h4 class="text-sm font-bold text-[#183047]">${f.name}</h4>
+          <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${f.badgeClass}">${f.badge}</span>
+        </div>
+        <div class="text-xs mono text-stone-700 bg-white px-2.5 py-1.5 rounded border border-stone-200">${f.rules}</div>
+        <p class="text-xs text-stone-600 leading-relaxed">${f.mechanism}</p>
+      </div>
+      <div class="text-[11px] text-stone-500 pt-1 border-t border-stone-200/80">
+        <strong>Audit Check:</strong> ${f.checks}
+      </div>
+    `;
+    grid.appendChild(card);
+  }
+}
+
+function renderProofStep(stepIdx) {
+  const step = PROOF_STEPS[stepIdx];
+  const container = document.getElementById('proof-step-content');
+  container.innerHTML = `
+    <div class="text-sm font-bold text-[#183047]">${step.title}</div>
+    <div class="px-3 py-2 rounded-lg bg-sky-50 border border-sky-200 text-xs mono text-[#183047] font-semibold">${step.equation}</div>
+    <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">${step.body}</p>
+    <pre class="p-3 rounded-lg bg-stone-900 text-stone-100 text-[11px] mono overflow-x-auto leading-relaxed">${step.diagram}</pre>
+  `;
+  document.querySelectorAll('.proof-tab').forEach(btn => {
+    const active = Number(btn.dataset.step) === stepIdx;
+    btn.className = active
+      ? 'proof-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#2374ab] text-white cursor-pointer'
+      : 'proof-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-stone-700 border border-stone-200 hover:bg-stone-100 cursor-pointer';
+  });
+}
+
+function renderAuditTable(filter = 'all') {
+  const tbody = document.getElementById('audit-table-body');
+  tbody.innerHTML = '';
+  const rows = filter === 'all' ? AUDIT_ITEMS : AUDIT_ITEMS.filter(item => item.category === filter);
+  for (const row of rows) {
+    const tr = document.createElement('tr');
+    tr.className = 'hover:bg-stone-50/80 transition';
+    tr.innerHTML = `
+      <td class="py-3 px-4 font-semibold text-[#183047] align-top">${row.claim}</td>
+      <td class="py-3 px-4 align-top whitespace-nowrap">
+        <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold border ${row.badgeClass}">${row.status}</span>
+      </td>
+      <td class="py-3 px-4 text-xs text-stone-600 leading-relaxed align-top">${row.details}</td>
+    `;
+    tbody.appendChild(tr);
+  }
+}
+
+function renderTitleOptions() {
+  const container = document.getElementById('title-options-list');
+  container.innerHTML = '';
+  TITLE_OPTIONS.forEach((opt, idx) => {
+    const card = document.createElement('div');
+    card.className = `p-4 rounded-xl border transition ${idx === 0 ? 'bg-sky-50/40 border-[#2374ab]/40' : 'bg-stone-50 border-stone-200'}`;
+    card.innerHTML = `
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold text-[#183047]">${opt.rank}</span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${opt.badgeClass}">${opt.badge}</span>
+          </div>
+          <p id="title-opt-${idx}" class="text-sm font-semibold text-[#183047]">${opt.title}</p>
+          <p class="text-xs text-stone-600">${opt.why}</p>
+        </div>
+        <button onclick="copyText('title-opt-${idx}', this)" class="shrink-0 self-start sm:self-center px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-stone-300 text-[#183047] hover:bg-stone-100 transition cursor-pointer">
+          Copy Title
+        </button>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function copyText(elementId, btnEl) {
+  const text = document.getElementById(elementId).innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    const orig = btnEl.innerHTML;
+    btnEl.innerHTML = '<span>&#10003;</span> Copied!';
+    setTimeout(() => { btnEl.innerHTML = orig; }, 1600);
+  });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  initCharts();
+  renderFamilyCards('all');
+  renderProofStep(0);
+  renderAuditTable('all');
+  renderTitleOptions();
+  loadPreset('rule54_line');
+
+  document.getElementById('preset-select').addEventListener('change', (e) => loadPreset(e.target.value));
+  document.getElementById('rule-input').addEventListener('input', (e) => {
+    const val = Math.max(0, Math.min(255, parseInt(e.target.value, 10) || 0));
+    simState.rule = val;
+    document.getElementById('scenario-note').textContent = `Custom Rule ${val} (${val.toString(2).padStart(8, '0')}). Click any bit above to modify the initial configuration or flipped source(s).`;
+    runSimulation();
+  });
+  document.getElementById('steps-input').addEventListener('input', (e) => {
+    const val = Math.max(1, Math.min(8, parseInt(e.target.value, 10) || 1));
+    simState.steps = val;
+    runSimulation();
+  });
+  document.getElementById('boundary-select').addEventListener('change', (e) => {
+    simState.boundary = e.target.value;
+    runSimulation();
+  });
+  document.getElementById('bg-select').addEventListener('change', (e) => {
+    simState.bg = parseInt(e.target.value, 10);
+    runSimulation();
+  });
+  document.getElementById('reset-flips-btn').addEventListener('click', () => {
+    simState.flips = new Set([Math.floor(simState.base.length / 2)]);
+    renderBitEditors();
+    runSimulation();
+  });
+  document.getElementById('show-edges-chk').addEventListener('change', runSimulation);
+  document.getElementById('show-bits-chk').addEventListener('change', runSimulation);
+
+  document.querySelectorAll('.fam-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.fam-btn').forEach(b => {
+        b.className = 'fam-btn px-2.5 py-1 rounded-md font-medium bg-stone-100 text-stone-700 hover:bg-stone-200 cursor-pointer';
+      });
+      btn.className = 'fam-btn px-2.5 py-1 rounded-md font-semibold bg-[#183047] text-white cursor-pointer';
+      renderFamilyCards(btn.dataset.fam);
+    });
+  });
+
+  document.querySelectorAll('.proof-tab').forEach(btn => {
+    btn.addEventListener('click', () => renderProofStep(Number(btn.dataset.step)));
+  });
+
+  document.querySelectorAll('.audit-filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.audit-filter-btn').forEach(b => {
+        b.className = 'audit-filter-btn px-3 py-1.5 rounded-lg font-medium bg-stone-100 text-stone-700 hover:bg-stone-200 cursor-pointer';
+      });
+      btn.className = 'audit-filter-btn px-3 py-1.5 rounded-lg font-semibold bg-[#183047] text-white cursor-pointer';
+      renderAuditTable(btn.dataset.audit);
+    });
+  });
+});
+</script>
+</body>
+</html>
