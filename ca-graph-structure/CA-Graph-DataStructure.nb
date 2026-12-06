@@ -1,0 +1,1048 @@
+Notebook[{Cell["CA Graph DataStructure", "Title", 
+   ExpressionUUID -> "542f4b92-2ffe-8240-9652-3c638d2a34e9"], 
+  Cell["An alternative to array-based computation, optimized for causal \
+structure analysis", "Section", ExpressionUUID -> 
+    "f34a4a5b-7615-b14c-ae12-3144800550b5"], 
+  Cell[TextData[{StyleBox["Steph Prime \[CenterDot] draft for Wolfram \
+Community (Ruliology) \[CenterDot] December 2026", FontSlant -> Italic], 
+     "The usual way to compute an elementary cellular automaton is an array: \
+row ", StyleBox["t", FontSlant -> Italic], " is a list of bits, and row ", 
+     StyleBox["t", FontSlant -> Italic], "+1 is computed from it. That is the \
+right tool for speed. But many of the questions I care about are not \"what \
+is the pattern?\" but \"", StyleBox["what caused this cell?", 
+      FontWeight -> Bold], "\" and \"", 
+     StyleBox["which earlier cells actually mattered?", FontWeight -> Bold], 
+     "\". Those are questions about edges, not about rows."}], "Text", 
+   ExpressionUUID -> "c457bb35-9871-bb41-8769-2bd076b43886"], 
+  Cell[TextData[{"So in 2025 I designed a small data structure where every \
+cell of the spacetime diagram is a ", StyleBox["node", FontWeight -> Bold], 
+     " that knows its time step ", StyleBox["t", FontSlant -> Italic], 
+     ", its field index ", StyleBox["f", FontSlant -> Italic], ", its value, \
+the 3-bit neighbourhood that produced it, and direct links to its three \
+parents and two siblings. This notebook ports that design (originally \
+specified for TypeScript) to the Wolfram Language, checks it against ", 
+     Cell[BoxData[TemplateBox[{"CellularAutomaton", 
+         "paclet:ref/CellularAutomaton", 
+         "https://reference.wolfram.com/language/ref/CellularAutomaton.html"}\
+, "TextRefLink", DisplayFunction -> (TagBox[ButtonBox[StyleBox[#1, 
+             ShowStringCharacters -> True, FontFamily -> "Source Sans Pro"], 
+            BaseStyle -> {"Link", FontColor -> LightDarkSwitched[
+                RGBColor[0.02, 0.286, 0.651], RGBColor[0.2823, 0.6666, 
+                 0.949]]}, ButtonData -> #2, ContentPadding -> False], 
+           MouseAppearanceTag["LinkHand"]] & )]], ExpressionUUID -> 
+       "eb3e5f5f-07f7-384a-a4f5-aefc71389fb2"], " for all 256 rules, and \
+shows the kinds of causal questions it makes easy."}], "Text", 
+   ExpressionUUID -> "143c67d1-dc11-8646-9909-8d02008106ef"], 
+  Cell["Along the way I'll be honest about which parts of the original design \
+turned out to be degenerate, and what replaced them. ", "Text", 
+   ExpressionUUID -> "a4d21761-7d91-fa41-b612-c2894c17f6bc"], 
+  Cell["1. The structure", "Section", ExpressionUUID -> 
+    "295da9c5-0572-214d-89a1-490e70bd3409"], 
+  Cell[TextData[{"Formally, the graph is ", StyleBox["G", 
+      FontSlant -> Italic], " = (", StyleBox["V", FontSlant -> Italic], 
+     ", E", StyleBox["parent, E", FontSlant -> Italic], 
+     "sibling). Each node is a tuple ", StyleBox["v", FontSlant -> Italic], 
+     " = (", StyleBox["t", FontSlant -> Italic], ", ", 
+     StyleBox["f", FontSlant -> Italic], ", ", StyleBox["\[Sigma]", 
+      FontSlant -> Italic], ", ", StyleBox["r", FontSlant -> Italic], ", ", 
+     StyleBox["\[CurlyPhi]", FontSlant -> Italic], ") with ", 
+     StyleBox["t", FontSlant -> Italic], " \[GreaterEqual] 0, |", 
+     StyleBox["f", FontSlant -> Italic], "| \[LessEqual] ", 
+     StyleBox["t", FontSlant -> Italic], 
+     " (the light cone of a single seed), state ", StyleBox["\[Sigma]", 
+      FontSlant -> Italic], " \[Element] {0, 1}, rule number ", 
+     StyleBox["r", FontSlant -> Italic], ", and derived attributes ", 
+     StyleBox["\[CurlyPhi]", FontSlant -> Italic], ": "}], "Text", 
+   ExpressionUUID -> "79089691-1a00-944f-8b4e-48f55b1030b7"], 
+  Cell[TextData[{StyleBox["isCenter", FontWeight -> Bold], ": ", 
+     StyleBox["f", FontSlant -> Italic], " = 0"}], "Item", 
+   ExpressionUUID -> "26630d5f-bce7-884a-937e-866040ee6b6a"], 
+  Cell[TextData[{StyleBox["producedBy", FontWeight -> Bold], 
+     ": 4\[CenterDot]", StyleBox["\[Sigma]", FontSlant -> Italic], 
+     "(left parent) + 2\[CenterDot]", StyleBox["\[Sigma]", 
+      FontSlant -> Italic], "(middle parent) + ", StyleBox["\[Sigma]", 
+      FontSlant -> Italic], 
+     "(right parent), so the node's value is bit producedBy of ", 
+     StyleBox["r", FontSlant -> Italic]}], "Item", 
+   ExpressionUUID -> "fadf5ccc-2bc7-c748-8211-766abc4dd8c6"], 
+  Cell[TextData[{StyleBox["isImplied", FontWeight -> Bold], 
+     ": the node stands for the default background rather than computed \
+content"}], "Item", ExpressionUUID -> 
+    "5975a731-39ab-5241-ba74-47dfc9944151"], 
+  Cell[TextData[{StyleBox["isMarkable", FontWeight -> Bold], 
+     ": at least one parent is not implied"}], "Item", 
+   ExpressionUUID -> "d9e470dc-c1fd-df4c-8cca-95b472a22380"], 
+  Cell[TextData[{StyleBox["isParent", FontWeight -> Bold], 
+     ": at least one child is markable"}], "Item", 
+   ExpressionUUID -> "d8a98b3a-4e14-c64d-832e-d189a70a8834"], 
+  Cell[TextData[{StyleBox["expansionStabilityCounter (ESC)", 
+      FontWeight -> Bold], ": on the left half, one more than the ESC of the \
+right (inward) parent when that parent is 1; on the right half, the mirror \
+image; otherwise 0"}], "Item", ExpressionUUID -> 
+    "bb83a5b3-2688-0d4d-bad7-52ddb2c79eda"], Cell["Parents outside the stored \
+generation are treated as implied nodes carrying the background value.", 
+   "Text", ExpressionUUID -> "087913a5-ef8a-9049-b20a-1ba3b96de683"], 
+  Cell[TextData[{"The implementation stores nodes in an ", 
+     Cell[BoxData[TemplateBox[{"Association", "paclet:ref/Association", 
+         "https://reference.wolfram.com/language/ref/Association.html"}, 
+        "TextRefLink", DisplayFunction -> 
+         (TagBox[ButtonBox[StyleBox[#1, ShowStringCharacters -> True, 
+             FontFamily -> "Source Sans Pro"], BaseStyle -> 
+             {"Link", FontColor -> LightDarkSwitched[RGBColor[0.02, 0.286, 
+                 0.651], RGBColor[0.2823, 0.6666, 0.949]]}, ButtonData -> #2, 
+            ContentPadding -> False], MouseAppearanceTag["LinkHand"]] & )]], 
+      ExpressionUUID -> "b854ec98-0194-424c-a1b2-c0e2298c470a"], 
+     " keyed by {", StyleBox["t", FontSlant -> Italic], ", ", 
+     StyleBox["f", FontSlant -> Italic], "}, so parent and sibling links are \
+O(1) key lookups rather than object pointers. "}], "Text", 
+   ExpressionUUID -> "0fd1cfa7-61ff-8e49-880c-0edff70354af"], 
+  Cell[BoxData[
+    {RowBox[{RowBox[{RowBox[{"ClearAll", "[", RowBox[{"\"CA*\"", ",", 
+             "\"ca*\""}], "]"}], ";"}], "\[IndentingNewLine]"}], 
+     "\[IndentingNewLine]", 
+     RowBox[{RowBox[{RowBox[{"caRuleBit", "[", RowBox[{"r_Integer", ",", 
+             "code_Integer"}], "]"}], ":=", RowBox[{"BitGet", "[", 
+           RowBox[{"r", ",", "code"}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+     RowBox[{RowBox[{RowBox[{RowBox[{"caInCone", "[", 
+             RowBox[{"{", RowBox[{"t_", ",", "f_"}], "}"}], "]"}], ":=", 
+           RowBox[{RowBox[{"Abs", "[", "f", "]"}], "<=", "t"}]}], ";"}], 
+       "\[IndentingNewLine]", RowBox[{"(*", " ", 
+         RowBox[{RowBox[{RowBox[{"background", " ", "row", " ", "value", " ", 
+               "at", " ", "each", " ", RowBox[{"step", ":", " ", 
+                 RowBox[{"0", " ", "for", " ", "even", " ", "rules"}]}]}], 
+             ";", " ", RowBox[{"odd", " ", "rules", " ", "turn", " ", "000", 
+               " ", "into", " ", "1"}]}], ",", " ", 
+           RowBox[{"so", " ", "it", " ", "can", " ", "flicker"}]}], " ", 
+         "*)"}]}], "\[IndentingNewLine]", 
+     RowBox[{RowBox[{RowBox[{RowBox[{"caBackground", "[", 
+             RowBox[{"r_", ",", "T_"}], "]"}], ":=", 
+           RowBox[{"NestList", "[", RowBox[{RowBox[{RowBox[{"caRuleBit", "[", 
+                   RowBox[{"r", ",", RowBox[{"7", " ", "#"}]}], "]"}], " ", 
+                 "&"}], ",", "0", ",", "T"}], "]"}]}], ";"}], 
+       "\[IndentingNewLine]"}], "\[IndentingNewLine]", 
+     RowBox[{RowBox[{RowBox[{RowBox[{"CAGraphGenerate", "[", 
+             RowBox[{RowBox[{"r_Integer", " ", "/;", " ", RowBox[{"0", "<=", 
+                   "r", "<=", "255"}]}], ",", RowBox[{"T_Integer", "?", 
+                 "NonNegative"}]}], "]"}], ":=", RowBox[{"Module", "[", 
+             "\[IndentingNewLine]", "  ", RowBox[{RowBox[{"{", RowBox[
+                  {RowBox[{"nodes", "=", RowBox[{"<|", "|>"}]}], ",", 
+                   RowBox[{"bg", "=", RowBox[{"caBackground", "[", RowBox[
+                        {"r", ",", "T"}], "]"}]}], ",", "get", ",", "pl", 
+                   ",", "pm", ",", "pr", ",", "code", ",", "esc"}], "}"}], 
+               ",", "\[IndentingNewLine]", "  ", RowBox[{"(*", " ", 
+                 RowBox[{RowBox[{"a", " ", "parent", " ", "outside", " ", 
+                     "generation", " ", "t"}], "-", RowBox[{"1", " ", "is", 
+                     " ", "an", " ", "implied", " ", "node", " ", "carrying", 
+                     " ", "the", " ", "background", " ", "value"}]}], " ", 
+                 "*)"}], "\[IndentingNewLine]", "  ", RowBox[
+                {RowBox[{RowBox[{"get", "[", RowBox[{"t_", ",", "f_"}], 
+                     "]"}], ":=", RowBox[{"Lookup", "[", RowBox[{"nodes", 
+                       ",", RowBox[{"Key", "[", RowBox[{"{", RowBox[{"t", 
+                          ",", "f"}], "}"}], "]"}], ",", 
+                       "\[IndentingNewLine]", "    ", RowBox[{"<|", RowBox[
+                          {RowBox[{"\"t\"", "->", "t"}], ",", RowBox[
+                          {"\"f\"", "->", "f"}], ",", RowBox[{"\"Value\"", 
+                          "->", RowBox[{"bg", "[", RowBox[{"[", RowBox[{"t", 
+                          "+", "1"}], "]"}], "]"}]}], ",", RowBox[
+                          {"\"IsImplied\"", "->", "True"}], ",", RowBox[
+                          {"\"ESC\"", "->", "0"}], ",", RowBox[
+                          {"\"Virtual\"", "->", "True"}]}], "|>"}]}], 
+                     "]"}]}], ";", "\[IndentingNewLine]", "  ", 
+                 RowBox[{RowBox[{"nodes", "[", RowBox[{"{", RowBox[{"0", ",", 
+                         "0"}], "}"}], "]"}], "=", RowBox[{"<|", RowBox[
+                      {RowBox[{"\"t\"", "->", "0"}], ",", RowBox[{"\"f\"", 
+                         "->", "0"}], ",", RowBox[{"\"Value\"", "->", "1"}], 
+                       ",", RowBox[{"\"Rule\"", "->", "r"}], ",", 
+                       "\[IndentingNewLine]", "     ", RowBox[
+                        {"\"IsCenter\"", "->", "True"}], ",", RowBox[
+                        {"\"IsImplied\"", "->", "False"}], ",", RowBox[
+                        {"\"IsMarkable\"", "->", "False"}], ",", 
+                       "\[IndentingNewLine]", "     ", RowBox[
+                        {"\"ProducedBy\"", "->", "0"}], ",", RowBox[
+                        {"\"ESC\"", "->", "0"}], ",", RowBox[{"\"Parents\"", 
+                         "->", RowBox[{"{", "}"}]}]}], "|>"}]}], ";", 
+                 "\[IndentingNewLine]", "  ", RowBox[{"Do", "[", 
+                   "\[IndentingNewLine]", "   ", RowBox[{RowBox[
+                      {RowBox[{"pl", "=", RowBox[{"get", "[", RowBox[
+                          {RowBox[{"t", "-", "1"}], ",", RowBox[{"f", "-", 
+                          "1"}]}], "]"}]}], ";", " ", RowBox[{"pm", "=", 
+                         RowBox[{"get", "[", RowBox[{RowBox[{"t", "-", "1"}], 
+                          ",", "f"}], "]"}]}], ";", " ", RowBox[{"pr", "=", 
+                         RowBox[{"get", "[", RowBox[{RowBox[{"t", "-", "1"}], 
+                          ",", RowBox[{"f", "+", "1"}]}], "]"}]}], ";", 
+                       "\[IndentingNewLine]", "   ", RowBox[{"code", "=", 
+                         RowBox[{RowBox[{"4", " ", RowBox[{"pl", "[", 
+                          "\"Value\"", "]"}]}], "+", RowBox[{"2", " ", 
+                          RowBox[{"pm", "[", "\"Value\"", "]"}]}], "+", 
+                          RowBox[{"pr", "[", "\"Value\"", "]"}]}]}], ";", 
+                       "\[IndentingNewLine]", "   ", RowBox[{"esc", "=", 
+                         RowBox[{"Which", "[", "\[IndentingNewLine]", 
+                          "     ", RowBox[{RowBox[{"f", "==", "0"}], ",", 
+                          "0", ",", "\[IndentingNewLine]", "     ", RowBox[
+                          {"f", "<", "0"}], ",", RowBox[{"If", "[", RowBox[
+                          {RowBox[{RowBox[{RowBox[{"pr", "[", "\"Value\"", 
+                          "]"}], "==", "1"}], "&&", RowBox[{"!", " ", RowBox[
+                          {"pr", "[", "\"IsImplied\"", "]"}]}]}], ",", RowBox[
+                          {RowBox[{"pr", "[", "\"ESC\"", "]"}], "+", "1"}], 
+                          ",", "0"}], "]"}], ",", "\[IndentingNewLine]", 
+                          "     ", "True", ",", RowBox[{"If", "[", RowBox[
+                          {RowBox[{RowBox[{RowBox[{"pl", "[", "\"Value\"", 
+                          "]"}], "==", "1"}], "&&", RowBox[{"!", " ", RowBox[
+                          {"pl", "[", "\"IsImplied\"", "]"}]}]}], ",", RowBox[
+                          {RowBox[{"pl", "[", "\"ESC\"", "]"}], "+", "1"}], 
+                          ",", "0"}], "]"}]}], "]"}]}], ";", 
+                       "\[IndentingNewLine]", "   ", RowBox[{RowBox[{"nodes", 
+                          "[", RowBox[{"{", RowBox[{"t", ",", "f"}], "}"}], 
+                          "]"}], "=", RowBox[{"<|", RowBox[{RowBox[{"\"t\"", 
+                          "->", "t"}], ",", RowBox[{"\"f\"", "->", "f"}], 
+                          ",", RowBox[{"\"Value\"", "->", RowBox[
+                          {"caRuleBit", "[", RowBox[{"r", ",", "code"}], 
+                          "]"}]}], ",", RowBox[{"\"Rule\"", "->", "r"}], ",", 
+                          "\[IndentingNewLine]", "     ", RowBox[
+                          {"\"IsCenter\"", "->", RowBox[{"f", "==", "0"}]}], 
+                          ",", "\[IndentingNewLine]", "     ", RowBox[
+                          {"\"IsImplied\"", "->", RowBox[{RowBox[{"Abs", "[", 
+                          "f", "]"}], ">=", RowBox[{RowBox[{"2", " ", "t"}], 
+                          "+", "1"}]}]}], ",", "                 ", RowBox[
+                          {"(*", " ", RowBox[{"exactly", " ", "as", " ", 
+                          "in", " ", "the", " ", "2025", " ", "spec"}], " ", 
+                          "*)"}], "\[IndentingNewLine]", "     ", RowBox[
+                          {"\"IsMarkable\"", "->", RowBox[{"AnyTrue", "[", 
+                          RowBox[{RowBox[{"{", RowBox[{"pl", ",", "pm", ",", 
+                          "pr"}], "}"}], ",", RowBox[{RowBox[{"!", " ", 
+                          RowBox[{"#", "[", "\"IsImplied\"", "]"}]}], " ", 
+                          "&"}]}], "]"}]}], ",", "\[IndentingNewLine]", 
+                          "     ", RowBox[{"\"ProducedBy\"", "->", "code"}], 
+                          ",", RowBox[{"\"ESC\"", "->", "esc"}], ",", 
+                          "\[IndentingNewLine]", "     ", RowBox[
+                          {"\"Parents\"", "->", RowBox[{"{", RowBox[{RowBox[
+                          {"{", RowBox[{RowBox[{"t", "-", "1"}], ",", RowBox[
+                          {"f", "-", "1"}]}], "}"}], ",", RowBox[{"{", RowBox[
+                          {RowBox[{"t", "-", "1"}], ",", "f"}], "}"}], ",", 
+                          RowBox[{"{", RowBox[{RowBox[{"t", "-", "1"}], ",", 
+                          RowBox[{"f", "+", "1"}]}], "}"}]}], "}"}]}]}], 
+                          "|>"}]}]}], ",", "\[IndentingNewLine]", "   ", 
+                     RowBox[{"{", RowBox[{"t", ",", "1", ",", "T"}], "}"}], 
+                     ",", RowBox[{"{", RowBox[{"f", ",", RowBox[{"-", "t"}], 
+                         ",", "t"}], "}"}]}], "]"}], ";", 
+                 "\[IndentingNewLine]", "  ", RowBox[{"nodes", "=", 
+                   RowBox[{"Association", "@", RowBox[{"KeyValueMap", "[", 
+                       "\[IndentingNewLine]", "     ", RowBox[{RowBox[
+                          {RowBox[{"#1", "->", RowBox[{"Append", "[", RowBox[
+                          {"#2", ",", RowBox[{"\"IsParent\"", "->", RowBox[
+                          {"AnyTrue", "[", RowBox[{RowBox[{"{", RowBox[
+                          {RowBox[{"#1", "+", RowBox[{"{", RowBox[{"1", ",", 
+                          RowBox[{"-", "1"}]}], "}"}]}], ",", RowBox[{"#1", 
+                          "+", RowBox[{"{", RowBox[{"1", ",", "0"}], "}"}]}], 
+                          ",", RowBox[{"#1", "+", RowBox[{"{", RowBox[{"1", 
+                          ",", "1"}], "}"}]}]}], "}"}], ",", 
+                          "\[IndentingNewLine]", "          ", RowBox[{RowBox[
+                          {"TrueQ", "[", RowBox[{RowBox[{"Lookup", "[", 
+                          RowBox[{"nodes", ",", RowBox[{"Key", "[", "#", 
+                          "]"}], ",", RowBox[{"<|", "|>"}]}], "]"}], "[", 
+                          "\"IsMarkable\"", "]"}], "]"}], " ", "&"}]}], 
+                          "]"}]}]}], "]"}]}], " ", "&"}], ",", "nodes"}], 
+                       "]"}]}]}], ";", "\[IndentingNewLine]", "  ", 
+                 RowBox[{"CAGraphData", "[", RowBox[{"<|", RowBox[
+                      {RowBox[{"\"Rule\"", "->", "r"}], ",", RowBox[{"\"T\"", 
+                         "->", "T"}], ",", RowBox[{"\"Background\"", "->", 
+                         "bg"}], ",", RowBox[{"\"Nodes\"", "->", "nodes"}]}], 
+                     "|>"}], "]"}]}]}], "]"}]}], ";"}], 
+       "\[IndentingNewLine]"}], "\[IndentingNewLine]", 
+     RowBox[{RowBox[{RowBox[{"CANode", "[", RowBox[
+            {RowBox[{"CAGraphData", "[", "d_", "]"}], ",", 
+             RowBox[{"{", RowBox[{"t_", ",", "f_"}], "}"}]}], "]"}], ":=", 
+         RowBox[{RowBox[{"d", "[", "\"Nodes\"", "]"}], "[", 
+           RowBox[{"{", RowBox[{"t", ",", "f"}], "}"}], "]"}]}], ";"}], 
+     "\[IndentingNewLine]", 
+     RowBox[{RowBox[{RowBox[{"CAGeneration", "[", 
+           RowBox[{RowBox[{"CAGraphData", "[", "d_", "]"}], ",", "t_"}], 
+           "]"}], ":=", RowBox[{"Table", "[", RowBox[
+            {RowBox[{RowBox[{"d", "[", "\"Nodes\"", "]"}], "[", RowBox[
+                {"{", RowBox[{"t", ",", "f"}], "}"}], "]"}], ",", 
+             RowBox[{"{", RowBox[{"f", ",", RowBox[{"-", "t"}], ",", "t"}], 
+               "}"}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+     RowBox[{RowBox[{RowBox[{RowBox[{"CASiblings", "[", 
+             RowBox[{RowBox[{"CAGraphData", "[", "d_", "]"}], ",", RowBox[
+                {"{", RowBox[{"t_", ",", "f_"}], "}"}]}], "]"}], ":=", 
+           RowBox[{"Select", "[", RowBox[{RowBox[{"{", RowBox[
+                  {RowBox[{"{", RowBox[{"t", ",", RowBox[{"f", "-", "1"}]}], 
+                     "}"}], ",", RowBox[{"{", RowBox[{"t", ",", RowBox[
+                        {"f", "+", "1"}]}], "}"}]}], "}"}], ",", 
+               "caInCone"}], "]"}]}], ";"}], "\[IndentingNewLine]"}], 
+     "\[IndentingNewLine]", 
+     RowBox[{RowBox[{RowBox[{"CAValueArray", "[", RowBox[{"CAGraphData", "[", 
+             "d_", "]"}], "]"}], ":=", RowBox[{"With", "[", 
+           RowBox[{RowBox[{"{", RowBox[{"T", "=", RowBox[{"d", "[", "\"T\"", 
+                   "]"}]}], "}"}], ",", "\[IndentingNewLine]", "   ", 
+             RowBox[{"Table", "[", RowBox[{RowBox[{"If", "[", RowBox[
+                    {RowBox[{RowBox[{"Abs", "[", "f", "]"}], "<=", "t"}], 
+                     ",", RowBox[{RowBox[{RowBox[{"d", "[", "\"Nodes\"", 
+                          "]"}], "[", RowBox[{"{", RowBox[{"t", ",", "f"}], 
+                          "}"}], "]"}], "[", "\"Value\"", "]"}], ",", 
+                     RowBox[{RowBox[{"d", "[", "\"Background\"", "]"}], "[", 
+                       RowBox[{"[", RowBox[{"t", "+", "1"}], "]"}], "]"}]}], 
+                   "]"}], ",", RowBox[{"{", RowBox[{"t", ",", "0", ",", 
+                     "T"}], "}"}], ",", RowBox[{"{", RowBox[{"f", ",", 
+                     RowBox[{"-", "T"}], ",", "T"}], "}"}]}], "]"}]}], 
+           "]"}]}], ";"}], "\[IndentingNewLine]", 
+     RowBox[{RowBox[{RowBox[{RowBox[{"CAPropertyArray", "[", 
+             RowBox[{RowBox[{"CAGraphData", "[", "d_", "]"}], ",", "prop_", 
+               ",", RowBox[{"outside_", ":", " ", "0"}]}], "]"}], ":=", 
+           RowBox[{"With", "[", RowBox[{RowBox[{"{", RowBox[{"T", "=", 
+                   RowBox[{"d", "[", "\"T\"", "]"}]}], "}"}], ",", 
+               "\[IndentingNewLine]", "   ", RowBox[{"Table", "[", 
+                 RowBox[{RowBox[{"If", "[", RowBox[{RowBox[{RowBox[{"Abs", 
+                          "[", "f", "]"}], "<=", "t"}], ",", RowBox[
+                        {RowBox[{RowBox[{"d", "[", "\"Nodes\"", "]"}], "[", 
+                          RowBox[{"{", RowBox[{"t", ",", "f"}], "}"}], "]"}], 
+                         "[", "prop", "]"}], ",", "outside"}], "]"}], ",", 
+                   RowBox[{"{", RowBox[{"t", ",", "0", ",", "T"}], "}"}], 
+                   ",", RowBox[{"{", RowBox[{"f", ",", RowBox[{"-", "T"}], 
+                       ",", "T"}], "}"}]}], "]"}]}], "]"}]}], ";"}], 
+       "\[IndentingNewLine]", "\[IndentingNewLine]", 
+       RowBox[{"(*", " ", RowBox[{RowBox[{"which", " ", "parents"}], ",", 
+           " ", RowBox[{"flipped", " ", "alone"}], ",", " ", 
+           RowBox[{"would", " ", "flip", " ", "this", " ", 
+             RowBox[{"node", "?", "  ", RowBox[{"{", RowBox[{"left", ",", 
+                   " ", "middle", ",", " ", "right"}], "}"}]}]}]}], " ", 
+         "*)"}]}], "\[IndentingNewLine]", 
+     RowBox[{RowBox[{RowBox[{"caSensitive", "[", RowBox[{"r_", ",", 
+             "code_"}], "]"}], ":=", RowBox[{"Table", "[", 
+           RowBox[{RowBox[{RowBox[{"caRuleBit", "[", RowBox[{"r", ",", 
+                   "code"}], "]"}], "!=", RowBox[{"caRuleBit", "[", 
+                 RowBox[{"r", ",", RowBox[{"BitXor", "[", RowBox[{"code", 
+                       ",", RowBox[{"2", "^", "k"}]}], "]"}]}], "]"}]}], ",", 
+             RowBox[{"{", RowBox[{"k", ",", RowBox[{"{", RowBox[{"2", ",", 
+                     "1", ",", "0"}], "}"}]}], "}"}]}], "]"}]}], ";"}], 
+     "\[IndentingNewLine]", 
+     RowBox[{RowBox[{RowBox[{RowBox[{"CASensitiveParents", "[", 
+             RowBox[{RowBox[{"CAGraphData", "[", "d_", "]"}], ",", RowBox[
+                {"{", RowBox[{"t_", ",", "f_"}], "}"}]}], "]"}], " ", "/;", 
+           " ", RowBox[{RowBox[{"t", ">", "0"}], "&&", 
+             RowBox[{RowBox[{"Abs", "[", "f", "]"}], "<=", "t"}]}]}], ":=", 
+         "\[IndentingNewLine]", "  ", RowBox[{"Select", "[", 
+           RowBox[{RowBox[{"Pick", "[", RowBox[{RowBox[{"{", RowBox[
+                    {RowBox[{"{", RowBox[{RowBox[{"t", "-", "1"}], ",", 
+                         RowBox[{"f", "-", "1"}]}], "}"}], ",", RowBox[
+                      {"{", RowBox[{RowBox[{"t", "-", "1"}], ",", "f"}], 
+                       "}"}], ",", RowBox[{"{", RowBox[{RowBox[{"t", "-", 
+                          "1"}], ",", RowBox[{"f", "+", "1"}]}], "}"}]}], 
+                   "}"}], ",", "\[IndentingNewLine]", "     ", RowBox[
+                  {"caSensitive", "[", RowBox[{RowBox[{"d", "[", "\"Rule\"", 
+                       "]"}], ",", RowBox[{RowBox[{RowBox[{"d", "[", 
+                          "\"Nodes\"", "]"}], "[", RowBox[{"{", RowBox[
+                          {"t", ",", "f"}], "}"}], "]"}], "[", 
+                       "\"ProducedBy\"", "]"}]}], "]"}]}], "]"}], ",", 
+             "caInCone"}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+     RowBox[{RowBox[{RowBox[{RowBox[{"CASensitiveParents", "[", 
+             RowBox[{"_", ",", "_"}], "]"}], ":=", RowBox[{"{", "}"}]}], 
+         ";"}], "\[IndentingNewLine]", "\[IndentingNewLine]", 
+       RowBox[{"(*", " ", RowBox[{RowBox[{"backward", ":", " ", 
+             RowBox[{"all", " ", "ancestors"}]}], ",", " ", 
+           RowBox[{"or", " ", "only", " ", "those", " ", "joined", " ", "by", 
+             " ", "sensitive", " ", "edges"}]}], " ", "*)"}]}], 
+     "\[IndentingNewLine]", 
+     RowBox[{RowBox[{RowBox[{RowBox[{"CAAncestors", "[", 
+             RowBox[{"g_CAGraphData", ",", RowBox[{"{", RowBox[{"t_", ",", 
+                   "f_"}], "}"}], ",", RowBox[{"sensitiveOnly_", ":", " ", 
+                 "False"}]}], "]"}], ":=", RowBox[{"Module", "[", 
+             RowBox[{RowBox[{"{", RowBox[{RowBox[{"front", "=", RowBox[
+                      {"{", RowBox[{"{", RowBox[{"t", ",", "f"}], "}"}], 
+                       "}"}]}], ",", RowBox[{"all", "=", RowBox[{"{", 
+                       RowBox[{"{", RowBox[{"t", ",", "f"}], "}"}], 
+                       "}"}]}]}], "}"}], ",", "\[IndentingNewLine]", "  ", 
+               RowBox[{RowBox[{"While", "[", RowBox[{RowBox[{RowBox[{"front", 
+                         "=!=", RowBox[{"{", "}"}]}], "&&", RowBox[
+                        {RowBox[{"front", "[", RowBox[{"[", RowBox[{"1", ",", 
+                          "1"}], "]"}], "]"}], ">", "0"}]}], ",", 
+                     "\[IndentingNewLine]", "   ", RowBox[{RowBox[{"front", 
+                         "=", RowBox[{"Union", " ", "@@", " ", RowBox[{"(", 
+                          RowBox[{RowBox[{RowBox[{"If", "[", RowBox[
+                          {"sensitiveOnly", ",", RowBox[{
+                          "CASensitiveParents", "[", RowBox[{"g", ",", "#"}], 
+                          "]"}], ",", "\[IndentingNewLine]", "          ", 
+                          RowBox[{"Select", "[", RowBox[{RowBox[{"{", RowBox[
+                          {RowBox[{"#", "+", RowBox[{"{", RowBox[{RowBox[
+                          {"-", "1"}], ",", RowBox[{"-", "1"}]}], "}"}]}], 
+                          ",", RowBox[{"#", "+", RowBox[{"{", RowBox[{RowBox[
+                          {"-", "1"}], ",", "0"}], "}"}]}], ",", RowBox[{"#", 
+                          "+", RowBox[{"{", RowBox[{RowBox[{"-", "1"}], ",", 
+                          "1"}], "}"}]}]}], "}"}], ",", "caInCone"}], 
+                          "]"}]}], "]"}], " ", "&"}], " ", "/@", " ", 
+                          "front"}], ")"}]}]}], ";", "\[IndentingNewLine]", 
+                       "   ", RowBox[{"all", "=", RowBox[{"Join", "[", 
+                          RowBox[{"all", ",", "front"}], "]"}]}]}]}], "]"}], 
+                 ";", "\[IndentingNewLine]", "  ", "all"}]}], "]"}]}], ";"}], 
+       "\[IndentingNewLine]", "\[IndentingNewLine]", 
+       RowBox[{"(*", " ", RowBox[{"forward", ":", " ", 
+           RowBox[{"cells", " ", "reachable", " ", "from", " ", "a", " ", 
+             "source", " ", "node", " ", "along", " ", "sensitive", " ", 
+             "edges"}]}], " ", "*)"}]}], "\[IndentingNewLine]", 
+     RowBox[{RowBox[{RowBox[{RowBox[{"CAReachable", "[", 
+             RowBox[{RowBox[{"g", " ", ":", " ", RowBox[{"CAGraphData", "[", 
+                   "d_", "]"}]}], ",", RowBox[{"src_", ":", " ", 
+                 RowBox[{"{", RowBox[{"0", ",", "0"}], "}"}]}]}], "]"}], 
+           ":=", RowBox[{"Module", "[", RowBox[{RowBox[{"{", RowBox[
+                  {RowBox[{"reach", "=", RowBox[{"{", "src", "}"}]}], ",", 
+                   RowBox[{"cur", "=", RowBox[{"{", "src", "}"}]}]}], "}"}], 
+               ",", "\[IndentingNewLine]", "  ", RowBox[{RowBox[{"Do", "[", 
+                   RowBox[{RowBox[{RowBox[{"cur", "=", RowBox[{"Select", "[", 
+                          RowBox[{RowBox[{"Table", "[", RowBox[{RowBox[{"{", 
+                          RowBox[{"t", ",", "f"}], "}"}], ",", RowBox[{"{", 
+                          RowBox[{"f", ",", RowBox[{"-", "t"}], ",", "t"}], 
+                          "}"}]}], "]"}], ",", RowBox[{RowBox[
+                          {"IntersectingQ", "[", RowBox[{RowBox[
+                          {"CASensitiveParents", "[", RowBox[{"g", ",", 
+                          "#"}], "]"}], ",", "cur"}], "]"}], " ", "&"}]}], 
+                          "]"}]}], ";", "\[IndentingNewLine]", "   ", 
+                       RowBox[{"reach", "=", RowBox[{"Join", "[", RowBox[
+                          {"reach", ",", "cur"}], "]"}]}]}], ",", RowBox[
+                      {"{", RowBox[{"t", ",", RowBox[{RowBox[{"src", "[", 
+                          RowBox[{"[", "1", "]"}], "]"}], "+", "1"}], ",", 
+                         RowBox[{"d", "[", "\"T\"", "]"}]}], "}"}]}], "]"}], 
+                 ";", "\[IndentingNewLine]", "  ", "reach"}]}], "]"}]}], 
+         ";"}], "\[IndentingNewLine]"}], "\[IndentingNewLine]", 
+     RowBox[{RowBox[{RowBox[{RowBox[{"CAToGraph", "[", 
+             RowBox[{RowBox[{"g", " ", ":", " ", RowBox[{"CAGraphData", "[", 
+                   "d_", "]"}]}], ",", RowBox[{"Tmax_", ":", " ", "6"}]}], 
+             "]"}], ":=", RowBox[{"Module", "[", RowBox[{RowBox[
+                {"{", RowBox[{"verts", ",", "edges", ",", "sens"}], "}"}], 
+               ",", "\[IndentingNewLine]", "  ", RowBox[{RowBox[{"verts", 
+                   "=", RowBox[{"Flatten", "[", RowBox[{RowBox[{"Table", "[", 
+                         RowBox[{RowBox[{"{", RowBox[{"t", ",", "f"}], "}"}], 
+                          ",", RowBox[{"{", RowBox[{"t", ",", "0", ",", 
+                          "Tmax"}], "}"}], ",", RowBox[{"{", RowBox[{"f", 
+                          ",", RowBox[{"-", "t"}], ",", "t"}], "}"}]}], 
+                         "]"}], ",", "1"}], "]"}]}], ";", 
+                 "\[IndentingNewLine]", "  ", RowBox[{"edges", "=", 
+                   RowBox[{"Flatten", "[", RowBox[{"Table", "[", RowBox[
+                        {RowBox[{RowBox[{RowBox[{"DirectedEdge", "[", RowBox[
+                          {"#", ",", RowBox[{"{", RowBox[{"t", ",", "f"}], 
+                          "}"}]}], "]"}], " ", "&"}], " ", "/@", " ", RowBox[
+                          {"Select", "[", RowBox[{RowBox[{"{", RowBox[
+                          {RowBox[{"{", RowBox[{RowBox[{"t", "-", "1"}], ",", 
+                          RowBox[{"f", "-", "1"}]}], "}"}], ",", RowBox[{"{", 
+                          RowBox[{RowBox[{"t", "-", "1"}], ",", "f"}], "}"}], 
+                          ",", RowBox[{"{", RowBox[{RowBox[{"t", "-", "1"}], 
+                          ",", RowBox[{"f", "+", "1"}]}], "}"}]}], "}"}], 
+                          ",", "caInCone"}], "]"}]}], ",", 
+                         "\[IndentingNewLine]", "     ", RowBox[{"{", RowBox[
+                          {"t", ",", "1", ",", "Tmax"}], "}"}], ",", RowBox[
+                          {"{", RowBox[{"f", ",", RowBox[{"-", "t"}], ",", 
+                          "t"}], "}"}]}], "]"}], "]"}]}], ";", 
+                 "\[IndentingNewLine]", "  ", RowBox[{"sens", "=", 
+                   RowBox[{"Flatten", "[", RowBox[{"Table", "[", RowBox[
+                        {RowBox[{RowBox[{RowBox[{"DirectedEdge", "[", RowBox[
+                          {"#", ",", RowBox[{"{", RowBox[{"t", ",", "f"}], 
+                          "}"}]}], "]"}], " ", "&"}], " ", "/@", " ", RowBox[
+                          {"CASensitiveParents", "[", RowBox[{"g", ",", 
+                          RowBox[{"{", RowBox[{"t", ",", "f"}], "}"}]}], 
+                          "]"}]}], ",", RowBox[{"{", RowBox[{"t", ",", "1", 
+                          ",", "Tmax"}], "}"}], ",", RowBox[{"{", RowBox[
+                          {"f", ",", RowBox[{"-", "t"}], ",", "t"}], "}"}]}], 
+                       "]"}], "]"}]}], ";", "\[IndentingNewLine]", "  ", 
+                 RowBox[{"Graph", "[", RowBox[{"verts", ",", "edges", ",", 
+                     "\[IndentingNewLine]", "   ", RowBox[
+                      {"VertexCoordinates", "->", RowBox[{"(", RowBox[
+                          {RowBox[{RowBox[{"{", RowBox[{RowBox[{"#", "[", 
+                          RowBox[{"[", "2", "]"}], "]"}], ",", RowBox[{"-", 
+                          RowBox[{"#", "[", RowBox[{"[", "1", "]"}], 
+                          "]"}]}]}], "}"}], " ", "&"}], " ", "/@", " ", 
+                          "verts"}], ")"}]}], ",", "\[IndentingNewLine]", 
+                     "   ", RowBox[{"VertexStyle", "->", RowBox[{"(", 
+                         RowBox[{RowBox[{RowBox[{"#", "->", RowBox[{"If", 
+                          "[", RowBox[{RowBox[{RowBox[{RowBox[{RowBox[{"d", 
+                          "[", "\"Nodes\"", "]"}], "[", "#", "]"}], "[", 
+                          "\"Value\"", "]"}], "==", "1"}], ",", "Black", ",", 
+                          "White"}], "]"}]}], " ", "&"}], " ", "/@", " ", 
+                          "verts"}], ")"}]}], ",", "\[IndentingNewLine]", 
+                     "   ", RowBox[{"VertexSize", "->", "0.35"}], ",", 
+                     "\[IndentingNewLine]", "   ", RowBox[{"EdgeStyle", "->", 
+                       RowBox[{"Join", "[", RowBox[{RowBox[{"(", RowBox[
+                          {RowBox[{RowBox[{"#", "->", RowBox[{"Directive", 
+                          "[", RowBox[{"Red", ",", "Thick"}], "]"}]}], " ", 
+                          "&"}], " ", "/@", " ", "sens"}], ")"}], ",", 
+                          RowBox[{"(", RowBox[{RowBox[{RowBox[{"#", "->", 
+                          RowBox[{"GrayLevel", "[", "0.8", "]"}]}], " ", 
+                          "&"}], " ", "/@", " ", RowBox[{"Complement", "[", 
+                          RowBox[{"edges", ",", "sens"}], "]"}]}], ")"}]}], 
+                         "]"}]}], ",", "\[IndentingNewLine]", "   ", 
+                     RowBox[{"ImageSize", "->", "500"}]}], "]"}]}]}], 
+             "]"}]}], ";"}], "\[IndentingNewLine]"}], "\[IndentingNewLine]", 
+     RowBox[{RowBox[{RowBox[{RowBox[{"CAHighlight", "[", 
+             RowBox[{RowBox[{"g", " ", ":", " ", RowBox[{"CAGraphData", "[", 
+                   "d_", "]"}]}], ",", "cells_", ",", RowBox[{"color_", ":", 
+                 " ", "Red"}]}], "]"}], ":=", RowBox[{"With", "[", 
+             RowBox[{RowBox[{"{", RowBox[{RowBox[{"T", "=", RowBox[{"d", "[", 
+                       "\"T\"", "]"}]}], ",", RowBox[{"arr", "=", RowBox[
+                      {"CAValueArray", "[", "g", "]"}]}]}], "}"}], ",", 
+               "\[IndentingNewLine]", "  ", RowBox[{"ArrayPlot", "[", 
+                 RowBox[{"arr", ",", RowBox[{"ColorRules", "->", RowBox[
+                      {"{", RowBox[{RowBox[{"1", "->", RowBox[{"GrayLevel", 
+                          "[", "0.75", "]"}]}], ",", RowBox[{"0", "->", 
+                          "White"}]}], "}"}]}], ",", "\[IndentingNewLine]", 
+                   "   ", RowBox[{"Epilog", "->", RowBox[{"{", RowBox[
+                        {"color", ",", RowBox[{"Opacity", "[", "0.7", "]"}], 
+                         ",", RowBox[{RowBox[{RowBox[{"Rectangle", "[", 
+                          RowBox[{RowBox[{"{", RowBox[{RowBox[{RowBox[{"#", 
+                          "[", RowBox[{"[", "2", "]"}], "]"}], "+", "T"}], 
+                          ",", RowBox[{"T", "-", RowBox[{"#", "[", RowBox[
+                          {"[", "1", "]"}], "]"}]}]}], "}"}], ",", RowBox[
+                          {"{", RowBox[{RowBox[{RowBox[{"#", "[", RowBox[
+                          {"[", "2", "]"}], "]"}], "+", "T", "+", "1"}], ",", 
+                          RowBox[{"T", "-", RowBox[{"#", "[", RowBox[{"[", 
+                          "1", "]"}], "]"}], "+", "1"}]}], "}"}]}], "]"}], 
+                          " ", "&"}], " ", "/@", " ", "cells"}]}], "}"}]}], 
+                   ",", "\[IndentingNewLine]", "   ", RowBox[{"Frame", "->", 
+                     "False"}], ",", RowBox[{"ImageSize", "->", "400"}]}], 
+                 "]"}]}], "]"}]}], ";"}], "\[IndentingNewLine]"}], 
+     "\[IndentingNewLine]", 
+     RowBox[{RowBox[{RowBox[{RowBox[{"CATextView", "[", 
+             RowBox[{RowBox[{"CAGraphData", "[", "d_", "]"}], ",", "Tmax_"}], 
+             "]"}], ":=", RowBox[{"Column", "[", RowBox[{RowBox[{"Table", 
+                 "[", "\[IndentingNewLine]", "    ", RowBox[
+                  {RowBox[{"StringJoin", "[", RowBox[{"\"t=\"", ",", 
+                       RowBox[{"IntegerString", "[", RowBox[{"t", ",", "10", 
+                          ",", "2"}], "]"}], ",", "\": \"", ",", RowBox[
+                        {"StringRepeat", "[", RowBox[{"\" \"", ",", RowBox[
+                          {"Tmax", "-", "t"}]}], "]"}], ",", 
+                       "\[IndentingNewLine]", "     ", RowBox[{"Table", "[", 
+                         RowBox[{RowBox[{"With", "[", RowBox[{RowBox[{"{", 
+                          RowBox[{"n", "=", RowBox[{RowBox[{"d", "[", 
+                          "\"Nodes\"", "]"}], "[", RowBox[{"{", RowBox[{"t", 
+                          ",", "f"}], "}"}], "]"}]}], "}"}], ",", RowBox[
+                          {"Which", "[", "\[IndentingNewLine]", "        ", 
+                          RowBox[{RowBox[{"n", "[", "\"IsImplied\"", "]"}], 
+                          ",", RowBox[{"If", "[", RowBox[{RowBox[{RowBox[
+                          {"n", "[", "\"Value\"", "]"}], "==", "1"}], ",", 
+                          "\"I\"", ",", "\"\[CenterDot]\""}], "]"}], ",", 
+                          "\[IndentingNewLine]", "        ", RowBox[{"n", 
+                          "[", "\"IsMarkable\"", "]"}], ",", RowBox[{"If", 
+                          "[", RowBox[{RowBox[{RowBox[{"n", "[", "\"Value\"", 
+                          "]"}], "==", "1"}], ",", "\"\\:2588\"", ",", 
+                          "\" \""}], "]"}], ",", "\[IndentingNewLine]", 
+                          "        ", "True", ",", RowBox[{"If", "[", RowBox[
+                          {RowBox[{RowBox[{"n", "[", "\"Value\"", "]"}], 
+                          "==", "1"}], ",", "\"\:2593\"", ",", 
+                          "\"\:2591\""}], "]"}]}], "]"}]}], "]"}], ",", 
+                          RowBox[{"{", RowBox[{"f", ",", RowBox[{"-", "t"}], 
+                          ",", "t"}], "}"}]}], "]"}]}], "]"}], ",", 
+                   RowBox[{"{", RowBox[{"t", ",", "0", ",", "Tmax"}], 
+                     "}"}]}], "]"}], ",", "\[IndentingNewLine]", "   ", 
+               RowBox[{"BaseStyle", "->", RowBox[{"{", RowBox[{"FontFamily", 
+                     "->", "\"Courier New\""}], "}"}]}]}], "]"}]}], ";"}], 
+       "\[IndentingNewLine]"}], "\[IndentingNewLine]", 
+     RowBox[{RowBox[{RowBox[{RowBox[{"CAGenerationStats", "[", 
+             RowBox[{"g_CAGraphData", ",", "t_"}], "]"}], ":=", 
+           RowBox[{"With", "[", RowBox[{RowBox[{"{", RowBox[{"gen", "=", 
+                   RowBox[{"CAGeneration", "[", RowBox[{"g", ",", "t"}], 
+                     "]"}]}], "}"}], ",", "\[IndentingNewLine]", "  ", RowBox[
+                {"<|", RowBox[{RowBox[{"\"t\"", "->", "t"}], ",", 
+                   RowBox[{"\"Total\"", "->", RowBox[{"Length", "[", "gen", 
+                       "]"}]}], ",", RowBox[{"\"Active\"", "->", RowBox[
+                      {"Count", "[", RowBox[{"gen", ",", RowBox[{"_", "?", 
+                          RowBox[{"(", RowBox[{RowBox[{RowBox[{"#", "[", 
+                          "\"Value\"", "]"}], "==", "1"}], " ", "&"}], 
+                          ")"}]}]}], "]"}]}], ",", "\[IndentingNewLine]", 
+                   "   ", RowBox[{"\"Implied\"", "->", RowBox[{"Count", "[", 
+                       RowBox[{"gen", ",", RowBox[{"_", "?", RowBox[{"(", 
+                          RowBox[{RowBox[{"#", "[", "\"IsImplied\"", "]"}], 
+                          " ", "&"}], ")"}]}]}], "]"}]}], ",", RowBox[
+                    {"\"Markable\"", "->", RowBox[{"Count", "[", RowBox[
+                        {"gen", ",", RowBox[{"_", "?", RowBox[{"(", RowBox[
+                          {RowBox[{"#", "[", "\"IsMarkable\"", "]"}], " ", 
+                          "&"}], ")"}]}]}], "]"}]}], ",", 
+                   "\[IndentingNewLine]", "   ", RowBox[{"\"Parent\"", "->", 
+                     RowBox[{"Count", "[", RowBox[{"gen", ",", RowBox[
+                          {"_", "?", RowBox[{"(", RowBox[{RowBox[{"#", "[", 
+                          "\"IsParent\"", "]"}], " ", "&"}], ")"}]}]}], 
+                       "]"}]}], ",", "\[IndentingNewLine]", "   ", 
+                   RowBox[{"\"Density\"", "->", RowBox[{"N", "[", RowBox[
+                        {RowBox[{"Count", "[", RowBox[{"gen", ",", RowBox[
+                          {"_", "?", RowBox[{"(", RowBox[{RowBox[{RowBox[
+                          {"#", "[", "\"Value\"", "]"}], "==", "1"}], " ", 
+                          "&"}], ")"}]}]}], "]"}], "/", RowBox[{"Length", 
+                          "[", "gen", "]"}]}], "]"}]}]}], "|>"}]}], "]"}]}], 
+         ";"}], "\[IndentingNewLine]"}], "\[IndentingNewLine]", 
+     RowBox[{RowBox[{RowBox[{RowBox[{"CAMarkableWidth", "[", 
+             RowBox[{"g_CAGraphData", ",", "t_"}], "]"}], ":=", 
+           RowBox[{"With", "[", RowBox[{RowBox[{"{", RowBox[{"m", "=", 
+                   RowBox[{RowBox[{"Select", "[", RowBox[{RowBox[
+                          {"CAGeneration", "[", RowBox[{"g", ",", "t"}], 
+                          "]"}], ",", RowBox[{RowBox[{"#", "[", 
+                          "\"IsMarkable\"", "]"}], " ", "&"}]}], "]"}], "[", 
+                     RowBox[{"[", RowBox[{"All", ",", "\"f\""}], "]"}], 
+                     "]"}]}], "}"}], ",", "\[IndentingNewLine]", "   ", 
+               RowBox[{"If", "[", RowBox[{RowBox[{"m", "===", RowBox[
+                      {"{", "}"}]}], ",", "0", ",", RowBox[{RowBox[{"Max", 
+                       "[", "m", "]"}], "-", RowBox[{"Min", "[", "m", "]"}], 
+                     "+", "1"}]}], "]"}]}], "]"}]}], ";"}], 
+       "\[IndentingNewLine]", "\[IndentingNewLine]", 
+       RowBox[{"(*", " ", RowBox[{RowBox[{"number", " ", "of", " ", 
+             "strictly", " ", "causal", " ", "parents", " ", "of", " ", "a", 
+             " ", "node", " ", RowBox[{"(", RowBox[{"0", "-", "3"}], ")"}]}], 
+           ",", " ", RowBox[{"counting", " ", "implied", " ", "parents", " ", 
+             "at", " ", "the", " ", "edges", " ", "too"}]}], " ", "*)"}]}], 
+     "\[IndentingNewLine]", 
+     RowBox[{RowBox[{RowBox[{RowBox[{"CACausalDegree", "[", 
+             RowBox[{RowBox[{"CAGraphData", "[", "d_", "]"}], ",", RowBox[
+                {"{", RowBox[{"t_", ",", "f_"}], "}"}]}], "]"}], " ", "/;", 
+           " ", RowBox[{"t", ">", "0"}]}], ":=", 
+         RowBox[{"Count", "[", RowBox[{RowBox[{"caSensitive", "[", RowBox[
+                {RowBox[{"d", "[", "\"Rule\"", "]"}], ",", RowBox[
+                  {RowBox[{RowBox[{"d", "[", "\"Nodes\"", "]"}], "[", 
+                     RowBox[{"{", RowBox[{"t", ",", "f"}], "}"}], "]"}], "[", 
+                   "\"ProducedBy\"", "]"}]}], "]"}], ",", "True"}], "]"}]}], 
+       ";"}], "\[IndentingNewLine]", 
+     RowBox[{RowBox[{RowBox[{RowBox[{"CACausalDegree", "[", 
+             RowBox[{"_", ",", "_"}], "]"}], ":=", "0"}], ";"}], 
+       "\[IndentingNewLine]", "\[IndentingNewLine]", 
+       RowBox[{"(*", " ", RowBox[{RowBox[{"flip", " ", "one", " ", "node", 
+             " ", "and", " ", "recompute", " ", "everything", " ", 
+             "downstream", " ", "of", " ", "it"}], ";", " ", 
+           RowBox[{"returns", " ", "the", " ", "cells", " ", "whose", " ", 
+             "value", " ", "changed"}]}], " ", "*)"}]}], 
+     "\[IndentingNewLine]", 
+     RowBox[{RowBox[{RowBox[{"CAImpact", "[", RowBox[
+            {RowBox[{"CAGraphData", "[", "d_", "]"}], ",", 
+             RowBox[{"{", RowBox[{"t0_", ",", "f0_"}], "}"}]}], "]"}], ":=", 
+         RowBox[{"Module", "[", RowBox[{RowBox[{"{", RowBox[
+                {RowBox[{"T", "=", RowBox[{"d", "[", "\"T\"", "]"}]}], ",", 
+                 RowBox[{"r", "=", RowBox[{"d", "[", "\"Rule\"", "]"}]}], 
+                 ",", RowBox[{"bg", "=", RowBox[{"d", "[", "\"Background\"", 
+                     "]"}]}], ",", "v", ",", "val"}], "}"}], ",", 
+             "\[IndentingNewLine]", "  ", RowBox[{RowBox[{"v", "=", 
+                 RowBox[{"Association", "[", RowBox[{"KeyValueMap", "[", 
+                     RowBox[{RowBox[{RowBox[{"#1", "->", RowBox[{"#2", "[", 
+                          "\"Value\"", "]"}]}], " ", "&"}], ",", RowBox[
+                        {"d", "[", "\"Nodes\"", "]"}]}], "]"}], "]"}]}], ";", 
+               "\[IndentingNewLine]", "  ", RowBox[{RowBox[{"v", "[", 
+                   RowBox[{"{", RowBox[{"t0", ",", "f0"}], "}"}], "]"}], "=", 
+                 RowBox[{"1", "-", RowBox[{"v", "[", RowBox[{"{", RowBox[
+                        {"t0", ",", "f0"}], "}"}], "]"}]}]}], ";", 
+               "\[IndentingNewLine]", "  ", RowBox[{RowBox[{"val", "[", 
+                   RowBox[{"t_", ",", "f_"}], "]"}], ":=", RowBox[{"Lookup", 
+                   "[", RowBox[{"v", ",", RowBox[{"Key", "[", RowBox[
+                        {"{", RowBox[{"t", ",", "f"}], "}"}], "]"}], ",", 
+                     RowBox[{"bg", "[", RowBox[{"[", RowBox[{"t", "+", "1"}], 
+                         "]"}], "]"}]}], "]"}]}], ";", "\[IndentingNewLine]", 
+               "  ", RowBox[{"Do", "[", RowBox[{RowBox[{RowBox[{"v", "[", 
+                       RowBox[{"{", RowBox[{"t", ",", "f"}], "}"}], "]"}], 
+                     "=", RowBox[{"BitGet", "[", RowBox[{"r", ",", RowBox[
+                          {RowBox[{"4", " ", RowBox[{"val", "[", RowBox[
+                          {RowBox[{"t", "-", "1"}], ",", RowBox[{"f", "-", 
+                          "1"}]}], "]"}]}], "+", RowBox[{"2", " ", RowBox[
+                          {"val", "[", RowBox[{RowBox[{"t", "-", "1"}], ",", 
+                          "f"}], "]"}]}], "+", RowBox[{"val", "[", RowBox[
+                          {RowBox[{"t", "-", "1"}], ",", RowBox[{"f", "+", 
+                          "1"}]}], "]"}]}]}], "]"}]}], ",", RowBox[
+                    {"{", RowBox[{"t", ",", RowBox[{"t0", "+", "1"}], ",", 
+                       "T"}], "}"}], ",", RowBox[{"{", RowBox[{"f", ",", 
+                       RowBox[{"-", "t"}], ",", "t"}], "}"}]}], "]"}], ";", 
+               "\[IndentingNewLine]", "  ", RowBox[{"Select", "[", 
+                 RowBox[{RowBox[{"Keys", "[", "v", "]"}], ",", RowBox[
+                    {RowBox[{RowBox[{"v", "[", "#", "]"}], "=!=", RowBox[
+                        {RowBox[{RowBox[{"d", "[", "\"Nodes\"", "]"}], "[", 
+                          "#", "]"}], "[", "\"Value\"", "]"}]}], " ", 
+                     "&"}]}], "]"}]}]}], "]"}]}], ";"}]}], "Input", 
+   ExpressionUUID -> "8ce31518-2dd8-8645-937b-759cadd37ce6"], 
+  Cell["2. Does it compute the right automaton?", "Section", 
+   ExpressionUUID -> "54ed0aeb-7096-8b49-a78b-9e9453cd06aa"], 
+  Cell[TextData[
+    {"Before trusting any analysis, compare the graph's values with ", 
+     Cell[BoxData[TemplateBox[{"CellularAutomaton", 
+         "paclet:ref/CellularAutomaton", 
+         "https://reference.wolfram.com/language/ref/CellularAutomaton.html"}\
+, "TextRefLink", DisplayFunction -> (TagBox[ButtonBox[StyleBox[#1, 
+             ShowStringCharacters -> True, FontFamily -> "Source Sans Pro"], 
+            BaseStyle -> {"Link", FontColor -> LightDarkSwitched[
+                RGBColor[0.02, 0.286, 0.651], RGBColor[0.2823, 0.6666, 
+                 0.949]]}, ButtonData -> #2, ContentPadding -> False], 
+           MouseAppearanceTag["LinkHand"]] & )]], ExpressionUUID -> 
+       "56b840cf-f4b3-384e-a330-c70c7c1d667a"], " for ", 
+     StyleBox["every", FontWeight -> Bold], " elementary rule. One subtlety: \
+for odd rules, 000 \[RightArrow] 1, so the \"empty\" background itself \
+evolves (it can flicker 0, 1, 0, 1, \[Ellipsis]). The original design assumed \
+implied parents are always 0, which is only right for the 128 even rules. \
+Here implied parents carry the evolving background, and all 256 rules agree: \
+"}], "CodeText", ExpressionUUID -> "f9d22181-b454-4844-9d69-7fdc4de5795a"], 
+  Cell[BoxData[RowBox[{"Select", "[", 
+      RowBox[{RowBox[{"Range", "[", RowBox[{"0", ",", "255"}], "]"}], ",", 
+        "\[IndentingNewLine]", "  ", RowBox[
+         {RowBox[{RowBox[{"CAValueArray", "[", RowBox[{"CAGraphGenerate", 
+                "[", RowBox[{"#", ",", "30"}], "]"}], "]"}], "=!=", 
+            RowBox[{"CellularAutomaton", "[", RowBox[{"#", ",", 
+                RowBox[{"{", RowBox[{RowBox[{"{", "1", "}"}], ",", "0"}], 
+                  "}"}], ",", RowBox[{"{", RowBox[{"30", ",", RowBox[
+                     {"{", RowBox[{RowBox[{"-", "30"}], ",", "30"}], "}"}]}], 
+                  "}"}]}], "]"}]}], " ", "&"}]}], "]"}]], "Input", 
+   ExpressionUUID -> "dc3d4b7d-df30-7c45-b5b0-51ecca14f9d3"], 
+  Cell["An empty list means no rule disagrees. ", "Text", 
+   ExpressionUUID -> "c300ee43-6d69-0944-b7eb-f18e7b4dae8e"], 
+  Cell["3. Looking at the graph", "Section", ExpressionUUID -> 
+    "d2752527-6245-8f41-9488-fa4814d5fca0"], Cell["Rule 30 for 60 steps, \
+built as a graph and drawn from the graph's own values: ", "CodeText", 
+   ExpressionUUID -> "b96a47b1-32b9-a042-9d6f-7f42923402b3"], 
+  Cell[BoxData[
+    {RowBox[{RowBox[{"g30", "=", RowBox[{"CAGraphGenerate", "[", 
+           RowBox[{"30", ",", "60"}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+     RowBox[{"ArrayPlot", "[", RowBox[{RowBox[{"CAValueArray", "[", "g30", 
+           "]"}], ",", RowBox[{"ImageSize", "->", "450"}]}], "]"}]}], 
+   "Input", ExpressionUUID -> "23388e5c-b8fc-c443-b384-e9de2778df75"], 
+  Cell[TextData[{"The same thing as an actual ", 
+     Cell[BoxData[TemplateBox[{"Graph", "paclet:ref/Graph", 
+         "https://reference.wolfram.com/language/ref/Graph.html"}, 
+        "TextRefLink", DisplayFunction -> 
+         (TagBox[ButtonBox[StyleBox[#1, ShowStringCharacters -> True, 
+             FontFamily -> "Source Sans Pro"], BaseStyle -> 
+             {"Link", FontColor -> LightDarkSwitched[RGBColor[0.02, 0.286, 
+                 0.651], RGBColor[0.2823, 0.6666, 0.949]]}, ButtonData -> #2, 
+            ContentPadding -> False], MouseAppearanceTag["LinkHand"]] & )]], 
+      ExpressionUUID -> "9e867b91-c6fb-f14a-aa21-cb9ffa50e9e6"], 
+     " for the first six steps. Each vertex is a node {", 
+     StyleBox["t", FontSlant -> Italic], ", ", 
+     StyleBox["f", FontSlant -> Italic], 
+     "}; each directed edge is a parent link. Red edges are ", 
+     StyleBox["sensitive", FontWeight -> Bold], 
+     ": flipping that parent alone would flip the child (section 5). "}], 
+   "Text", ExpressionUUID -> "08313cb4-7718-854f-bbf5-ab3e7108b20e"], 
+  Cell[BoxData[RowBox[{"CAToGraph", "[", 
+      RowBox[{RowBox[{"CAGraphGenerate", "[", RowBox[{"30", ",", "6"}], 
+          "]"}], ",", "6"}], "]"}]], "Input", 
+   ExpressionUUID -> "4333a4a6-d4d9-2945-998f-0596815e13b6"], 
+  Cell[
+   "A single node, with everything it knows about itself, and its siblings: "\
+, "CodeText", ExpressionUUID -> "ee5ef760-17ad-af48-8a8b-bc67cf08b7d8"], 
+  Cell[BoxData[RowBox[
+     {"{", RowBox[{RowBox[{"Dataset", "[", RowBox[{"CANode", "[", 
+            RowBox[{"g30", ",", RowBox[{"{", RowBox[{"10", ",", "0"}], 
+                "}"}]}], "]"}], "]"}], ",", RowBox[{"CASiblings", "[", 
+          RowBox[{"g30", ",", RowBox[{"{", RowBox[{"10", ",", "0"}], "}"}]}], 
+          "]"}]}], "}"}]], "Input", ExpressionUUID -> 
+    "79321e67-f1af-724b-ac53-0f695327e4f3"], 
+  Cell["4. The original flags, and what they actually mark", "Section", 
+   ExpressionUUID -> "11e576c1-31e9-354a-9fa0-5e1b5ecc6337"], 
+  Cell["Here is a direct port of the original text view, using the symbols \
+from the 2025 docs (\:2588 markable 1, blank markable 0, \:2593/\:2591 \
+non-markable 1/0, I/\[CenterDot] implied): ", "CodeText", 
+   ExpressionUUID -> "fa04500b-e9de-3148-b46d-6206e57a4bd7"], 
+  Cell[BoxData[RowBox[{"CATextView", "[", 
+      RowBox[{RowBox[{"CAGraphGenerate", "[", RowBox[{"30", ",", "12"}], 
+          "]"}], ",", "12"}], "]"}]], "Input", 
+   ExpressionUUID -> "f7a7b11d-8364-874f-803e-b60a3e7594c2"], 
+  Cell["Only the seed is non-markable, and nothing is implied. Per-generation \
+counts make it explicit: ", "CodeText", ExpressionUUID -> 
+    "65334396-fd31-3e49-8c0d-6db7f82632bc"], 
+  Cell[BoxData[RowBox[{"Dataset", "[", RowBox[{"Table", "[", 
+        RowBox[{RowBox[{"CAGenerationStats", "[", RowBox[{"g30", ",", "t"}], 
+            "]"}], ",", RowBox[{"{", RowBox[{"t", ",", "0", ",", "10"}], 
+            "}"}]}], "]"}], "]"}]], "Input", ExpressionUUID -> 
+    "ceb9ee99-4097-484d-af12-22a4b60a17f6"], 
+  Cell[TextData[
+    {"This is a consequence of the definitions, not of Rule 30. ", 
+     StyleBox["isImplied", FontWeight -> Bold], " was written as |", 
+     StyleBox["f", FontSlant -> Italic], "| \[GreaterEqual] 2", 
+     StyleBox["t", FontSlant -> Italic], 
+     " + 1, but stored nodes all satisfy |", StyleBox["f", 
+      FontSlant -> Italic], "| \[LessEqual] ", 
+     StyleBox["t", FontSlant -> Italic], ", so no stored node is ever \
+implied. The only implied nodes are the out-of-cone \"padding\" parents at \
+the two edges. Every node at ", StyleBox["t", FontSlant -> Italic], 
+     " \[GreaterEqual] 1 has at least one in-cone parent, so ", 
+     StyleBox["isMarkable", FontWeight -> Bold], 
+     " is true for all of them, and ", StyleBox["isParent", 
+      FontWeight -> Bold], " is true for every node except the last \
+generation. As a result the markable width is always the full light cone: "}]\
+, "CodeText", ExpressionUUID -> "94ec63c5-bd41-d044-ad6a-03400be3958b"], 
+  Cell[BoxData[RowBox[{"Union", "[", RowBox[{"Table", "[", 
+        RowBox[{RowBox[{RowBox[{"CAMarkableWidth", "[", RowBox[{"g30", ",", 
+                "t"}], "]"}], "==", RowBox[{RowBox[{"2", " ", "t"}], "+", 
+              "1"}]}], ",", RowBox[{"{", RowBox[{"t", ",", "1", ",", "60"}], 
+            "}"}]}], "]"}], "]"}]], "Input", ExpressionUUID -> 
+    "1ae7ff35-c558-644e-982f-5d70ae9ea268"], 
+  Cell[TextData[{"So the original flags mark the ", 
+     StyleBox["light cone", FontWeight -> Bold], ", not any internal \
+boundary. I've kept them exactly as specified so the port stays faithful. The \
+next section replaces them with a per-edge quantity that does carry \
+information."}], "Text", ExpressionUUID -> 
+    "52567682-3f3f-f44b-a9f5-688c72027258"], 
+  Cell[TextData[
+    {"ESC is kept too. Along each edge of Rule 30 it simply counts ", 
+     StyleBox["t", FontSlant -> Italic], " (the edges are solid 1s); inside \
+the cone it measures runs of 1s along the outward diagonals: "}], "CodeText", 
+   ExpressionUUID -> "c5d004ee-5297-e94e-aeaf-17eef4e6092a"], 
+  Cell[BoxData[RowBox[{"ArrayPlot", "[", 
+      RowBox[{RowBox[{"CAPropertyArray", "[", RowBox[{"g30", ",", 
+            "\"ESC\""}], "]"}], ",", RowBox[{"ColorFunction", "->", 
+          "\"SunsetColors\""}], ",", RowBox[{"PlotLegends", "->", 
+          "Automatic"}], ",", RowBox[{"ImageSize", "->", "450"}]}], "]"}]], 
+   "Input", ExpressionUUID -> "99131f83-74e9-e344-a90b-f221d6a0d058"], 
+  Cell["5. Causal structure: which parents actually matter?", "Section", 
+   ExpressionUUID -> "e3cee9be-3bd6-2341-9ef4-3679a5bebf67"], 
+  Cell[TextData[{"Every node has three parents, but not every parent \
+influences it. A parent edge is ", StyleBox["sensitive", FontWeight -> Bold], 
+     " (strictly causal) if flipping that parent alone, holding the other two \
+fixed, flips the child. Fraction of the 8 neighbourhoods in which each parent \
+(left, middle, right) is sensitive: "}], "CodeText", 
+   ExpressionUUID -> "494baa5c-e1d5-cc4b-8e84-8c12188efecb"], 
+  Cell[BoxData[RowBox[{"Grid", "[", 
+      RowBox[{RowBox[{"Prepend", "[", RowBox[
+           {RowBox[{"Table", "[", RowBox[{RowBox[{"{", RowBox[{"r", ",", 
+                    RowBox[{"Sequence", " ", "@@", " ", RowBox[{"(", 
+                        RowBox[{RowBox[{"Total", "[", RowBox[{"Table", "[", 
+                          RowBox[{RowBox[{"Boole", "[", RowBox[
+                          {"caSensitive", "[", RowBox[{"r", ",", "c"}], 
+                          "]"}], "]"}], ",", RowBox[{"{", RowBox[{"c", ",", 
+                          "0", ",", "7"}], "}"}]}], "]"}], "]"}], "/", "8"}], 
+                        ")"}]}]}], "}"}], ",", RowBox[{"{", RowBox[
+                   {"r", ",", RowBox[{"{", RowBox[{"30", ",", "90", ",", 
+                        "110", ",", "54", ",", "184"}], "}"}]}], "}"}]}], 
+              "]"}], ",", "\[IndentingNewLine]", "  ", 
+            RowBox[{"{", RowBox[{"\"rule\"", ",", "\"left\"", ",", 
+                "\"middle\"", ",", "\"right\""}], "}"}]}], "]"}], ",", 
+        RowBox[{"Frame", "->", "All"}]}], "]"}]], "Input", 
+   ExpressionUUID -> "920957ae-3802-ba40-af6d-384d051a57bf"], 
+  Cell[TextData[{"Rule 30 is new = left \[CirclePlus] (middle \[Or] right). \
+The left parent sits outside the OR, so it is always sensitive; the middle \
+matters only when the right is 0, and vice versa. Counting sensitive parents \
+gives each node a ", StyleBox["causal degree", FontWeight -> Bold], 
+     ", and for Rule 30 that degree obeys an exact identity, degree = 3 \
+\[Minus] ", StyleBox["q", FontSlant -> Italic], " \[Minus] ", 
+     StyleBox["r", FontSlant -> Italic], ", where ", 
+     StyleBox["q", FontSlant -> Italic], " and ", 
+     StyleBox["r", FontSlant -> Italic], " are the middle and right parent \
+values. The graph confirms it on every node: "}], "CodeText", 
+   ExpressionUUID -> "2d2f5b30-a4f0-e44b-9da4-dbbb7fac3507"], 
+  Cell[BoxData[RowBox[{"AllTrue", "[", 
+      RowBox[{RowBox[{"Flatten", "[", RowBox[
+           {RowBox[{"Table", "[", RowBox[{RowBox[{"{", RowBox[{"t", ",", 
+                    "f"}], "}"}], ",", RowBox[{"{", RowBox[{"t", ",", "1", 
+                    ",", "60"}], "}"}], ",", RowBox[{"{", RowBox[{"f", ",", 
+                    RowBox[{"-", "t"}], ",", "t"}], "}"}]}], "]"}], ",", 
+            "1"}], "]"}], ",", "\[IndentingNewLine]", " ", 
+        RowBox[{RowBox[{"With", "[", RowBox[{RowBox[{"{", RowBox[{"c", "=", 
+                  RowBox[{RowBox[{"CANode", "[", RowBox[{"g30", ",", "#"}], 
+                      "]"}], "[", "\"ProducedBy\"", "]"}]}], "}"}], ",", 
+              RowBox[{RowBox[{"CACausalDegree", "[", RowBox[{"g30", ",", 
+                    "#"}], "]"}], "==", RowBox[{"3", "-", RowBox[{"BitGet", 
+                    "[", RowBox[{"c", ",", "1"}], "]"}], "-", RowBox[
+                   {"BitGet", "[", RowBox[{"c", ",", "0"}], "]"}]}]}]}], 
+            "]"}], " ", "&"}]}], "]"}]], "Input", 
+   ExpressionUUID -> "f8939d06-a192-0843-8cd1-3c5ba5ff8bd5"], 
+  Cell[BoxData[RowBox[{"ArrayPlot", "[", 
+      RowBox[{RowBox[{RowBox[{"CAPropertyArray", "[", 
+            RowBox[{"g30", ",", "\"ProducedBy\"", ",", "None"}], "]"}], " ", 
+          "/.", " ", RowBox[{"c_Integer", ":>", RowBox[{"3", "-", 
+              RowBox[{"BitGet", "[", RowBox[{"c", ",", "1"}], "]"}], "-", 
+              RowBox[{"BitGet", "[", RowBox[{"c", ",", "0"}], "]"}]}]}]}], 
+        ",", "\[IndentingNewLine]", " ", RowBox[{"ColorRules", "->", 
+          RowBox[{"{", RowBox[{RowBox[{"3", "->", "Orange"}], ",", 
+              RowBox[{"2", "->", RowBox[{"Darker", "[", "Cyan", "]"}]}], ",", 
+              RowBox[{"1", "->", RowBox[{"GrayLevel", "[", "0.25", "]"}]}], 
+              ",", RowBox[{"None", "->", "White"}]}], "}"}]}], ",", 
+        RowBox[{"ImageSize", "->", "450"}]}], "]"}]], "Input", 
+   ExpressionUUID -> "721519e2-88a7-0747-8daa-cf8590820be7"], 
+  Cell[TextData[{StyleBox["Backward.", FontWeight -> Bold], 
+     " The full past light cone of the centre cell at ", 
+     StyleBox["t", FontSlant -> Italic], " = 40 (blue), versus only the \
+ancestors joined to it by chains of sensitive edges (red): "}], "CodeText", 
+   ExpressionUUID -> "fd7f106d-2b4e-1647-8345-cfefe5d6de5c"], 
+  Cell[BoxData[
+    {RowBox[{RowBox[{"g40", "=", RowBox[{"CAGraphGenerate", "[", 
+           RowBox[{"30", ",", "40"}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+     RowBox[{RowBox[{RowBox[{"{", RowBox[{"all", ",", "sens"}], "}"}], "=", 
+         RowBox[{"{", RowBox[{RowBox[{"CAAncestors", "[", RowBox[
+                {"g40", ",", RowBox[{"{", RowBox[{"40", ",", "0"}], "}"}]}], 
+               "]"}], ",", RowBox[{"CAAncestors", "[", RowBox[{"g40", ",", 
+                 RowBox[{"{", RowBox[{"40", ",", "0"}], "}"}], ",", "True"}], 
+               "]"}]}], "}"}]}], ";"}], "\[IndentingNewLine]", 
+     RowBox[{"{", RowBox[{RowBox[{"Length", "[", "all", "]"}], ",", 
+         RowBox[{"Length", "[", "sens", "]"}]}], "}"}]}], "Input", 
+   ExpressionUUID -> "e46eef7a-3b92-a247-ac7e-640e645e75ce"], 
+  Cell[BoxData[RowBox[{"Row", "[", 
+      RowBox[{RowBox[{"{", RowBox[{RowBox[{"CAHighlight", "[", 
+              RowBox[{"g40", ",", "all", ",", "Blue"}], "]"}], ",", 
+            RowBox[{"CAHighlight", "[", RowBox[{"g40", ",", "sens", ",", 
+                "Red"}], "]"}]}], "}"}], ",", "\"  \""}], "]"}]], "Input", 
+   ExpressionUUID -> "2708c7bd-2c44-9d44-8d66-9473dbc6bc19"], 
+  Cell[TextData[{StyleBox["Forward.", FontWeight -> Bold], " Pick any node, \
+follow sensitive edges forward (blue), and compare with what really changes \
+when that node is flipped and everything downstream is recomputed (orange): "}\
+], "CodeText", ExpressionUUID -> "97268ea9-d37e-ab47-9ba8-bc2048d2e35b"], 
+  Cell[BoxData[
+    {RowBox[{RowBox[{"src", "=", RowBox[{"{", RowBox[{"10", ",", "2"}], 
+           "}"}]}], ";"}], "\[IndentingNewLine]", 
+     RowBox[{RowBox[{RowBox[{"{", RowBox[{"reach", ",", "impact"}], "}"}], 
+         "=", RowBox[{"{", RowBox[{RowBox[{"CAReachable", "[", RowBox[
+                {"g40", ",", "src"}], "]"}], ",", RowBox[{"CAImpact", "[", 
+               RowBox[{"g40", ",", "src"}], "]"}]}], "}"}]}], ";"}], 
+     "\[IndentingNewLine]", 
+     RowBox[{"{", RowBox[{RowBox[{"Length", "[", "reach", "]"}], ",", 
+         RowBox[{"Length", "[", "impact", "]"}], ",", 
+         RowBox[{"Length", "[", RowBox[{"Intersection", "[", 
+             RowBox[{"reach", ",", "impact"}], "]"}], "]"}]}], "}"}]}], 
+   "Input", ExpressionUUID -> "ba34b9dd-0018-4041-a37c-c5c4cab0039a"], 
+  Cell[BoxData[RowBox[{"Row", "[", 
+      RowBox[{RowBox[{"{", RowBox[{RowBox[{"CAHighlight", "[", 
+              RowBox[{"g40", ",", "reach", ",", "Blue"}], "]"}], ",", 
+            RowBox[{"CAHighlight", "[", RowBox[{"g40", ",", "impact", ",", 
+                "Orange"}], "]"}]}], "}"}], ",", "\"  \""}], "]"}]], "Input", 
+   ExpressionUUID -> "897b47ec-15f7-0845-96e8-52862ce4727b"], 
+  Cell[TextData[{"Here every changed cell is reachable, but only about half \
+of the reachable cells actually change. A sensitive path says a change ", 
+     StyleBox["can", FontSlant -> Italic], " propagate, not that it will: \
+when two changed parents meet, their effects can cancel. The reverse also \
+happens. Flip the seed itself, and some cells change with no single sensitive \
+path reaching them, because two changed parents act jointly: "}], "CodeText", 
+   ExpressionUUID -> "df0a48ca-ff21-7240-beab-e198d122171c"], 
+  Cell[BoxData[RowBox[{"Length", "[", RowBox[{"Complement", "[", 
+        RowBox[{RowBox[{"CAImpact", "[", RowBox[{"g40", ",", RowBox[{"{", 
+                RowBox[{"0", ",", "0"}], "}"}]}], "]"}], ",", 
+          RowBox[{"CAReachable", "[", RowBox[{"g40", ",", RowBox[{"{", 
+                RowBox[{"0", ",", "0"}], "}"}]}], "]"}]}], "]"}], "]"}]], 
+   "Input", ExpressionUUID -> "8ac6bb4c-f06c-6e44-b459-795e4ade9846"], 
+  Cell["When the two sets agree, and for which rules that's guaranteed, is \
+the subject of a separate notebook on damage propagation. ", "Text", 
+   ExpressionUUID -> "5022df06-3f23-2743-9ab2-c66bf1675389"], 
+  Cell["6. Graph or array?", "Section", ExpressionUUID -> 
+    "59bc1fde-def1-4d49-ac5c-c080894be2d0"], 
+  Cell[TextData[{"Each node here is an ", 
+     Cell[BoxData[TemplateBox[{"Association", "paclet:ref/Association", 
+         "https://reference.wolfram.com/language/ref/Association.html"}, 
+        "TextRefLink", DisplayFunction -> 
+         (TagBox[ButtonBox[StyleBox[#1, ShowStringCharacters -> True, 
+             FontFamily -> "Source Sans Pro"], BaseStyle -> 
+             {"Link", FontColor -> LightDarkSwitched[RGBColor[0.02, 0.286, 
+                 0.651], RGBColor[0.2823, 0.6666, 0.949]]}, ButtonData -> #2, 
+            ContentPadding -> False], MouseAppearanceTag["LinkHand"]] & )]], 
+      ExpressionUUID -> "83c1bc34-6f8e-8948-ac6c-328e1061acce"], " with about \
+a dozen fields (roughly 2 KB per node), and a graph to step ", 
+     StyleBox["T", FontSlant -> Italic], " holds (", 
+     StyleBox["T", FontSlant -> Italic], 
+     " + 1)\262 nodes. This is a structure for exploration at modest ", 
+     StyleBox["T", FontSlant -> Italic], ", not a replacement for ", 
+     Cell[BoxData[TemplateBox[{"CellularAutomaton", 
+         "paclet:ref/CellularAutomaton", 
+         "https://reference.wolfram.com/language/ref/CellularAutomaton.html"}\
+, "TextRefLink", DisplayFunction -> (TagBox[ButtonBox[StyleBox[#1, 
+             ShowStringCharacters -> True, FontFamily -> "Source Sans Pro"], 
+            BaseStyle -> {"Link", FontColor -> LightDarkSwitched[
+                RGBColor[0.02, 0.286, 0.651], RGBColor[0.2823, 0.6666, 
+                 0.949]]}, ButtonData -> #2, ContentPadding -> False], 
+           MouseAppearanceTag["LinkHand"]] & )]], ExpressionUUID -> 
+       "bcc0f7fc-25cf-e942-b746-b9b47755df19"], ": "}], "CodeText", 
+   ExpressionUUID -> "ecf6bf3a-98f6-554e-a12b-e5a43c4d4293"], 
+  Cell[BoxData[RowBox[
+     {RowBox[{RowBox[{"Table", "[", RowBox[
+           {RowBox[{"{", RowBox[{"T", ",", RowBox[{"First", "[", 
+                  RowBox[{"AbsoluteTiming", "[", RowBox[{RowBox[
+                       {"CAGraphGenerate", "[", RowBox[{"30", ",", "T"}], 
+                        "]"}], ";"}], "]"}], "]"}], ",", RowBox[{"ByteCount", 
+                  "[", RowBox[{"CAGraphGenerate", "[", RowBox[{"30", ",", 
+                      "T"}], "]"}], "]"}]}], "}"}], ",", 
+            RowBox[{"{", RowBox[{"T", ",", RowBox[{"{", RowBox[{"50", ",", 
+                    "100", ",", "200"}], "}"}]}], "}"}]}], "]"}], " ", "//", 
+        "\[IndentingNewLine]", "  ", RowBox[{"Prepend", "[", 
+          RowBox[{"{", RowBox[{"\"T\"", ",", "\"seconds\"", ",", 
+              "\"bytes\""}], "}"}], "]"}]}], " ", "//", " ", 
+      RowBox[{RowBox[{"Grid", "[", RowBox[{"#", ",", 
+            RowBox[{"Frame", "->", "All"}]}], "]"}], " ", "&"}]}]], "Input", 
+   ExpressionUUID -> "14d9d88c-7ecb-9442-a3ba-2e0443fd2f72"], 
+  Cell[TextData[
+    {"The original design notes already pointed to the fix for large ", 
+     StyleBox["T", FontSlant -> Italic], ": store indices instead of object \
+references, and compute attributes on demand. My browser tool, CA Trace \
+Explorer, does exactly that: it keeps a flat array of states and computes \
+each node's sensitive-parent mask only when asked. The same idea in one line \
+of Wolfram Language reproduces the graph's causal degrees from a plain ", 
+     Cell[BoxData[TemplateBox[{"CellularAutomaton", 
+         "paclet:ref/CellularAutomaton", 
+         "https://reference.wolfram.com/language/ref/CellularAutomaton.html"}\
+, "TextRefLink", DisplayFunction -> (TagBox[ButtonBox[StyleBox[#1, 
+             ShowStringCharacters -> True, FontFamily -> "Source Sans Pro"], 
+            BaseStyle -> {"Link", FontColor -> LightDarkSwitched[
+                RGBColor[0.02, 0.286, 0.651], RGBColor[0.2823, 0.6666, 
+                 0.949]]}, ButtonData -> #2, ContentPadding -> False], 
+           MouseAppearanceTag["LinkHand"]] & )]], ExpressionUUID -> 
+       "fea68fd8-830a-de49-be43-8a13e8c8065c"], " array: "}], "CodeText", 
+   ExpressionUUID -> "4b878de7-7e7d-7147-b8d9-9b4ecc9398e1"], 
+  Cell[BoxData[
+    {RowBox[{RowBox[{"arr", "=", RowBox[{"ArrayPad", "[", 
+           RowBox[{RowBox[{"CellularAutomaton", "[", RowBox[{"30", ",", 
+                 RowBox[{"{", RowBox[{RowBox[{"{", "1", "}"}], ",", "0"}], 
+                   "}"}], ",", RowBox[{"{", RowBox[{"60", ",", RowBox[
+                      {"{", RowBox[{RowBox[{"-", "60"}], ",", "60"}], 
+                       "}"}]}], "}"}]}], "]"}], ",", RowBox[{"{", RowBox[
+                {RowBox[{"{", RowBox[{"0", ",", "0"}], "}"}], ",", 
+                 RowBox[{"{", RowBox[{"1", ",", "1"}], "}"}]}], "}"}]}], 
+           "]"}]}], ";"}], "\[IndentingNewLine]", 
+     RowBox[{RowBox[{"degArr", "=", RowBox[{"Table", "[", 
+           RowBox[{RowBox[{"If", "[", RowBox[{RowBox[{RowBox[{"Abs", "[", 
+                     "f", "]"}], "<=", "t"}], ",", RowBox[{"Count", "[", 
+                   RowBox[{RowBox[{"caSensitive", "[", RowBox[{"30", ",", 
+                         RowBox[{"FromDigits", "[", RowBox[{RowBox[{"arr", 
+                          "[", RowBox[{"[", RowBox[{"t", ",", RowBox[{RowBox[
+                          {"61", "+", "f"}], " ", ";;", " ", RowBox[{"63", 
+                          "+", "f"}]}]}], "]"}], "]"}], ",", "2"}], "]"}]}], 
+                       "]"}], ",", "True"}], "]"}], ",", "0"}], "]"}], ",", 
+             RowBox[{"{", RowBox[{"t", ",", "1", ",", "60"}], "}"}], ",", 
+             RowBox[{"{", RowBox[{"f", ",", RowBox[{"-", "60"}], ",", "60"}], 
+               "}"}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+     RowBox[{"degArr", "===", RowBox[{"Table", "[", 
+         RowBox[{RowBox[{"If", "[", RowBox[{RowBox[{RowBox[{"Abs", "[", "f", 
+                   "]"}], "<=", "t"}], ",", RowBox[{"CACausalDegree", "[", 
+                 RowBox[{"g30", ",", RowBox[{"{", RowBox[{"t", ",", "f"}], 
+                     "}"}]}], "]"}], ",", "0"}], "]"}], ",", 
+           RowBox[{"{", RowBox[{"t", ",", "1", ",", "60"}], "}"}], ",", 
+           RowBox[{"{", RowBox[{"f", ",", RowBox[{"-", "60"}], ",", "60"}], 
+             "}"}]}], "]"}]}]}], "Input", ExpressionUUID -> 
+    "a7b27a89-3c55-7641-a8a6-4191239ca305"], 
+  Cell[TextData[{"So the graph is the ", StyleBox["specification", 
+      FontSlant -> Italic], ": it makes every causal relation an explicit, \
+inspectable object. The array version is the ", StyleBox["implementation", 
+      FontSlant -> Italic], 
+     " you reach for once you know which relation you need. "}], "Text", 
+   ExpressionUUID -> "f9bc887e-45fe-4444-9d0d-2cd7061fbf9a"], 
+  Cell["7. What changed from the 2025 design", "Section", 
+   ExpressionUUID -> "8238f9d2-74c2-a241-91ae-df65097324f2"], 
+  Cell[TextData[{StyleBox["Odd rules.", FontWeight -> Bold], " The original \
+treated out-of-cone parents as 0, which is wrong for the 128 odd rules, where \
+the background evolves. Implied parents now carry the background value, and \
+all 256 rules match ", Cell[BoxData[TemplateBox[{"CellularAutomaton", 
+         "paclet:ref/CellularAutomaton", 
+         "https://reference.wolfram.com/language/ref/CellularAutomaton.html"}\
+, "TextRefLink", DisplayFunction -> (TagBox[ButtonBox[StyleBox[#1, 
+             ShowStringCharacters -> True, FontFamily -> "Source Sans Pro"], 
+            BaseStyle -> {"Link", FontColor -> LightDarkSwitched[
+                RGBColor[0.02, 0.286, 0.651], RGBColor[0.2823, 0.6666, 
+                 0.949]]}, ButtonData -> #2, ContentPadding -> False], 
+           MouseAppearanceTag["LinkHand"]] & )]], ExpressionUUID -> 
+       "e5e6987f-f46f-b54f-a21a-a98a76241206"], "."}], "Item", 
+   ExpressionUUID -> "acb709d6-6e42-4c49-b7e1-847526ecb1ec"], 
+  Cell[TextData[{StyleBox["isImplied / isMarkable / isParent.", 
+      FontWeight -> Bold], " Kept as written, but as section 4 shows they \
+reduce to \"outside / inside the light cone\"."}], "Item", 
+   ExpressionUUID -> "0632f4d6-7db1-444c-8963-a74f4d0dbfba"], 
+  Cell[TextData[{StyleBox["Sensitive edges and causal degree.", 
+      FontWeight -> Bold], " Added, using the same strict-causation test as \
+CA Trace Explorer. They take over from the flags as the structure's causal \
+annotation: a per-edge, per-node record of which parents mattered."}], 
+   "Item", ExpressionUUID -> "725f2a33-2882-aa4e-8ded-50e6ce4ce740"], 
+  Cell[TextData[{StyleBox["Tracing.", FontWeight -> Bold], " Backward \
+ancestry (all or sensitive-only), forward reachability from any node, and \
+recomputed impact of flipping any node."}], "Item", 
+   ExpressionUUID -> "f8d9562a-31de-ed48-a0b4-5a62279d392b"], 
+  Cell["References", "Section", ExpressionUUID -> 
+    "7b235c08-1cb6-9f4c-8296-059e30e5ab2a"], 
+  Cell[TextData[{"S. Wolfram, ", StyleBox["A New Kind of Science", 
+      FontSlant -> Italic], ", Wolfram Media (2002)."}], "Item", 
+   ExpressionUUID -> "b50271c1-cb2c-eb41-a23e-e943fda538fe"], 
+  Cell["S. Prime, CA Trace Explorer, mishmesh.net/notes/ca-trace-explorer/", 
+   "Item", ExpressionUUID -> "1bbe632c-4b62-ee4e-b745-fd3494bf5b8f"], 
+  Cell["Source for this notebook: github.com/sudodotslashsteph/ca-research \
+(CAGraph.wl, MIT licence)", "Item", ExpressionUUID -> 
+    "c30acf1d-2ef6-3240-aa2c-edf2fdf067ac"]}, 
+ FrontEndVersion -> "15.0 for Microsoft Windows (64-bit) (July 2, 2026)", 
+ StyleDefinitions -> "Default.nb", ExpressionUUID -> 
+  "8ac97773-772c-c44f-b897-55eeadcb0dc9"]
