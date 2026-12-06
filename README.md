@@ -11,3 +11,4 @@ If it's cool to you, I have a website with some posts on CA too: https://mishmes
 ## Projects
 
 [Classifying ECAs by sensitivity to damage when a single cell is flipped ](./ca-damage-propagation/)
+[Which matrices make a cellular automaton? The 256 rules as linear algebra over GF(2)](./eca-gf2-matrices/)
