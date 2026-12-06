@@ -10,4 +10,5 @@ If it's cool to you, I have a website with some posts on CA too: https://mishmes
 
 ## Projects
 
-[Classifying ECAs by sensitivity to damage when a single cell is flipped ](./ca-damage-propagation/)
+- [Classifying ECAs by sensitivity to damage when a single cell is flipped ](./ca-damage-propagation/)
+- [CA Graph DataStructure: an alternative to array-based computation optimized for causal structure analysis](./ca-graph-structure/) (Wolfram notebook + package)
