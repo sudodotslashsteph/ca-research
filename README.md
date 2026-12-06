@@ -1,10 +1,10 @@
 Some Notes on Elementary Cellular Automata
 -------------------------------------
 
-This repo contains AI-assisted proofs / descriptions of some interesting properties I've expored in the field of CA.
+This repo contains AI-assisted proofs / descriptions of some interesting properties I've explored in the field of CA.
 
 ## About the author
-I have a Comp Sci B.S. - but I am more on the practical side of things vs theoretical. So AI assistance from multiple models (OpenAI Astra, Claude, Gemini Argon) has been utilized to present these findings in a way that I hope will be parseable by others.
+I have a Comp Sci B.S. - but I am more on the practical side of things vs theoretical. So AI assistance from multiple models (OpenAI Astra 6, Claude Opus 5.5, Gemini Argon and Neon) has been utilized to present these findings in a way that I hope will be parseable by others.
 
 If it's cool to you, I have a website with some posts on CA too: https://mishmesh.net
 
