@@ -1,0 +1,28 @@
+F^(1) = F^(0): 1 rules [204]
+F^(2) = F^(1): 12 rules [0, 4, 12, 68, 76, 200, 205, 207, 221, 223, 236, 255]
+F^(3) = F^(2): 8 rules [8, 36, 64, 72, 219, 237, 239, 253]
+F^(4) = F^(3): 0 rules []
+never settles by k = 3: 235 rules
+PASS the 8 leftover D-subset-R rules are all eventually fixed (k <= 2)
+PASS every D-subset-R rule is affine, centre-permutive or eventually fixed
+eventually fixed but NOT D-subset-R: [12, 68, 72, 76, 200, 205, 207, 221, 236, 237]
+PASS negative control: eventually fixed alone is not sufficient (10 counterexamples)
+eventually fixed rules in R-subset-D: [0, 4, 12, 68, 76, 200, 204, 205, 207, 221, 223, 236, 255]
+PASS Rule 8: F^2 is constant (all damage gone after 2 steps)
+PASS Rule 64: F^2 is constant (all damage gone after 2 steps)
+PASS Rule 239: F^2 is constant (all damage gone after 2 steps)
+PASS Rule 253: F^2 is constant (all damage gone after 2 steps)
+D(t) = L(t) in every sampled run (30 runs, 161 cells, 60 steps): [0, 4, 15, 51, 60, 85, 90, 102, 105, 150, 153, 165, 170, 195, 204, 223, 240, 255]
+PASS those are exactly the 16 affine rules plus Rules 4 and 223
+PASS D(1) = L(1) for every rule (no first divergence at t = 1)
+class Exact      rules  10  mean mismatch |D xor L| / |D or L| = 0.000
+class Contains   rules  22  mean mismatch |D xor L| / |D or L| = 0.328
+class Guarantees rules  66  mean mismatch |D xor L| / |D or L| = 0.410
+class Neither    rules 158  mean mismatch |D xor L| / |D or L| = 0.649
+rule  30 mismatch 0.646  first divergence: median 2, never in 0/30 runs
+rule 110 mismatch 0.713  first divergence: median 3, never in 0/30 runs
+rule  54 mismatch 0.729  first divergence: median 3, never in 0/30 runs
+rule  90 mismatch 0.000  first divergence: median -, never in 30/30 runs
+rule 184 mismatch 0.595  first divergence: median 3, never in 7/30 runs
+rule 128 mismatch 0.042  first divergence: median 2, never in 29/30 runs
+ALL PASS

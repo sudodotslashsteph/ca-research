@@ -12,3 +12,4 @@ If it's cool to you, I have a website with some posts on CA too: https://mishmes
 
 - [Classifying ECAs by sensitivity to damage when a single cell is flipped ](./ca-damage-propagation/)
 - [CA Graph DataStructure: an alternative to array-based computation optimized for causal structure analysis](./ca-graph-structure/) (Wolfram notebook + package)
+- [Which matrices make a cellular automaton? The 256 elementary rules as linear algebra over GF(2)](./eca-gf2-matrices/) (Wolfram notebook + package)
