@@ -1,2704 +1,1289 @@
-(* Content-type: application/vnd.wolfram.mathematica *)
-
-(*** Wolfram Notebook File ***)
-(* http://www.wolfram.com/nb *)
-
-(* CreatedBy='Wolfram 15.0' *)
-
-(*CacheID: 234*)
-(* Internal cache information:
-NotebookFileLineBreakTest
-NotebookFileLineBreakTest
-NotebookDataPosition[       154,          7]
-NotebookDataLength[     92930,       2695]
-NotebookOptionsPosition[     81867,       2570]
-NotebookOutlinePosition[     82189,       2584]
-CellTagsIndexPosition[     82146,       2581]
-WindowFrame->Normal*)
-
-(* Beginning of Notebook Content *)
-Notebook[{
-Cell["Which matrices make a cellular automaton?", "Title",ExpressionUUID->"8641f853-943d-3643-aed6-d9f73fd87012"],
-
-Cell["The 256 elementary rules as linear algebra over GF(2)", "Section",ExpressionUUID->"f09d7918-2caa-4944-8b7e-e65e094016ac"],
-
-Cell[TextData[{
- StyleBox["Steph Prime \[CenterDot] draft for Wolfram Community (Ruliology) \
-\[CenterDot] December 2026",
-  FontSlant->Italic],
- "Here's a question I couldn't answer: ",
- StyleBox["is there a matrix behind an elementary cellular automaton, and if \
-so, which matrices were multiplied to make the pattern?",
-  FontWeight->Bold],
- "The short answer turned out to have four parts, and this notebook takes \
-them one at a time:"
-}], "Text",ExpressionUUID->"1aa3c723-6724-d248-bc1c-07c233aaef06"],
-
-Cell[TextData[{
- "1. ",
- StyleBox["One fixed 8 \[Times] 8 matrix",
-  FontWeight->Bold],
- " (a little Sierpinski triangle) turns any rule's lookup table into a \
-polynomial. Rule 30 becomes ",
- StyleBox["p",
-  FontSlant->Italic],
- " + ",
- StyleBox["q",
-  FontSlant->Italic],
- " + ",
- StyleBox["r",
-  FontSlant->Italic],
- " + ",
- StyleBox["qr",
-  FontSlant->Italic],
- "."
-}], "Text",ExpressionUUID->"db148877-7f0b-8348-ae7c-e106e87fd5a1"],
-
-Cell[TextData[{
- "2. For ",
- StyleBox["16 of the 256 rules",
-  FontWeight->Bold],
- " the polynomial has no products, and then the whole spacetime pattern \
-really is one matrix ",
- StyleBox["M",
-  FontSlant->Italic],
- " multiplied by itself ",
- StyleBox["t",
-  FontSlant->Italic],
- " times. Its Sierpinski shape comes from the fact that ",
- StyleBox["M",
-  FontSlant->Italic],
- "\.b2, ",
- StyleBox["M",
-  FontSlant->Italic],
- "\:2074, ",
- StyleBox["M",
-  FontSlant->Italic],
- "\:2078, \[Ellipsis] are almost empty."
-}], "Text",ExpressionUUID->"e4194ea5-ebf2-6a49-9690-11a5777cb162"],
-
-Cell[TextData[{
- "3. For the ",
- StyleBox["other 240 rules",
-  FontWeight->Bold],
- " no matrix on rows works. The multiplication still exists, but in a lifted \
-space that grows exponentially, and you can watch it grow."
-}], "Text",ExpressionUUID->"dad0c744-59ba-5246-968a-66f6c8346cc8"],
-
-Cell[TextData[{
- "4. The same matrix language describes ",
- StyleBox["damage",
-  FontWeight->Bold],
- ": flip one cell, and the reach of that flip is a product of Jacobian \
-matrices. That connects this notebook to my damage-propagation classification."
-}], "Text",ExpressionUUID->"a26ebbfe-a8c3-dd4c-aaac-7536fc21bbd2"],
-
-Cell["\<\
-Everything here is mod 2: 1 + 1 = 0, so \"+\" means XOR and \"\[Times]\" \
-means AND. \
-\>", "Text",ExpressionUUID->"67c9b929-f6fd-6a4a-95f9-800e1aac6607"],
-
-Cell["1. A rule is a vector of 8 bits", "Section",ExpressionUUID->"1ff5999b-74e4-2d46-a9a3-90e5cace5f37"],
-
-Cell[TextData[{
- "A rule looks at three cells, left ",
- StyleBox["p",
-  FontSlant->Italic],
- ", centre ",
- StyleBox["q",
-  FontSlant->Italic],
- " and right ",
- StyleBox["r",
-  FontSlant->Italic],
- ", and outputs a new centre value. There are 8 neighbourhoods, so a rule is \
-just a list of 8 output bits. Wolfram's rule number is that list read as a \
-binary number. "
-}], "Text",ExpressionUUID->"95534986-ec66-4748-a195-838dfc4d1b47"],
-
-Cell[BoxData[
- RowBox[{"RulePlot", "[", 
-  RowBox[{"CellularAutomaton", "[", "30", "]"}], "]"}]], "Input",ExpressionUUI\
-D->"24e1be73-df97-9a40-918f-01d5653c22af"],
-
-Cell[TextData[{
- "I'll index the neighbourhoods by ",
- StyleBox["c",
-  FontSlant->Italic],
- " = 4",
- StyleBox["p",
-  FontSlant->Italic],
- " + 2",
- StyleBox["q",
-  FontSlant->Italic],
- " + ",
- StyleBox["r",
-  FontSlant->Italic],
- ", so entry ",
- StyleBox["c",
-  FontSlant->Italic],
- " + 1 of the vector is the output for neighbourhood ",
- StyleBox["c",
-  FontSlant->Italic],
- ": "
-}], "CodeText",ExpressionUUID->"c870a096-affb-0e41-b743-d7297e94a94e"],
-
-Cell[BoxData[{
- RowBox[{
-  RowBox[{
-   RowBox[{"ruleVector", "[", "r_Integer", "]"}], ":=", 
-   RowBox[{"Reverse", "[", 
-    RowBox[{"IntegerDigits", "[", 
-     RowBox[{"r", ",", "2", ",", "8"}], "]"}], "]"}]}], ";"}], "\[IndentingNewLine]", 
- RowBox[{
-  RowBox[{
-   RowBox[{"vectorRule", "[", "v_List", "]"}], ":=", 
-   RowBox[{"FromDigits", "[", 
-    RowBox[{
-     RowBox[{"Reverse", "[", "v", "]"}], ",", "2"}], "]"}]}], ";"}], "\[IndentingNewLine]", 
- RowBox[{"ruleVector", "[", "30", "]"}]}], "Input",ExpressionUUID->"97302966-\
-4555-db4b-a8bc-e50ab770b7d3"],
-
-Cell["2. The Sierpinski matrix turns a table into a polynomial", "Section",ExpressionUUID->"7366fec0-ac20-a445-b3cf-fc7214f19fb4"],
-
-Cell[TextData[{
- "Every Boolean function can be written uniquely as a sum (XOR) of products \
-(AND) of its inputs. This is its ",
- StyleBox["algebraic normal form",
-  FontWeight->Bold],
- " (ANF). For three inputs there are 8 possible products, 1, ",
- StyleBox["r",
-  FontSlant->Italic],
- ", ",
- StyleBox["q",
-  FontSlant->Italic],
- ", ",
- StyleBox["qr",
-  FontSlant->Italic],
- ", ",
- StyleBox["p",
-  FontSlant->Italic],
- ", ",
- StyleBox["pr",
-  FontSlant->Italic],
- ", ",
- StyleBox["pq",
-  FontSlant->Italic],
- ", ",
- StyleBox["pqr",
-  FontSlant->Italic],
- ", so the ANF is also a vector of 8 bits."
-}], "Text",ExpressionUUID->"72833fc5-a3eb-584f-9c9d-b736eb17e466"],
-
-Cell["\<\
-Going from the lookup table to the ANF is a single matrix multiplication. The \
-matrix is the 2 \[Times] 2 matrix {{1, 0}, {1, 1}} tensored with itself three \
-times: \
-\>", "CodeText",ExpressionUUID->"5a8106b8-82e9-6a49-88f5-59841d3101f2"],
-
-Cell[BoxData[{
- RowBox[{
-  RowBox[{"S2", "=", 
-   RowBox[{"{", 
-    RowBox[{
-     RowBox[{"{", 
-      RowBox[{"1", ",", "0"}], "}"}], ",", 
-     RowBox[{"{", 
-      RowBox[{"1", ",", "1"}], "}"}]}], "}"}]}], ";"}], "\[IndentingNewLine]", 
- RowBox[{
-  RowBox[{"S8", "=", 
-   RowBox[{"KroneckerProduct", "[", 
-    RowBox[{"S2", ",", "S2", ",", "S2"}], "]"}]}], ";"}], "\[IndentingNewLine]", 
- RowBox[{"ArrayPlot", "[", 
-  RowBox[{"S8", ",", 
-   RowBox[{"Mesh", "->", "True"}], ",", 
-   RowBox[{"ImageSize", "->", "180"}]}], "]"}]}], "Input",ExpressionUUID->\
-"f59bd87b-5b11-3b4e-908f-ad065b603b18"],
-
-Cell[TextData[{
- "Row ",
- StyleBox["m",
-  FontSlant->Italic],
- " of ",
- StyleBox["S",
-  FontSlant->Italic],
- "\:2088 has a 1 in column ",
- StyleBox["c",
-  FontSlant->Italic],
- " exactly when the bits of ",
- StyleBox["c",
-  FontSlant->Italic],
- " are a subset of the bits of ",
- StyleBox["m",
-  FontSlant->Italic],
- ". Keep tensoring and the picture is unmistakable: "
-}], "CodeText",ExpressionUUID->"57a6b466-97d5-6e48-9db7-731530e50496"],
-
-Cell[BoxData[
- RowBox[{"ArrayPlot", "[", 
-  RowBox[{
-   RowBox[{"Nest", "[", 
-    RowBox[{
-     RowBox[{
-      RowBox[{"KroneckerProduct", "[", 
-       RowBox[{"#", ",", "S2"}], "]"}], " ", "&"}], ",", "S2", ",", "6"}], 
-    "]"}], ",", 
-   RowBox[{"ImageSize", "->", "300"}]}], "]"}]], "Input",ExpressionUUID->\
-"17e20f0e-a123-a54f-94d7-608ecb8e6fe1"],
-
-Cell["\<\
-(This is the M\[ODoubleDot]bius transform of the Boolean lattice. Mod 2, it \
-is its own inverse, so the same matrix turns a polynomial back into a table.) \
-\>", "Text",ExpressionUUID->"7f42c998-cea3-e74b-951d-23df316a381c"],
-
-Cell[BoxData[
- RowBox[{
-  RowBox[{"Mod", "[", 
-   RowBox[{
-    RowBox[{"S8", " ", ".", " ", "S8"}], ",", "2"}], "]"}], "==", 
-  RowBox[{"IdentityMatrix", "[", "8", "]"}]}]], "Input",ExpressionUUID->\
-"b4adfaa2-39d5-474a-9db9-6d74c6f7b911"],
-
-Cell["Now the ANF of any rule is one product: ", "CodeText",ExpressionUUID->"e7742389-e908-5d4c-b1e3-10219275cec7"],
-
-Cell[BoxData[{
- RowBox[{
-  RowBox[{"monomials", "=", 
-   RowBox[{"Table", "[", 
-    RowBox[{
-     RowBox[{"Times", " ", "@@", " ", 
-      RowBox[{"Pick", "[", 
-       RowBox[{
-        RowBox[{"{", 
-         RowBox[{"p", ",", "q", ",", "r"}], "}"}], ",", 
-        RowBox[{"IntegerDigits", "[", 
-         RowBox[{"m", ",", "2", ",", "3"}], "]"}], ",", "1"}], "]"}]}], ",", 
-     RowBox[{"{", 
-      RowBox[{"m", ",", "0", ",", "7"}], "}"}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
- RowBox[{
-  RowBox[{
-   RowBox[{"anf", "[", "r_Integer", "]"}], ":=", 
-   RowBox[{"Mod", "[", 
-    RowBox[{
-     RowBox[{"S8", " ", ".", " ", 
-      RowBox[{"ruleVector", "[", "r", "]"}]}], ",", "2"}], "]"}]}], ";"}], "\[IndentingNewLine]", 
- RowBox[{
-  RowBox[{
-   RowBox[{"anfPoly", "[", "r_Integer", "]"}], ":=", 
-   RowBox[{
-    RowBox[{"anf", "[", "r", "]"}], " ", ".", " ", "monomials"}]}], ";"}], "\[IndentingNewLine]", 
- RowBox[{
-  RowBox[{
-   RowBox[{"anfDegree", "[", "r_Integer", "]"}], ":=", 
-   RowBox[{"Max", "[", 
-    RowBox[{
-     RowBox[{"Total", " ", "/@", " ", 
-      RowBox[{"IntegerDigits", "[", 
-       RowBox[{
-        RowBox[{
-         RowBox[{"Flatten", "[", 
-          RowBox[{"Position", "[", 
-           RowBox[{
-            RowBox[{"anf", "[", "r", "]"}], ",", "1"}], "]"}], "]"}], "-", 
-         "1"}], ",", "2", ",", "3"}], "]"}]}], ",", 
-     RowBox[{"-", "1"}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
- RowBox[{"Grid", "[", 
-  RowBox[{
-   RowBox[{"Prepend", "[", 
-    RowBox[{
-     RowBox[{
-      RowBox[{
-       RowBox[{"{", 
-        RowBox[{"#", ",", 
-         RowBox[{"anfPoly", "[", "#", "]"}]}], "}"}], " ", "&"}], " ", "/@", 
-      " ", 
-      RowBox[{"{", 
-       RowBox[{
-       "30", ",", "90", ",", "150", ",", "110", ",", "54", ",", "184", ",", 
-        "128"}], "}"}]}], ",", 
-     RowBox[{"{", 
-      RowBox[{"\"\<rule\>\"", ",", "\"\<ANF (mod 2)\>\""}], "}"}]}], "]"}], ",", 
-   RowBox[{"Frame", "->", "All"}], ",", 
-   RowBox[{"Alignment", "->", "Left"}]}], "]"}]}], "Input",ExpressionUUID->\
-"e583fa5e-76eb-774c-99f4-d0e829627883"],
-
-Cell[TextData[{
- "So *",
- StyleBox["Rule 30 = ",
-  FontSlant->Italic],
- "p",
- StyleBox[" + ",
-  FontSlant->Italic],
- "q",
- StyleBox[" + ",
-  FontSlant->Italic],
- "r",
- StyleBox[" + ",
-  FontSlant->Italic],
- "qr**",
- StyleBox[". That is Rule 150 (",
-  FontSlant->Italic],
- "p",
- StyleBox[" + ",
-  FontSlant->Italic],
- "q",
- StyleBox[" + ",
-  FontSlant->Italic],
- "r*) plus a single product term. Wolfram's own ",
- Cell[BoxData[
-  TemplateBox[{
-   "BooleanConvert", "paclet:ref/BooleanConvert", 
-    "https://reference.wolfram.com/language/ref/BooleanConvert.html"},
-   "TextRefLink",
-   DisplayFunction->(TagBox[
-     ButtonBox[
-      StyleBox[#, ShowStringCharacters -> True, FontFamily -> 
-       "Source Sans Pro"], 
-      BaseStyle -> {"Link", FontColor -> LightDarkSwitched[
-          RGBColor[0.02, 0.286, 0.651], 
-          RGBColor[0.2823, 0.6666, 0.949]]}, ButtonData -> #2, ContentPadding -> 
-      False], 
-     MouseAppearanceTag["LinkHand"]]& )]],ExpressionUUID->
-  "0e6b15f9-bef8-0040-b795-55fd02a6b223"],
- " agrees: "
-}], "CodeText",ExpressionUUID->"8b6c385d-149b-7e4e-9b2d-d16fc9e6c0a7"],
-
-Cell[BoxData[
- RowBox[{"BooleanConvert", "[", 
-  RowBox[{
-   RowBox[{"BooleanFunction", "[", 
-    RowBox[{"30", ",", 
-     RowBox[{"{", 
-      RowBox[{"p", ",", "q", ",", "r"}], "}"}]}], "]"}], ",", "\"\<ANF\>\""}],
-   "]"}]], "Input",ExpressionUUID->"09934eef-9c08-bb45-8be6-c8b431e39cb9"],
-
-Cell["\<\
-To be sure the indexing is right for every rule, evaluate each polynomial on \
-all 8 neighbourhoods and compare with the rule's own bits: \
-\>", "CodeText",ExpressionUUID->"9850ff76-ecb2-1547-bcb2-a36cf698b52e"],
-
-Cell[BoxData[
- RowBox[{"AllTrue", "[", 
-  RowBox[{
-   RowBox[{"Range", "[", 
-    RowBox[{"0", ",", "255"}], "]"}], ",", 
-   RowBox[{"Function", "[", 
-    RowBox[{"k", ",", "\[IndentingNewLine]", "  ", 
-     RowBox[{"AllTrue", "[", 
-      RowBox[{
-       RowBox[{"Tuples", "[", 
-        RowBox[{
-         RowBox[{"{", 
-          RowBox[{"0", ",", "1"}], "}"}], ",", "3"}], "]"}], ",", 
-       RowBox[{
-        RowBox[{
-         RowBox[{"Mod", "[", 
-          RowBox[{
-           RowBox[{
-            RowBox[{"anfPoly", "[", "k", "]"}], " ", "/.", " ", 
-            RowBox[{"Thread", "[", 
-             RowBox[{
-              RowBox[{"{", 
-               RowBox[{"p", ",", "q", ",", "r"}], "}"}], "->", "#"}], "]"}]}],
-            ",", "2"}], "]"}], "==", 
-         RowBox[{"BitGet", "[", 
-          RowBox[{"k", ",", 
-           RowBox[{"FromDigits", "[", 
-            RowBox[{"#", ",", "2"}], "]"}]}], "]"}]}], " ", "&"}]}], "]"}]}], 
-    "]"}]}], "]"}]], "Input",ExpressionUUID->"0e2a69cc-b83b-8547-bea2-\
-eb2309b7b954"],
-
-Cell["3. Eight building blocks, and an atlas of all 256", "Section",ExpressionUUID->"ba2275a6-0094-6c49-9622-d61f6b4b927e"],
-
-Cell[TextData[{
- "Each product term is itself a rule. The columns of the Sierpinski matrix \
-are their lookup tables, so these 8 rules are a basis: ",
- StyleBox["every rule is the XOR of the basis rules for its terms",
-  FontWeight->Bold],
- ". "
-}], "Text",ExpressionUUID->"02a32033-a805-9045-8715-39fd1327c6e0"],
-
-Cell[BoxData[{
- RowBox[{
-  RowBox[{"basisRules", "=", 
-   RowBox[{"AssociationThread", "[", 
-    RowBox[{"monomials", ",", 
-     RowBox[{"vectorRule", " ", "/@", " ", 
-      RowBox[{"Transpose", "[", "S8", "]"}]}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
- RowBox[{"Grid", "[", 
-  RowBox[{"Partition", "[", 
-   RowBox[{
-    RowBox[{"KeyValueMap", "[", 
-     RowBox[{
-      RowBox[{
-       RowBox[{"Labeled", "[", 
-        RowBox[{
-         RowBox[{"RulePlot", "[", 
-          RowBox[{
-           RowBox[{"CellularAutomaton", "[", "#2", "]"}], ",", 
-           RowBox[{"ImageSize", "->", "160"}]}], "]"}], ",", 
-         RowBox[{"Row", "[", 
-          RowBox[{"{", 
-           RowBox[{"#1", ",", "\"\< = Rule \>\"", ",", "#2"}], "}"}], "]"}]}],
-         "]"}], " ", "&"}], ",", "basisRules"}], "]"}], ",", "4"}], "]"}], 
-  "]"}]}], "Input",ExpressionUUID->"69c2a389-b9d6-2c46-9eea-f9e80d7f14f2"],
-
-Cell[TextData[{
- "Rule 30 = ",
- StyleBox["p",
-  FontSlant->Italic],
- " + ",
- StyleBox["q",
-  FontSlant->Italic],
- " + ",
- StyleBox["r",
-  FontSlant->Italic],
- " + ",
- StyleBox["qr",
-  FontSlant->Italic],
- ", so it should be Rules 240, 204, 170 and 136 XORed together, bit by bit: "
-}], "CodeText",ExpressionUUID->"b697b343-7b48-2040-a070-de1ea90582a9"],
-
-Cell[BoxData[
- RowBox[{"BitXor", " ", "@@", " ", 
-  RowBox[{"Lookup", "[", 
-   RowBox[{"basisRules", ",", 
-    RowBox[{"{", 
-     RowBox[{"p", ",", "q", ",", "r", ",", 
-      RowBox[{"q", " ", "r"}]}], "}"}]}], "]"}]}]], "Input",ExpressionUUID->\
-"654d878f-b786-f845-80d6-3f1556bece3c"],
-
-Cell[TextData[{
- "The ",
- StyleBox["degree",
-  FontWeight->Bold],
- " of a rule is the size of its biggest product term. Coloured on a 16 \
-\[Times] 16 grid of rule numbers: "
-}], "CodeText",ExpressionUUID->"28c5271f-7586-d843-9b7d-d37a227a1553"],
-
-Cell[BoxData[{
- RowBox[{
-  RowBox[{"degColors", "=", 
-   RowBox[{"<|", 
-    RowBox[{
-     RowBox[{
-      RowBox[{"-", "1"}], "->", "White"}], ",", 
-     RowBox[{"0", "->", 
-      RowBox[{"GrayLevel", "[", "0.85", "]"}]}], ",", 
-     RowBox[{"1", "->", 
-      RowBox[{"RGBColor", "[", 
-       RowBox[{"0.2", ",", "0.5", ",", "0.9"}], "]"}]}], ",", 
-     RowBox[{"2", "->", 
-      RowBox[{"RGBColor", "[", 
-       RowBox[{"0.95", ",", "0.65", ",", "0.2"}], "]"}]}], ",", 
-     RowBox[{"3", "->", 
-      RowBox[{"RGBColor", "[", 
-       RowBox[{"0.75", ",", "0.2", ",", "0.25"}], "]"}]}]}], "|>"}]}], 
-  ";"}], "\[IndentingNewLine]", 
- RowBox[{"Legended", "[", "\[IndentingNewLine]", " ", 
-  RowBox[{
-   RowBox[{"ArrayPlot", "[", 
-    RowBox[{
-     RowBox[{"Partition", "[", 
-      RowBox[{
-       RowBox[{"anfDegree", " ", "/@", " ", 
-        RowBox[{"Range", "[", 
-         RowBox[{"0", ",", "255"}], "]"}]}], ",", "16"}], "]"}], ",", 
-     RowBox[{"ColorRules", "->", 
-      RowBox[{"Normal", "[", "degColors", "]"}]}], ",", 
-     RowBox[{"Mesh", "->", "True"}], ",", "\[IndentingNewLine]", "  ", 
-     RowBox[{"Epilog", "->", 
-      RowBox[{"Table", "[", 
-       RowBox[{
-        RowBox[{"Text", "[", 
-         RowBox[{
-          RowBox[{"Style", "[", 
-           RowBox[{
-            RowBox[{
-             RowBox[{"16", " ", "i"}], "+", "j"}], ",", "7"}], "]"}], ",", 
-          RowBox[{"{", 
-           RowBox[{
-            RowBox[{"j", "+", "0.5"}], ",", 
-            RowBox[{"15.5", "-", "i"}]}], "}"}]}], "]"}], ",", 
-        RowBox[{"{", 
-         RowBox[{"i", ",", "0", ",", "15"}], "}"}], ",", 
-        RowBox[{"{", 
-         RowBox[{"j", ",", "0", ",", "15"}], "}"}]}], "]"}]}], ",", 
-     RowBox[{"ImageSize", "->", "450"}]}], "]"}], ",", "\[IndentingNewLine]", 
-   " ", 
-   RowBox[{"SwatchLegend", "[", 
-    RowBox[{
-     RowBox[{"Values", "[", "degColors", "]"}], ",", 
-     RowBox[{"{", 
-      RowBox[{"\"\<zero\>\"", ",", "\"\<constant\>\"", ",", "\"\<degree 1\>\"",
-        ",", "\"\<degree 2\>\"", ",", "\"\<degree 3\>\""}], "}"}]}], "]"}]}], 
-  "]"}]}], "Input",ExpressionUUID->"cbe5f049-8b93-c94f-93d1-e0ece1a63d1b"],
-
-Cell[BoxData[
- RowBox[{"KeySort", "[", 
-  RowBox[{"Counts", "[", 
-   RowBox[{"anfDegree", " ", "/@", " ", 
-    RowBox[{"Range", "[", 
-     RowBox[{"0", ",", "255"}], "]"}]}], "]"}], "]"}]], "Input",ExpressionUUID\
-->"80ec56c1-8390-5d41-b16e-b0639edf1138"],
-
-Cell[TextData[{
- "Half the rules (128) have degree 3. That half is easy to name: the ",
- StyleBox["pqr",
-  FontSlant->Italic],
- " coefficient is the sum of all 8 table entries, so a rule has the ",
- StyleBox["pqr",
-  FontSlant->Italic],
- " term exactly when its rule number has an odd number of 1 bits. "
-}], "Text",ExpressionUUID->"ebc8bddf-d530-e242-9bab-a7d787ba5d60"],
-
-Cell[BoxData[
- RowBox[{"AllTrue", "[", 
-  RowBox[{
-   RowBox[{"Range", "[", 
-    RowBox[{"0", ",", "255"}], "]"}], ",", 
-   RowBox[{
-    RowBox[{"(", 
-     RowBox[{
-      RowBox[{
-       RowBox[{"anf", "[", "#", "]"}], "[", 
-       RowBox[{"[", "8", "]"}], "]"}], "==", 
-      RowBox[{"Mod", "[", 
-       RowBox[{
-        RowBox[{"DigitCount", "[", 
-         RowBox[{"#", ",", "2", ",", "1"}], "]"}], ",", "2"}], "]"}]}], ")"}],
-     " ", "&"}]}], "]"}]], "Input",ExpressionUUID->"40dde607-fabd-b442-9824-\
-0ced7f6d0104"],
-
-Cell["4. Symmetries are matrices too", "Section",ExpressionUUID->"d87d54c7-028c-a449-8b1b-37fc63f90248"],
-
-Cell[TextData[{
- "Two symmetries relate rules that behave the same way up to a change of \
-viewpoint. ",
- StyleBox["Mirror",
-  FontWeight->Bold],
- " swaps left and right. ",
- StyleBox["Complement",
-  FontWeight->Bold],
- " swaps 0 and 1 everywhere. Both act on the 8-bit rule vector."
-}], "Text",ExpressionUUID->"d6a7c9ba-80b8-cb48-bd11-61068c813970"],
-
-Cell[TextData[{
- "Mirror is a permutation matrix. Complement sends ",
- StyleBox["v",
-  FontSlant->Italic],
- " to ",
- StyleBox["J v",
-  FontSlant->Italic],
- " + 1, where ",
- StyleBox["J",
-  FontSlant->Italic],
- " reverses the order. The \"+ 1\" makes it affine rather than linear, so I \
-add a ninth coordinate that is always 1, which turns it into an ordinary 9 \
-\[Times] 9 matrix: "
-}], "CodeText",ExpressionUUID->"a953781f-a755-374b-8f94-052234d16c92"],
-
-Cell[BoxData[{
- RowBox[{
-  RowBox[{
-   RowBox[{"mirrorCode", "[", "c_", "]"}], ":=", 
-   RowBox[{"FromDigits", "[", 
-    RowBox[{
-     RowBox[{"Reverse", "[", 
-      RowBox[{"IntegerDigits", "[", 
-       RowBox[{"c", ",", "2", ",", "3"}], "]"}], "]"}], ",", "2"}], "]"}]}], 
-  ";"}], "\[IndentingNewLine]", 
- RowBox[{
-  RowBox[{"Pm", "=", 
-   RowBox[{"Table", "[", 
-    RowBox[{
-     RowBox[{"Boole", "[", 
-      RowBox[{
-       RowBox[{"i", "-", "1"}], "==", 
-       RowBox[{"mirrorCode", "[", 
-        RowBox[{"j", "-", "1"}], "]"}]}], "]"}], ",", 
-     RowBox[{"{", 
-      RowBox[{"i", ",", "8"}], "}"}], ",", 
-     RowBox[{"{", 
-      RowBox[{"j", ",", "8"}], "}"}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
- RowBox[{
-  RowBox[{"J8", "=", 
-   RowBox[{"Reverse", "[", 
-    RowBox[{"IdentityMatrix", "[", "8", "]"}], "]"}]}], ";"}], "\[IndentingNewLine]", 
- RowBox[{
-  RowBox[{"Cc", "=", 
-   RowBox[{"ArrayFlatten", "[", 
-    RowBox[{"{", 
-     RowBox[{
-      RowBox[{"{", 
-       RowBox[{"J8", ",", 
-        RowBox[{"ConstantArray", "[", 
-         RowBox[{"1", ",", 
-          RowBox[{"{", 
-           RowBox[{"8", ",", "1"}], "}"}]}], "]"}]}], "}"}], ",", 
-      RowBox[{"{", 
-       RowBox[{
-        RowBox[{"ConstantArray", "[", 
-         RowBox[{"0", ",", 
-          RowBox[{"{", 
-           RowBox[{"1", ",", "8"}], "}"}]}], "]"}], ",", "1"}], "}"}]}], 
-     "}"}], "]"}]}], ";"}], "\[IndentingNewLine]", 
- RowBox[{
-  RowBox[{
-   RowBox[{"mirrorRule", "[", "r_", "]"}], ":=", 
-   RowBox[{"vectorRule", "[", 
-    RowBox[{"Pm", " ", ".", " ", 
-     RowBox[{"ruleVector", "[", "r", "]"}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
- RowBox[{
-  RowBox[{
-   RowBox[{"complementRule", "[", "r_", "]"}], ":=", 
-   RowBox[{"vectorRule", "[", 
-    RowBox[{"Most", "[", 
-     RowBox[{"Mod", "[", 
-      RowBox[{
-       RowBox[{"Cc", " ", ".", " ", 
-        RowBox[{"Append", "[", 
-         RowBox[{
-          RowBox[{"ruleVector", "[", "r", "]"}], ",", "1"}], "]"}]}], ",", 
-       "2"}], "]"}], "]"}], "]"}]}], ";"}], "\[IndentingNewLine]", 
- RowBox[{
-  RowBox[{
-   RowBox[{"ruleOrbit", "[", "r_", "]"}], ":=", 
-   RowBox[{"Union", "[", 
-    RowBox[{"{", 
-     RowBox[{"r", ",", 
-      RowBox[{"mirrorRule", "[", "r", "]"}], ",", 
-      RowBox[{"complementRule", "[", "r", "]"}], ",", 
-      RowBox[{"mirrorRule", "[", 
-       RowBox[{"complementRule", "[", "r", "]"}], "]"}]}], "}"}], "]"}]}], 
-  ";"}], "\[IndentingNewLine]", 
- RowBox[{"Row", "[", 
-  RowBox[{"{", 
-   RowBox[{
-    RowBox[{"MatrixForm", "[", "Pm", "]"}], ",", "\"\<   \>\"", ",", 
-    RowBox[{"MatrixForm", "[", "Cc", "]"}]}], "}"}], "]"}]}], "Input",Expressi\
-onUUID->"c963d260-886d-5447-8dcd-abdd740b5833"],
-
-Cell[BoxData[
- RowBox[{"{", 
-  RowBox[{
-   RowBox[{"ruleOrbit", "[", "30", "]"}], ",", 
-   RowBox[{"ruleOrbit", "[", "110", "]"}], ",", 
-   RowBox[{"ruleOrbit", "[", "90", "]"}]}], "}"}]], "Input",ExpressionUUID->\
-"23e0e626-4fea-9c46-9c3f-c6438ebd4f16"],
-
-Cell[TextData[{
- "The four matrices {identity, mirror, complement, both} form a group, and \
-its orbits are the familiar ",
- StyleBox["88 equivalence classes",
-  FontWeight->Bold],
- ": "
-}], "CodeText",ExpressionUUID->"154f5e55-29a0-5e40-909b-b38a35128827"],
-
-Cell[BoxData[
- RowBox[{"Length", "[", 
-  RowBox[{"Union", "[", 
-   RowBox[{"First", " ", "/@", " ", 
-    RowBox[{"ruleOrbit", " ", "/@", " ", 
-     RowBox[{"Range", "[", 
-      RowBox[{"0", ",", "255"}], "]"}]}]}], "]"}], "]"}]], "Input",ExpressionU\
-UID->"740366a5-1b58-df44-81cd-014ab40f4747"],
-
-Cell[TextData[{
- "What do the symmetries do to the polynomial? Conjugate them by the \
-Sierpinski matrix. Mirror commutes with it, so mirror simply swaps ",
- StyleBox["p",
-  FontSlant->Italic],
- " and ",
- StyleBox["r",
-  FontSlant->Italic],
- " in the polynomial. Reversal becomes an upper-triangular \"binomial\" \
-matrix, which is the substitution ",
- StyleBox["x",
-  FontSlant->Italic],
- " \[RightArrow] 1 + ",
- StyleBox["x",
-  FontSlant->Italic],
- ": "
-}], "CodeText",ExpressionUUID->"d0cd25ae-01a6-af49-a92d-46bfabeffe61"],
-
-Cell[BoxData[
- RowBox[{"Row", "[", 
-  RowBox[{"{", 
-   RowBox[{
-    RowBox[{
-     RowBox[{"Mod", "[", 
-      RowBox[{
-       RowBox[{"S8", " ", ".", " ", "Pm", " ", ".", " ", "S8"}], ",", "2"}], 
-      "]"}], "==", "Pm"}], ",", "\"\<   \>\"", ",", 
-    RowBox[{"MatrixForm", "[", 
-     RowBox[{"Mod", "[", 
-      RowBox[{
-       RowBox[{"S8", " ", ".", " ", "J8", " ", ".", " ", "S8"}], ",", "2"}], 
-      "]"}], "]"}]}], "}"}], "]"}]], "Input",ExpressionUUID->"5aa3c97e-3097-\
-e142-b02b-180e3303a9a0"],
-
-Cell[TextData[{
- "A substitution like that can't change the degree. Complement also adds 1, \
-which only matters for the two constant rules (0 has no terms at all, 255 is \
-the constant 1). Apart from that pair, ",
- StyleBox["degree is a property of the whole symmetry class",
-  FontWeight->Bold],
- ": "
-}], "CodeText",ExpressionUUID->"83a2d8f3-aae0-8442-be67-10ec412e819e"],
-
-Cell[BoxData[
- RowBox[{"AllTrue", "[", 
-  RowBox[{
-   RowBox[{"Complement", "[", 
-    RowBox[{
-     RowBox[{"Range", "[", 
-      RowBox[{"0", ",", "255"}], "]"}], ",", 
-     RowBox[{"{", 
-      RowBox[{"0", ",", "255"}], "}"}]}], "]"}], ",", 
-   RowBox[{
-    RowBox[{
-     RowBox[{"Length", "[", 
-      RowBox[{"Union", "[", 
-       RowBox[{"anfDegree", " ", "/@", " ", 
-        RowBox[{"ruleOrbit", "[", "#", "]"}]}], "]"}], "]"}], "==", "1"}], 
-    " ", "&"}]}], "]"}]], "Input",ExpressionUUID->"d6a58e5c-80df-ba47-9888-\
-d8c9c49ec218"],
-
-Cell[TextData[{
- "5. The 16 affine rules: one matrix, multiplied ",
- StyleBox["t",
-  FontSlant->Italic],
- " times"
-}], "Section",ExpressionUUID->"52a1e42b-f75d-864b-bd1f-52823c8ab008"],
-
-Cell[TextData[{
- "When a rule's polynomial has degree 1 or less (no products), the new row is \
-a fixed linear combination of the old one, plus maybe a constant. There are \
-16 such ",
- StyleBox["affine",
-  FontWeight->Bold],
- " rules: 8 linear ones and their complements. "
-}], "Text",ExpressionUUID->"08ab95a3-8fee-4a4f-a3c5-9540f5d1af05"],
-
-Cell[BoxData[{
- RowBox[{
-  RowBox[{"affineRules", "=", 
-   RowBox[{"Select", "[", 
-    RowBox[{
-     RowBox[{"Range", "[", 
-      RowBox[{"0", ",", "255"}], "]"}], ",", 
-     RowBox[{
-      RowBox[{
-       RowBox[{"anfDegree", "[", "#", "]"}], "<=", "1"}], " ", "&"}]}], 
-    "]"}]}], ";"}], "\[IndentingNewLine]", 
- RowBox[{"Grid", "[", 
-  RowBox[{
-   RowBox[{"Partition", "[", 
-    RowBox[{
-     RowBox[{
-      RowBox[{
-       RowBox[{"{", 
-        RowBox[{"#", ",", 
-         RowBox[{"anfPoly", "[", "#", "]"}]}], "}"}], " ", "&"}], " ", "/@", 
-      " ", "affineRules"}], ",", "4"}], "]"}], ",", 
-   RowBox[{"Frame", "->", "All"}]}], "]"}]}], "Input",ExpressionUUID->\
-"7fe26825-6109-8843-ae37-83170e2486a5"],
-
-Cell[TextData[{
- "On a ring of ",
- StyleBox["n",
-  FontSlant->Italic],
- " cells, the step is an ",
- StyleBox["n",
-  FontSlant->Italic],
- " \[Times] ",
- StyleBox["n",
-  FontSlant->Italic],
- " matrix ",
- StyleBox["M",
-  FontSlant->Italic],
- " with the rule's coefficients for ",
- StyleBox["p",
-  FontSlant->Italic],
- ", ",
- StyleBox["q",
-  FontSlant->Italic],
- ", ",
- StyleBox["r",
-  FontSlant->Italic],
- " on three diagonals (wrapping around the corners): "
-}], "CodeText",ExpressionUUID->"6f8e8d1d-26bd-9340-bfbe-d13f9bf37cb8"],
-
-Cell[BoxData[{
- RowBox[{
-  RowBox[{
-   RowBox[{"ringMatrix", "[", 
-    RowBox[{"r_Integer", ",", "n_Integer"}], "]"}], ":=", 
-   RowBox[{"With", "[", 
-    RowBox[{
-     RowBox[{"{", 
-      RowBox[{"a", "=", 
-       RowBox[{"anf", "[", "r", "]"}]}], "}"}], ",", "\[IndentingNewLine]", 
-     "   ", 
-     RowBox[{"Table", "[", 
-      RowBox[{
-       RowBox[{"Mod", "[", 
-        RowBox[{
-         RowBox[{
-          RowBox[{
-           RowBox[{"a", "[", 
-            RowBox[{"[", "5", "]"}], "]"}], " ", 
-           RowBox[{"Boole", "[", 
-            RowBox[{"j", "==", 
-             RowBox[{
-              RowBox[{"Mod", "[", 
-               RowBox[{
-                RowBox[{"i", "-", "2"}], ",", "n"}], "]"}], "+", "1"}]}], 
-            "]"}]}], "+", 
-          RowBox[{
-           RowBox[{"a", "[", 
-            RowBox[{"[", "3", "]"}], "]"}], " ", 
-           RowBox[{"Boole", "[", 
-            RowBox[{"j", "==", "i"}], "]"}]}], "+", 
-          RowBox[{
-           RowBox[{"a", "[", 
-            RowBox[{"[", "2", "]"}], "]"}], " ", 
-           RowBox[{"Boole", "[", 
-            RowBox[{"j", "==", 
-             RowBox[{
-              RowBox[{"Mod", "[", 
-               RowBox[{"i", ",", "n"}], "]"}], "+", "1"}]}], "]"}]}]}], ",", 
-         "2"}], "]"}], ",", 
-       RowBox[{"{", 
-        RowBox[{"i", ",", "n"}], "}"}], ",", 
-       RowBox[{"{", 
-        RowBox[{"j", ",", "n"}], "}"}]}], "]"}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
- RowBox[{
-  RowBox[{
-   RowBox[{"gf2Power", "[", 
-    RowBox[{"M_", ",", "t_"}], "]"}], ":=", 
-   RowBox[{"Fold", "[", 
-    RowBox[{
-     RowBox[{
-      RowBox[{"Mod", "[", 
-       RowBox[{
-        RowBox[{"#1", " ", ".", " ", "#2"}], ",", "2"}], "]"}], " ", "&"}], ",", 
-     RowBox[{"IdentityMatrix", "[", 
-      RowBox[{"Length", "[", "M", "]"}], "]"}], ",", 
-     RowBox[{"ConstantArray", "[", 
-      RowBox[{"M", ",", "t"}], "]"}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
- RowBox[{
-  RowBox[{
-   RowBox[{
-    RowBox[{"linearEvolve", "[", 
-     RowBox[{"r_Integer", ",", "row0_List", ",", "T_Integer"}], "]"}], " ", "/;",
-     " ", 
-    RowBox[{
-     RowBox[{"anfDegree", "[", "r", "]"}], "<=", "1"}]}], ":=", 
-   "\[IndentingNewLine]", "  ", 
-   RowBox[{"With", "[", 
-    RowBox[{
-     RowBox[{"{", 
-      RowBox[{
-       RowBox[{"M", "=", 
-        RowBox[{"ringMatrix", "[", 
-         RowBox[{"r", ",", 
-          RowBox[{"Length", "[", "row0", "]"}]}], "]"}]}], ",", 
-       RowBox[{"a0", "=", 
-        RowBox[{
-         RowBox[{"anf", "[", "r", "]"}], "[", 
-         RowBox[{"[", "1", "]"}], "]"}]}]}], "}"}], ",", 
-     RowBox[{"NestList", "[", 
-      RowBox[{
-       RowBox[{
-        RowBox[{"Mod", "[", 
-         RowBox[{
-          RowBox[{
-           RowBox[{"M", " ", ".", " ", "#"}], "+", "a0"}], ",", "2"}], "]"}], 
-        " ", "&"}], ",", "row0", ",", "T"}], "]"}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
- RowBox[{"Row", "[", 
-  RowBox[{"{", 
-   RowBox[{
-    RowBox[{"ArrayPlot", "[", 
-     RowBox[{
-      RowBox[{"ringMatrix", "[", 
-       RowBox[{"90", ",", "24"}], "]"}], ",", 
-      RowBox[{"Mesh", "->", "All"}], ",", 
-      RowBox[{"ImageSize", "->", "200"}]}], "]"}], ",", "\"\<   \>\"", ",", 
-    RowBox[{"ArrayPlot", "[", 
-     RowBox[{
-      RowBox[{"ringMatrix", "[", 
-       RowBox[{"150", ",", "24"}], "]"}], ",", 
-      RowBox[{"Mesh", "->", "All"}], ",", 
-      RowBox[{"ImageSize", "->", "200"}]}], "]"}]}], "}"}], "]"}]}], "Input",E\
-xpressionUUID->"2d759028-d095-5f41-a3c1-6938f418b66a"],
-
-Cell[TextData[{
- "This reproduces ",
- Cell[BoxData[
-  TemplateBox[{
-   "CellularAutomaton", "paclet:ref/CellularAutomaton", 
-    "https://reference.wolfram.com/language/ref/CellularAutomaton.html"},
-   "TextRefLink",
-   DisplayFunction->(TagBox[
-     ButtonBox[
-      StyleBox[#, ShowStringCharacters -> True, FontFamily -> 
-       "Source Sans Pro"], 
-      BaseStyle -> {"Link", FontColor -> LightDarkSwitched[
-          RGBColor[0.02, 0.286, 0.651], 
-          RGBColor[0.2823, 0.6666, 0.949]]}, ButtonData -> #2, ContentPadding -> 
-      False], 
-     MouseAppearanceTag["LinkHand"]]& )]],ExpressionUUID->
-  "2ba9c7c1-1325-2446-ad55-e3ad8e7d5dba"],
- " exactly, for all 16 rules and any starting row: "
-}], "CodeText",ExpressionUUID->"4db42bd3-2d12-d94c-99db-1b2b7c7fd042"],
-
-Cell[BoxData[
- RowBox[{"AllTrue", "[", 
-  RowBox[{"affineRules", ",", 
-   RowBox[{
-    RowBox[{"With", "[", 
-     RowBox[{
-      RowBox[{"{", 
-       RowBox[{"x", "=", 
-        RowBox[{"RandomInteger", "[", 
-         RowBox[{"1", ",", "41"}], "]"}]}], "}"}], ",", 
-      RowBox[{
-       RowBox[{"linearEvolve", "[", 
-        RowBox[{"#", ",", "x", ",", "30"}], "]"}], "==", 
-       RowBox[{"CellularAutomaton", "[", 
-        RowBox[{"#", ",", "x", ",", "30"}], "]"}]}]}], "]"}], " ", "&"}]}], 
-  "]"}]], "Input",ExpressionUUID->"b4d4766a-b65a-2a46-8a10-ea5ea0f62b16"],
-
-Cell[TextData[{
- "So for these rules the answer to \"which matrices were multiplied?\" is \
-literal: *",
- StyleBox["row ",
-  FontSlant->Italic],
- "t",
- StyleBox[" = ",
-  FontSlant->Italic],
- "M",
- StyleBox["^",
-  FontSlant->Italic],
- "t",
- StyleBox[" \[CenterDot] row 0",
-  FontSlant->Italic],
- StyleBox[". Starting from a single 1 at position ",
-  FontSlant->Italic],
- "k",
- StyleBox[", row ",
-  FontSlant->Italic],
- "t",
- StyleBox[" is just column ",
-  FontSlant->Italic],
- "k",
- StyleBox[" of ",
-  FontSlant->Italic],
- "M",
- StyleBox["^",
-  FontSlant->Italic],
- "t",
- StyleBox[". Here are ",
-  FontSlant->Italic],
- "M",
- StyleBox["\.b9 \[Ellipsis] ",
-  FontSlant->Italic],
- "M*\:2078 for Rule 90 on 33 cells: "
-}], "CodeText",ExpressionUUID->"b9f98f32-d3e0-be49-9731-6fc427658a42"],
-
-Cell[BoxData[{
- RowBox[{
-  RowBox[{"M90", "=", 
-   RowBox[{"ringMatrix", "[", 
-    RowBox[{"90", ",", "33"}], "]"}]}], ";"}], "\[IndentingNewLine]", 
- RowBox[{"Grid", "[", 
-  RowBox[{"Partition", "[", 
-   RowBox[{
-    RowBox[{"Table", "[", 
-     RowBox[{
-      RowBox[{"Labeled", "[", 
-       RowBox[{
-        RowBox[{"ArrayPlot", "[", 
-         RowBox[{
-          RowBox[{"gf2Power", "[", 
-           RowBox[{"M90", ",", "t"}], "]"}], ",", 
-          RowBox[{"ImageSize", "->", "110"}]}], "]"}], ",", 
-        RowBox[{"Row", "[", 
-         RowBox[{"{", 
-          RowBox[{"\"\<M\>\"", "^", "t"}], "}"}], "]"}]}], "]"}], ",", 
-      RowBox[{"{", 
-       RowBox[{"t", ",", "1", ",", "8"}], "}"}]}], "]"}], ",", "4"}], "]"}], 
-  "]"}]}], "Input",ExpressionUUID->"d566a49c-7b99-0b42-b4d2-a0f91af29c90"],
-
-Cell[TextData[{
- "Look at ",
- StyleBox["M",
-  FontSlant->Italic],
- "\.b2, ",
- StyleBox["M",
-  FontSlant->Italic],
- "\:2074 and ",
- StyleBox["M",
-  FontSlant->Italic],
- "\:2078: only two diagonals each. That's the \"freshman's dream\", which is \
-true mod 2: (",
- StyleBox["a",
-  FontSlant->Italic],
- " + ",
- StyleBox["b",
-  FontSlant->Italic],
- ")\.b2 = ",
- StyleBox["a",
-  FontSlant->Italic],
- "\.b2 + ",
- StyleBox["b",
-  FontSlant->Italic],
- "\.b2, because the cross term 2",
- StyleBox["ab",
-  FontSlant->Italic],
- " vanishes. Rule 90 is \"left + right\", so squaring it just doubles the \
-distance. Any power ",
- StyleBox["M",
-  FontSlant->Italic],
- "^",
- StyleBox["t",
-  FontSlant->Italic],
- " is then a product of these almost-empty doubling matrices, one for each 1 \
-in the binary digits of ",
- StyleBox["t",
-  FontSlant->Italic],
- ", and that is exactly what draws the Sierpinski triangle. "
-}], "Text",ExpressionUUID->"001b07a6-fa32-d048-886c-0907921599fe"],
-
-Cell[BoxData[
- RowBox[{"{", 
-  RowBox[{
-   RowBox[{"IntegerDigits", "[", 
-    RowBox[{"13", ",", "2"}], "]"}], ",", 
-   RowBox[{
-    RowBox[{"gf2Power", "[", 
-     RowBox[{"M90", ",", "13"}], "]"}], "==", 
-    RowBox[{"Mod", "[", 
-     RowBox[{
-      RowBox[{
-       RowBox[{"gf2Power", "[", 
-        RowBox[{"M90", ",", "8"}], "]"}], " ", ".", " ", 
-       RowBox[{"gf2Power", "[", 
-        RowBox[{"M90", ",", "4"}], "]"}], " ", ".", " ", 
-       RowBox[{"gf2Power", "[", 
-        RowBox[{"M90", ",", "1"}], "]"}]}], ",", "2"}], "]"}]}]}], 
-  "}"}]], "Input",ExpressionUUID->"a4f6f11f-138a-4443-bad7-5d5d15aad9c3"],
-
-Cell[TextData[{
- "Polynomials say the same thing more compactly. Multiplying by ",
- StyleBox["M",
-  FontSlant->Italic],
- " is multiplying by ",
- StyleBox["x",
-  FontSlant->Italic],
- "\:207b\.b9 + ",
- StyleBox["x",
-  FontSlant->Italic],
- " (Rule 90) or ",
- StyleBox["x",
-  FontSlant->Italic],
- "\:207b\.b9 + 1 + ",
- StyleBox["x",
-  FontSlant->Italic],
- " (Rule 150). Shift by ",
- StyleBox["x",
-  FontSlant->Italic],
- " to avoid negative powers, and the single-seed patterns are powers of a \
-polynomial, mod 2: "
-}], "CodeText",ExpressionUUID->"254fa290-8b8b-454f-85b6-c814f4c3a7ee"],
-
-Cell[BoxData[{
- RowBox[{
-  RowBox[{
-   RowBox[{"polyRows", "[", 
-    RowBox[{"poly_", ",", "T_"}], "]"}], ":=", 
-   RowBox[{"Table", "[", 
-    RowBox[{
-     RowBox[{"With", "[", 
-      RowBox[{
-       RowBox[{"{", 
-        RowBox[{"c", "=", 
-         RowBox[{"CoefficientList", "[", 
-          RowBox[{
-           RowBox[{"PolynomialMod", "[", 
-            RowBox[{
-             RowBox[{"poly", "^", "t"}], ",", "2"}], "]"}], ",", "x"}], 
-          "]"}]}], "}"}], ",", "\[IndentingNewLine]", "     ", 
-       RowBox[{"PadRight", "[", 
-        RowBox[{
-         RowBox[{"PadLeft", "[", 
-          RowBox[{"c", ",", 
-           RowBox[{
-            RowBox[{"Length", "[", "c", "]"}], "+", "T", "-", "t"}]}], "]"}], 
-         ",", 
-         RowBox[{
-          RowBox[{"2", " ", "T"}], "+", "1"}]}], "]"}]}], "]"}], ",", 
-     RowBox[{"{", 
-      RowBox[{"t", ",", "0", ",", "T"}], "}"}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
- RowBox[{"Row", "[", 
-  RowBox[{"{", 
-   RowBox[{
-    RowBox[{"ArrayPlot", "[", 
-     RowBox[{
-      RowBox[{"polyRows", "[", 
-       RowBox[{
-        RowBox[{"1", "+", 
-         RowBox[{"x", "^", "2"}]}], ",", "31"}], "]"}], ",", 
-      RowBox[{"ImageSize", "->", "250"}]}], "]"}], ",", "\"\<   \>\"", ",", 
-    RowBox[{"ArrayPlot", "[", 
-     RowBox[{
-      RowBox[{"polyRows", "[", 
-       RowBox[{
-        RowBox[{"1", "+", "x", "+", 
-         RowBox[{"x", "^", "2"}]}], ",", "31"}], "]"}], ",", 
-      RowBox[{"ImageSize", "->", "250"}]}], "]"}]}], "}"}], "]"}]}], "Input",E\
-xpressionUUID->"003a4e4b-599a-ad48-b802-b9afdd72310b"],
-
-Cell[BoxData[
- RowBox[{
-  RowBox[{"polyRows", "[", 
-   RowBox[{
-    RowBox[{"1", "+", 
-     RowBox[{"x", "^", "2"}]}], ",", "31"}], "]"}], "==", 
-  RowBox[{"CellularAutomaton", "[", 
-   RowBox[{"90", ",", 
-    RowBox[{"{", 
-     RowBox[{
-      RowBox[{"{", "1", "}"}], ",", "0"}], "}"}], ",", 
-    RowBox[{"{", 
-     RowBox[{"31", ",", 
-      RowBox[{"{", 
-       RowBox[{
-        RowBox[{"-", "31"}], ",", "31"}], "}"}]}], "}"}]}], "]"}]}]], "Input",\
-ExpressionUUID->"8b567f97-2862-e548-8952-c61502ffb323"],
-
-Cell[TextData[{
- "Because the step is linear, every pattern of a linear rule is an XOR of \
-shifted copies of the single-seed pattern (superposition). One surprise from \
-the matrix view: on a ring of 2^",
- StyleBox["k",
-  FontSlant->Italic],
- " cells, Rule 90's matrix is ",
- StyleBox["nilpotent",
-  FontWeight->Bold],
- ". (",
- StyleBox["x",
-  FontSlant->Italic],
- "\:207b\.b9 + ",
- StyleBox["x",
-  FontSlant->Italic],
- ")^(",
- StyleBox["n",
-  FontSlant->Italic],
- "/2) = ",
- StyleBox["x",
-  FontSlant->Italic],
- "^(",
- StyleBox["n",
-  FontSlant->Italic],
- "/2) + ",
- StyleBox["x",
-  FontSlant->Italic],
- "^(\[Minus]",
- StyleBox["n",
-  FontSlant->Italic],
- "/2), and on a ring of ",
- StyleBox["n",
-  FontSlant->Italic],
- " cells those are the same cell, so they cancel. Every starting row on 16 \
-cells is dead by step 8: "
-}], "CodeText",ExpressionUUID->"773cf9c8-e1ac-6f47-83d2-56f62049f4ee"],
-
-Cell[BoxData[
- RowBox[{"Table", "[", 
-  RowBox[{
-   RowBox[{"{", 
-    RowBox[{"t", ",", 
-     RowBox[{"Total", "[", 
-      RowBox[{
-       RowBox[{"gf2Power", "[", 
-        RowBox[{
-         RowBox[{"ringMatrix", "[", 
-          RowBox[{"90", ",", "16"}], "]"}], ",", "t"}], "]"}], ",", "2"}], 
-      "]"}]}], "}"}], ",", 
-   RowBox[{"{", 
-    RowBox[{"t", ",", "1", ",", "8"}], "}"}]}], "]"}]], "Input",ExpressionUUID\
-->"e49247be-20e3-6843-9404-da6d9651f5c2"],
-
-Cell["6. The other 240 rules: no matrix on rows", "Section",ExpressionUUID->"f67f7009-6659-9e42-beca-d805dd693836"],
-
-Cell[TextData[{
- "Linearity means ",
- StyleBox["F",
-  FontSlant->Italic],
- "(",
- StyleBox["a",
-  FontSlant->Italic],
- " + ",
- StyleBox["b",
-  FontSlant->Italic],
- ") = ",
- StyleBox["F",
-  FontSlant->Italic],
- "(",
- StyleBox["a",
-  FontSlant->Italic],
- ") + ",
- StyleBox["F",
-  FontSlant->Italic],
- "(",
- StyleBox["b",
-  FontSlant->Italic],
- "). Rule 30 fails that on random rows, and so does every rule with a product \
-term: "
-}], "CodeText",ExpressionUUID->"5b8599be-2b0f-8849-814e-f13faa682014"],
-
-Cell[BoxData[{
- RowBox[{
-  RowBox[{
-   RowBox[{"step", "[", 
-    RowBox[{"r_", ",", "row_"}], "]"}], ":=", 
-   RowBox[{
-    RowBox[{"CellularAutomaton", "[", 
-     RowBox[{"r", ",", "row", ",", 
-      RowBox[{"{", 
-       RowBox[{"{", "1", "}"}], "}"}]}], "]"}], "[", 
-    RowBox[{"[", "1", "]"}], "]"}]}], ";"}], "\[IndentingNewLine]", 
- RowBox[{
-  RowBox[{
-   RowBox[{"linearQ", "[", "r_", "]"}], ":=", 
-   RowBox[{"With", "[", 
-    RowBox[{
-     RowBox[{"{", 
-      RowBox[{
-       RowBox[{"a", "=", 
-        RowBox[{"RandomInteger", "[", 
-         RowBox[{"1", ",", "20"}], "]"}]}], ",", 
-       RowBox[{"b", "=", 
-        RowBox[{"RandomInteger", "[", 
-         RowBox[{"1", ",", "20"}], "]"}]}]}], "}"}], ",", 
-     RowBox[{
-      RowBox[{"step", "[", 
-       RowBox[{"r", ",", 
-        RowBox[{"BitXor", "[", 
-         RowBox[{"a", ",", "b"}], "]"}]}], "]"}], "==", 
-      RowBox[{"BitXor", "[", 
-       RowBox[{
-        RowBox[{"step", "[", 
-         RowBox[{"r", ",", "a"}], "]"}], ",", 
-        RowBox[{"step", "[", 
-         RowBox[{"r", ",", "b"}], "]"}]}], "]"}]}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
- RowBox[{"Select", "[", 
-  RowBox[{
-   RowBox[{"Range", "[", 
-    RowBox[{"0", ",", "255"}], "]"}], ",", 
-   RowBox[{
-    RowBox[{"And", " ", "@@", " ", 
-     RowBox[{"Table", "[", 
-      RowBox[{
-       RowBox[{"linearQ", "[", "#", "]"}], ",", "20"}], "]"}]}], " ", "&"}]}],
-   "]"}]}], "Input",ExpressionUUID->"12567235-8b58-0142-bc29-1e4b3a89497e"],
-
-Cell[TextData[{
- "Only the 8 linear rules pass. (The complements fail too, because of the \
-constant.) So for Rule 30 there's no ",
- StyleBox["M",
-  FontSlant->Italic],
- " with row ",
- StyleBox["t",
-  FontSlant->Italic],
- " = ",
- StyleBox["M",
-  FontSlant->Italic],
- "^",
- StyleBox["t",
-  FontSlant->Italic],
- " \[CenterDot] row 0. But there are two honest ways to recover a matrix, by ",
- StyleBox["lifting",
-  FontWeight->Bold],
- " to a bigger space.",
- StyleBox["Lift 1: one coordinate per whole state.",
-  FontWeight->Bold],
- " On a ring of ",
- StyleBox["n",
-  FontSlant->Italic],
- " cells there are 2^",
- StyleBox["n",
-  FontSlant->Italic],
- " states. Put a 1 in column ",
- StyleBox["s",
-  FontSlant->Italic],
- " and row ",
- StyleBox["F",
-  FontSlant->Italic],
- "(",
- StyleBox["s",
-  FontSlant->Italic],
- "), and the result is a 2^",
- StyleBox["n",
-  FontSlant->Italic],
- " \[Times] 2^",
- StyleBox["n",
-  FontSlant->Italic],
- " matrix that maps each state's indicator vector to its successor's. Powers \
-of it are ",
- StyleBox["t",
-  FontSlant->Italic],
- "-step maps. It works for every rule, but it's exponentially large and it \
-has thrown away the geometry: "
-}], "CodeText",ExpressionUUID->"fce10d65-48f7-1845-8132-2186d1659a17"],
-
-Cell[BoxData[{
- RowBox[{
-  RowBox[{
-   RowBox[{"stateMatrix", "[", 
-    RowBox[{"r_Integer", ",", "n_Integer"}], "]"}], ":=", 
-   RowBox[{"SparseArray", "[", "\[IndentingNewLine]", "   ", 
-    RowBox[{
-     RowBox[{"Table", "[", 
-      RowBox[{
-       RowBox[{
-        RowBox[{"{", 
-         RowBox[{
-          RowBox[{
-           RowBox[{"FromDigits", "[", 
-            RowBox[{
-             RowBox[{"step", "[", 
-              RowBox[{"r", ",", 
-               RowBox[{"IntegerDigits", "[", 
-                RowBox[{"s", ",", "2", ",", "n"}], "]"}]}], "]"}], ",", "2"}],
-             "]"}], "+", "1"}], ",", 
-          RowBox[{"s", "+", "1"}]}], "}"}], "->", "1"}], ",", 
-       RowBox[{"{", 
-        RowBox[{"s", ",", "0", ",", 
-         RowBox[{
-          RowBox[{"2", "^", "n"}], "-", "1"}]}], "}"}]}], "]"}], ",", 
-     RowBox[{"{", 
-      RowBox[{
-       RowBox[{"2", "^", "n"}], ",", 
-       RowBox[{"2", "^", "n"}]}], "}"}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
- RowBox[{"Row", "[", 
-  RowBox[{"{", 
-   RowBox[{
-    RowBox[{"Labeled", "[", 
-     RowBox[{
-      RowBox[{"ArrayPlot", "[", 
-       RowBox[{
-        RowBox[{"stateMatrix", "[", 
-         RowBox[{"90", ",", "8"}], "]"}], ",", 
-        RowBox[{"ImageSize", "->", "220"}]}], "]"}], 
-      ",", "\"\<Rule 90, 256 states\>\""}], "]"}], ",", "\"\<   \>\"", ",", 
-    "\[IndentingNewLine]", "  ", 
-    RowBox[{"Labeled", "[", 
-     RowBox[{
-      RowBox[{"ArrayPlot", "[", 
-       RowBox[{
-        RowBox[{"stateMatrix", "[", 
-         RowBox[{"30", ",", "8"}], "]"}], ",", 
-        RowBox[{"ImageSize", "->", "220"}]}], "]"}], 
-      ",", "\"\<Rule 30, 256 states\>\""}], "]"}]}], "}"}], "]"}]}], "Input",E\
-xpressionUUID->"87abaaf1-afa3-b449-9926-e50f4201fd44"],
-
-Cell[TextData[{
- StyleBox["Lift 2: one coordinate per product term.",
-  FontWeight->Bold],
- " Treat the starting cells ",
- StyleBox["x",
-  FontSlant->Italic],
- "\:208b",
- StyleBox["\:209c",
-  FontSlant->Italic],
- ", \[Ellipsis], ",
- StyleBox["x\:209c",
-  FontSlant->Italic],
- " as variables. After ",
- StyleBox["t",
-  FontSlant->Italic],
- " steps the centre cell is a polynomial in them, mod 2. For a linear rule it \
-stays a sum of single variables. For Rule 30 each step multiplies polynomials \
-together, and the number of terms explodes. In this view the \"matrix\" acts \
-on the space of all possible product terms, which has 2^(2",
- StyleBox["t",
-  FontSlant->Italic],
- "+1) dimensions. "
-}], "Text",ExpressionUUID->"30ae4891-7035-1b46-81ca-4e929e2eba5c"],
-
-Cell[BoxData[{
- RowBox[{
-  RowBox[{
-   RowBox[{"ruleStepVectors", "[", 
-    RowBox[{"r_", ",", 
-     RowBox[{"{", 
-      RowBox[{"pv_", ",", "qv_", ",", "rv_"}], "}"}]}], "]"}], ":=", 
-   RowBox[{"With", "[", 
-    RowBox[{
-     RowBox[{"{", 
-      RowBox[{"a", "=", 
-       RowBox[{"anf", "[", "r", "]"}]}], "}"}], ",", "\[IndentingNewLine]", 
-     "   ", 
-     RowBox[{"Mod", "[", 
-      RowBox[{
-       RowBox[{
-        RowBox[{"a", "[", 
-         RowBox[{"[", "1", "]"}], "]"}], "+", 
-        RowBox[{
-         RowBox[{"a", "[", 
-          RowBox[{"[", "2", "]"}], "]"}], " ", "rv"}], "+", 
-        RowBox[{
-         RowBox[{"a", "[", 
-          RowBox[{"[", "3", "]"}], "]"}], " ", "qv"}], "+", 
-        RowBox[{
-         RowBox[{"a", "[", 
-          RowBox[{"[", "4", "]"}], "]"}], " ", "qv", " ", "rv"}], "+", 
-        RowBox[{
-         RowBox[{"a", "[", 
-          RowBox[{"[", "5", "]"}], "]"}], " ", "pv"}], "+", 
-        RowBox[{
-         RowBox[{"a", "[", 
-          RowBox[{"[", "6", "]"}], "]"}], " ", "pv", " ", "rv"}], "+", 
-        RowBox[{
-         RowBox[{"a", "[", 
-          RowBox[{"[", "7", "]"}], "]"}], " ", "pv", " ", "qv"}], "+", 
-        RowBox[{
-         RowBox[{"a", "[", 
-          RowBox[{"[", "8", "]"}], "]"}], " ", "pv", " ", "qv", " ", "rv"}]}],
-        ",", "2"}], "]"}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
- RowBox[{
-  RowBox[{
-   RowBox[{"moebius", "[", 
-    RowBox[{"v_List", ",", "n_Integer"}], "]"}], ":=", 
-   RowBox[{"Module", "[", 
-    RowBox[{
-     RowBox[{"{", 
-      RowBox[{"a", "=", 
-       RowBox[{"ArrayReshape", "[", 
-        RowBox[{"v", ",", 
-         RowBox[{"ConstantArray", "[", 
-          RowBox[{"2", ",", "n"}], "]"}]}], "]"}]}], "}"}], ",", 
-     "\[IndentingNewLine]", "   ", 
-     RowBox[{
-      RowBox[{"Do", "[", 
-       RowBox[{
-        RowBox[{"a", "=", 
-         RowBox[{"Transpose", "[", 
-          RowBox[{
-           RowBox[{"Mod", "[", 
-            RowBox[{
-             RowBox[{"S2", " ", ".", " ", "a"}], ",", "2"}], "]"}], ",", 
-           RowBox[{"RotateLeft", "[", 
-            RowBox[{"Range", "[", "n", "]"}], "]"}]}], "]"}]}], ",", 
-        RowBox[{"{", "n", "}"}]}], "]"}], ";", " ", 
-      RowBox[{"Flatten", "[", "a", "]"}]}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
- RowBox[{
-  RowBox[{
-   RowBox[{"centreANF", "[", 
-    RowBox[{"r_Integer", ",", "t_Integer"}], "]"}], ":=", 
-   RowBox[{"Module", "[", 
-    RowBox[{
-     RowBox[{"{", 
-      RowBox[{
-       RowBox[{"n", "=", 
-        RowBox[{
-         RowBox[{"2", " ", "t"}], "+", "1"}]}], ",", "row"}], "}"}], ",", 
-     "\[IndentingNewLine]", "   ", 
-     RowBox[{
-      RowBox[{"row", "=", 
-       RowBox[{"Transpose", "[", 
-        RowBox[{"Tuples", "[", 
-         RowBox[{
-          RowBox[{"{", 
-           RowBox[{"0", ",", "1"}], "}"}], ",", "n"}], "]"}], "]"}]}], ";", 
-      "\[IndentingNewLine]", "   ", 
-      RowBox[{"Do", "[", 
-       RowBox[{
-        RowBox[{"row", "=", 
-         RowBox[{"Table", "[", 
-          RowBox[{
-           RowBox[{"ruleStepVectors", "[", 
-            RowBox[{"r", ",", 
-             RowBox[{"row", "[", 
-              RowBox[{"[", 
-               RowBox[{
-                RowBox[{"i", "-", "1"}], " ", ";;", " ", 
-                RowBox[{"i", "+", "1"}]}], "]"}], "]"}]}], "]"}], ",", 
-           RowBox[{"{", 
-            RowBox[{"i", ",", "2", ",", 
-             RowBox[{
-              RowBox[{"Length", "[", "row", "]"}], "-", "1"}]}], "}"}]}], 
-          "]"}]}], ",", 
-        RowBox[{"{", "t", "}"}]}], "]"}], ";", "\[IndentingNewLine]", "   ", 
-      RowBox[{"moebius", "[", 
-       RowBox[{
-        RowBox[{"First", "[", "row", "]"}], ",", "n"}], "]"}]}]}], "]"}]}], 
-  ";"}], "\[IndentingNewLine]", 
- RowBox[{
-  RowBox[{
-   RowBox[{"anfStats", "[", "coeffs_List", "]"}], ":=", 
-   RowBox[{"With", "[", 
-    RowBox[{
-     RowBox[{"{", 
-      RowBox[{"ms", "=", 
-       RowBox[{
-        RowBox[{"Flatten", "[", 
-         RowBox[{"Position", "[", 
-          RowBox[{"coeffs", ",", "1"}], "]"}], "]"}], "-", "1"}]}], "}"}], ",",
-      "\[IndentingNewLine]", "   ", 
-     RowBox[{"<|", 
-      RowBox[{
-       RowBox[{"\"\<Terms\>\"", "->", 
-        RowBox[{"Length", "[", "ms", "]"}]}], ",", 
-       RowBox[{"\"\<Degree\>\"", "->", 
-        RowBox[{"If", "[", 
-         RowBox[{
-          RowBox[{"ms", "===", 
-           RowBox[{"{", "}"}]}], ",", 
-          RowBox[{"-", "1"}], ",", 
-          RowBox[{"Max", "[", 
-           RowBox[{"DigitCount", "[", 
-            RowBox[{"ms", ",", "2", ",", "1"}], "]"}], "]"}]}], "]"}]}]}], 
-      "|>"}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
- RowBox[{
-  RowBox[{"growth", "=", 
-   RowBox[{"Table", "[", 
-    RowBox[{
-     RowBox[{"anfStats", "[", 
-      RowBox[{"centreANF", "[", 
-       RowBox[{"r", ",", "t"}], "]"}], "]"}], ",", 
-     RowBox[{"{", 
-      RowBox[{"r", ",", 
-       RowBox[{"{", 
-        RowBox[{"90", ",", "150", ",", "30", ",", "110", ",", "54"}], "}"}]}],
-       "}"}], ",", 
-     RowBox[{"{", 
-      RowBox[{"t", ",", "1", ",", "8"}], "}"}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
- RowBox[{"Grid", "[", 
-  RowBox[{
-   RowBox[{"Prepend", "[", 
-    RowBox[{
-     RowBox[{"MapThread", "[", 
-      RowBox[{"Prepend", ",", 
-       RowBox[{"{", 
-        RowBox[{
-         RowBox[{"Map", "[", 
-          RowBox[{
-           RowBox[{
-            RowBox[{"{", 
-             RowBox[{
-              RowBox[{"#", "[", "\"\<Terms\>\"", "]"}], ",", 
-              RowBox[{"#", "[", "\"\<Degree\>\"", "]"}]}], "}"}], " ", "&"}], 
-           ",", "growth", ",", 
-           RowBox[{"{", "2", "}"}]}], "]"}], ",", 
-         RowBox[{"{", 
-          RowBox[{"90", ",", "150", ",", "30", ",", "110", ",", "54"}], 
-          "}"}]}], "}"}]}], "]"}], ",", "\[IndentingNewLine]", "  ", 
-     RowBox[{"Prepend", "[", 
-      RowBox[{
-       RowBox[{"Range", "[", "8", "]"}], ",", "\"\<rule \\\\ t\>\""}], 
-      "]"}]}], "]"}], ",", 
-   RowBox[{"Frame", "->", "All"}]}], "]"}]}], "Input",ExpressionUUID->\
-"db93beee-8c61-b54f-83fc-44fcdeb6b92b"],
-
-Cell["Each cell shows {number of terms, degree}. As a picture: ", "CodeText",ExpressionUUID->"b782accd-7c81-7045-8e17-7961ecffbb40"],
-
-Cell[BoxData[
- RowBox[{"ListLogPlot", "[", 
-  RowBox[{
-   RowBox[{"Map", "[", 
-    RowBox[{
-     RowBox[{
-      RowBox[{"#", "[", "\"\<Terms\>\"", "]"}], " ", "&"}], ",", "growth", ",", 
-     RowBox[{"{", "2", "}"}]}], "]"}], ",", 
-   RowBox[{"Joined", "->", "True"}], ",", 
-   RowBox[{"PlotMarkers", "->", "Automatic"}], ",", "\[IndentingNewLine]", 
-   " ", 
-   RowBox[{"PlotLegends", "->", 
-    RowBox[{"{", 
-     RowBox[{"\"\<Rule 90\>\"", ",", "\"\<Rule 150\>\"", 
-      ",", "\"\<Rule 30\>\"", ",", "\"\<Rule 110\>\"", 
-      ",", "\"\<Rule 54\>\""}], "}"}]}], ",", 
-   RowBox[{"AxesLabel", "->", 
-    RowBox[{"{", 
-     RowBox[{"\"\<t\>\"", ",", "\"\<terms\>\""}], "}"}]}], ",", 
-   RowBox[{"ImageSize", "->", "450"}]}], "]"}]], "Input",ExpressionUUID->\
-"58660a28-6c59-434d-b897-6d66d656252c"],
-
-Cell[TextData[{
- "Rule 30's count grows by roughly a factor of 4 per step, which is the same \
-rate as the number of possible terms. Its degree is exactly 2",
- StyleBox["t",
-  FontSlant->Italic],
- " \[Minus] 1 at every step I checked, and from ",
- StyleBox["t",
-  FontSlant->Italic],
- " = 3 on there is exactly one top-degree term, always the same shape: the \
-product of the rightmost 2",
- StyleBox["t",
-  FontSlant->Italic],
- " \[Minus] 1 starting cells. (Checked here to ",
- StyleBox["t",
-  FontSlant->Italic],
- " = 8, and separately in Python to ",
- StyleBox["t",
-  FontSlant->Italic],
- " = 11. I haven't proved it.) "
-}], "Text",ExpressionUUID->"edaec966-89a0-504e-8ee8-176c48c954da"],
-
-Cell[BoxData[
- RowBox[{
-  RowBox[{"Table", "[", 
-   RowBox[{
-    RowBox[{"With", "[", 
-     RowBox[{
-      RowBox[{"{", 
-       RowBox[{"ms", "=", 
-        RowBox[{
-         RowBox[{"Flatten", "[", 
-          RowBox[{"Position", "[", 
-           RowBox[{
-            RowBox[{"centreANF", "[", 
-             RowBox[{"30", ",", "t"}], "]"}], ",", "1"}], "]"}], "]"}], "-", 
-         "1"}]}], "}"}], ",", "\[IndentingNewLine]", "   ", 
-      RowBox[{"IntegerDigits", "[", 
-       RowBox[{
-        RowBox[{"First", "[", 
-         RowBox[{"MaximalBy", "[", 
-          RowBox[{"ms", ",", 
-           RowBox[{
-            RowBox[{"DigitCount", "[", 
-             RowBox[{"#", ",", "2", ",", "1"}], "]"}], " ", "&"}]}], "]"}], 
-         "]"}], ",", "2", ",", 
-        RowBox[{
-         RowBox[{"2", " ", "t"}], "+", "1"}]}], "]"}]}], "]"}], ",", 
-    RowBox[{"{", 
-     RowBox[{"t", ",", "3", ",", "8"}], "}"}]}], "]"}], " ", "//", " ", 
-  "Column"}]], "Input",ExpressionUUID->"8769b84d-6dea-5f4d-b452-924128341e1a"],
-
-Cell[TextData[{
- "The two leading zeros are the cells ",
- StyleBox["x",
-  FontSlant->Italic],
- "\:208b",
- StyleBox["\:209c",
-  FontSlant->Italic],
- " and ",
- StyleBox["x",
-  FontSlant->Italic],
- "\:208b",
- StyleBox["\:209c",
-  FontSlant->Italic],
- "\:208a\:2081. The first is easy to explain: Rule 30 is ",
- StyleBox["p",
-  FontSlant->Italic],
- " + (something without ",
- StyleBox["p",
-  FontSlant->Italic],
- "), and the leftmost cell of the light cone is only ever used as somebody's ",
- StyleBox["p",
-  FontSlant->Italic],
- ", so ",
- StyleBox["x",
-  FontSlant->Italic],
- "\:208b",
- StyleBox["\:209c",
-  FontSlant->Italic],
- " enters additively and never inside a product. I don't have an argument yet \
-for why ",
- StyleBox["x",
-  FontSlant->Italic],
- "\:208b",
- StyleBox["\:209c",
-  FontSlant->Italic],
- "\:208a\:2081 also stays out of the top term. "
-}], "Text",ExpressionUUID->"03ddf71a-6b0d-bb4f-98b8-83816f75a506"],
-
-Cell["7. Damage is a product of Jacobians", "Section",ExpressionUUID->"c3620775-0238-d44b-b3bd-c1ac694bd7e6"],
-
-Cell[TextData[{
- "Now the link to damage propagation. Flip one starting cell and run both \
-copies. The ",
- StyleBox["Boolean derivative",
-  FontWeight->Bold],
- " of the rule with respect to an input says whether flipping that input \
-alone flips the output:"
-}], "Text",ExpressionUUID->"45d18ac5-85a0-8c44-b99b-65b394731be4"],
-
-Cell[TextData[{
- "\[PartialD]",
- StyleBox["f",
-  FontSlant->Italic],
- "/\[PartialD]",
- StyleBox["p",
-  FontSlant->Italic],
- " = ",
- StyleBox["f",
-  FontSlant->Italic],
- "(",
- StyleBox["p",
-  FontSlant->Italic],
- " + 1, ",
- StyleBox["q",
-  FontSlant->Italic],
- ", ",
- StyleBox["r",
-  FontSlant->Italic],
- ") + ",
- StyleBox["f",
-  FontSlant->Italic],
- "(",
- StyleBox["p",
-  FontSlant->Italic],
- ", ",
- StyleBox["q",
-  FontSlant->Italic],
- ", ",
- StyleBox["r",
-  FontSlant->Italic],
- ")"
-}], "Text",ExpressionUUID->"a2079bd9-33e1-2243-bf8e-058f5fedbe2c"],
-
-Cell[TextData[{
- "and in ANF terms it's just \"the terms that contain ",
- StyleBox["p",
-  FontSlant->Italic],
- ", with ",
- StyleBox["p",
-  FontSlant->Italic],
- " removed\". For Rule 30, \[PartialD]",
- StyleBox["f",
-  FontSlant->Italic],
- "/\[PartialD]",
- StyleBox["p",
-  FontSlant->Italic],
- " = 1, \[PartialD]",
- StyleBox["f",
-  FontSlant->Italic],
- "/\[PartialD]",
- StyleBox["q",
-  FontSlant->Italic],
- " = 1 + ",
- StyleBox["r",
-  FontSlant->Italic],
- ", \[PartialD]",
- StyleBox["f",
-  FontSlant->Italic],
- "/\[PartialD]",
- StyleBox["r",
-  FontSlant->Italic],
- " = 1 + ",
- StyleBox["q",
-  FontSlant->Italic],
- "."
-}], "Text",ExpressionUUID->"70828d2f-c264-3c47-9e58-0d867842c223"],
-
-Cell[TextData[{
- "At each time step, collect these derivatives along the row into a \
-tridiagonal ",
- StyleBox["Jacobian matrix",
-  FontWeight->Bold],
- " ",
- StyleBox["J",
-  FontSlant->Italic],
- "\:209c. It depends on the actual row, so it changes every step. Then three \
-things come out of the same product ",
- StyleBox["J",
-  FontSlant->Italic],
- "\:209c\:208b\:2081 \[CenterEllipsis] ",
- StyleBox["J",
-  FontSlant->Italic],
- "\:2081 ",
- StyleBox["J",
-  FontSlant->Italic],
- "\:2080 applied to the flipped site: "
-}], "Text",ExpressionUUID->"0def7363-9c0d-0a42-91bf-a22b40a7f706"],
-
-Cell[TextData[{
- "multiplied in ",
- StyleBox["ordinary arithmetic and then \"is it nonzero?\"",
-  FontWeight->Bold],
- ", it gives *",
- StyleBox["R(",
-  FontSlant->Italic],
- "t",
- StyleBox[")",
-  FontSlant->Italic],
- "*, the cells reached by at least one sensitive path. That's the \
-reachability set from the damage paper;"
-}], "Item",ExpressionUUID->"13aaa8da-2bf5-4845-ba98-6ae60be50d6e"],
-
-Cell[TextData[{
- "multiplied ",
- StyleBox["mod 2",
-  FontWeight->Bold],
- ", it gives *",
- StyleBox["L(",
-  FontSlant->Italic],
- "t",
- StyleBox[")",
-  FontSlant->Italic],
- StyleBox[", the cells reached by an ",
-  FontSlant->Italic],
- StyleBox["odd",
-  FontSlant->Italic],
- "* number of sensitive paths. That's the linearised damage;"
-}], "Item",ExpressionUUID->"9c080e96-cc47-4a44-8106-f652dfae8215"],
-
-Cell[TextData[{
- "the *",
- StyleBox["actual damage D(",
-  FontSlant->Italic],
- "t",
- StyleBox[")",
-  FontSlant->Italic],
- StyleBox[" is L(",
-  FontSlant->Italic],
- "t",
- StyleBox[") plus corrections from second and third derivatives (",
-  FontSlant->Italic],
- "qr",
- StyleBox[", ",
-  FontSlant->Italic],
- "pqr*, \[Ellipsis]), the joint effects when two changed parents meet."
-}], "Item",ExpressionUUID->"78213bfe-b655-a540-bf9b-4f7e20502ae1"],
-
-Cell[BoxData[{
- RowBox[{
-  RowBox[{
-   RowBox[{"dRule", "[", 
-    RowBox[{"r_", ",", "c_", ",", "k_"}], "]"}], ":=", 
-   RowBox[{"BitXor", "[", 
-    RowBox[{
-     RowBox[{"BitGet", "[", 
-      RowBox[{"r", ",", "c"}], "]"}], ",", 
-     RowBox[{"BitGet", "[", 
-      RowBox[{"r", ",", 
-       RowBox[{"BitXor", "[", 
-        RowBox[{"c", ",", 
-         RowBox[{"2", "^", "k"}]}], "]"}]}], "]"}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
- RowBox[{
-  RowBox[{
-   RowBox[{"jacobian", "[", 
-    RowBox[{"r_Integer", ",", "row_List"}], "]"}], ":=", 
-   RowBox[{"With", "[", 
-    RowBox[{
-     RowBox[{"{", 
-      RowBox[{"n", "=", 
-       RowBox[{"Length", "[", "row", "]"}]}], "}"}], ",", 
-     "\[IndentingNewLine]", "   ", 
-     RowBox[{"SparseArray", "[", 
-      RowBox[{
-       RowBox[{"Flatten", "[", 
-        RowBox[{"Table", "[", "\[IndentingNewLine]", "      ", 
-         RowBox[{
-          RowBox[{"With", "[", 
-           RowBox[{
-            RowBox[{"{", 
-             RowBox[{"c", "=", 
-              RowBox[{
-               RowBox[{"4", " ", 
-                RowBox[{"row", "[", 
-                 RowBox[{"[", 
-                  RowBox[{
-                   RowBox[{"Mod", "[", 
-                    RowBox[{
-                    RowBox[{"i", "-", "2"}], ",", "n"}], "]"}], "+", "1"}], 
-                  "]"}], "]"}]}], "+", 
-               RowBox[{"2", " ", 
-                RowBox[{"row", "[", 
-                 RowBox[{"[", "i", "]"}], "]"}]}], "+", 
-               RowBox[{"row", "[", 
-                RowBox[{"[", 
-                 RowBox[{
-                  RowBox[{"Mod", "[", 
-                   RowBox[{"i", ",", "n"}], "]"}], "+", "1"}], "]"}], 
-                "]"}]}]}], "}"}], ",", "\[IndentingNewLine]", "       ", 
-            RowBox[{"{", 
-             RowBox[{
-              RowBox[{
-               RowBox[{"{", 
-                RowBox[{"i", ",", 
-                 RowBox[{
-                  RowBox[{"Mod", "[", 
-                   RowBox[{
-                    RowBox[{"i", "-", "2"}], ",", "n"}], "]"}], "+", "1"}]}], 
-                "}"}], "->", 
-               RowBox[{"dRule", "[", 
-                RowBox[{"r", ",", "c", ",", "2"}], "]"}]}], ",", 
-              RowBox[{
-               RowBox[{"{", 
-                RowBox[{"i", ",", "i"}], "}"}], "->", 
-               RowBox[{"dRule", "[", 
-                RowBox[{"r", ",", "c", ",", "1"}], "]"}]}], ",", 
-              RowBox[{
-               RowBox[{"{", 
-                RowBox[{"i", ",", 
-                 RowBox[{
-                  RowBox[{"Mod", "[", 
-                   RowBox[{"i", ",", "n"}], "]"}], "+", "1"}]}], "}"}], "->", 
-               
-               RowBox[{"dRule", "[", 
-                RowBox[{"r", ",", "c", ",", "0"}], "]"}]}]}], "}"}]}], "]"}], 
-          ",", 
-          RowBox[{"{", 
-           RowBox[{"i", ",", "n"}], "}"}]}], "]"}], "]"}], ",", 
-       RowBox[{"{", 
-        RowBox[{"n", ",", "n"}], "}"}]}], "]"}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
- RowBox[{
-  RowBox[{
-   RowBox[{"damageTriple", "[", 
-    RowBox[{
-    "r_Integer", ",", "row0_List", ",", "src_Integer", ",", "T_Integer"}], 
-    "]"}], ":=", 
-   RowBox[{"Module", "[", 
-    RowBox[{
-     RowBox[{"{", 
-      RowBox[{"orig", ",", "flip", ",", 
-       RowBox[{"L", "=", 
-        RowBox[{"{", "}"}]}], ",", 
-       RowBox[{"R", "=", 
-        RowBox[{"{", "}"}]}], ",", "l", ",", "rr"}], "}"}], ",", 
-     "\[IndentingNewLine]", "  ", 
-     RowBox[{
-      RowBox[{"orig", "=", 
-       RowBox[{"CellularAutomaton", "[", 
-        RowBox[{"r", ",", "row0", ",", "T"}], "]"}]}], ";", 
-      "\[IndentingNewLine]", "  ", 
-      RowBox[{"flip", "=", 
-       RowBox[{"CellularAutomaton", "[", 
-        RowBox[{"r", ",", 
-         RowBox[{"ReplacePart", "[", 
-          RowBox[{"row0", ",", 
-           RowBox[{"src", "->", 
-            RowBox[{"1", "-", 
-             RowBox[{"row0", "[", 
-              RowBox[{"[", "src", "]"}], "]"}]}]}]}], "]"}], ",", "T"}], 
-        "]"}]}], ";", "\[IndentingNewLine]", "  ", 
-      RowBox[{"l", "=", 
-       RowBox[{"rr", "=", 
-        RowBox[{"UnitVector", "[", 
-         RowBox[{
-          RowBox[{"Length", "[", "row0", "]"}], ",", "src"}], "]"}]}]}], ";", 
-      "\[IndentingNewLine]", "  ", 
-      RowBox[{"Do", "[", 
-       RowBox[{
-        RowBox[{
-         RowBox[{"AppendTo", "[", 
-          RowBox[{"L", ",", "l"}], "]"}], ";", " ", 
-         RowBox[{"AppendTo", "[", 
-          RowBox[{"R", ",", "rr"}], "]"}], ";", "\[IndentingNewLine]", "   ", 
-         
-         RowBox[{"With", "[", 
-          RowBox[{
-           RowBox[{"{", 
-            RowBox[{"Jt", "=", 
-             RowBox[{"jacobian", "[", 
-              RowBox[{"r", ",", 
-               RowBox[{"orig", "[", 
-                RowBox[{"[", "t", "]"}], "]"}]}], "]"}]}], "}"}], ",", 
-           RowBox[{
-            RowBox[{"l", "=", 
-             RowBox[{"Mod", "[", 
-              RowBox[{
-               RowBox[{"Jt", " ", ".", " ", "l"}], ",", "2"}], "]"}]}], ";", 
-            " ", 
-            RowBox[{"rr", "=", 
-             RowBox[{"Unitize", "[", 
-              RowBox[{"Jt", " ", ".", " ", "rr"}], "]"}]}]}]}], "]"}]}], ",", 
-        
-        RowBox[{"{", 
-         RowBox[{"t", ",", "1", ",", "T"}], "}"}]}], "]"}], ";", 
-      "\[IndentingNewLine]", "  ", 
-      RowBox[{"AppendTo", "[", 
-       RowBox[{"L", ",", "l"}], "]"}], ";", " ", 
-      RowBox[{"AppendTo", "[", 
-       RowBox[{"R", ",", "rr"}], "]"}], ";", "\[IndentingNewLine]", "  ", 
-      RowBox[{"<|", 
-       RowBox[{
-        RowBox[{"\"\<D\>\"", "->", 
-         RowBox[{"BitXor", "[", 
-          RowBox[{"orig", ",", "flip"}], "]"}]}], ",", 
-        RowBox[{"\"\<L\>\"", "->", 
-         RowBox[{"Normal", "[", "L", "]"}]}], ",", 
-        RowBox[{"\"\<R\>\"", "->", 
-         RowBox[{"Normal", "[", "R", "]"}]}]}], "|>"}]}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
- RowBox[{
-  RowBox[{"tripleColors", "=", 
-   RowBox[{"<|", 
-    RowBox[{
-     RowBox[{"\"\<R\>\"", "->", 
-      RowBox[{"RGBColor", "[", 
-       RowBox[{"0.2", ",", "0.5", ",", "0.9"}], "]"}]}], ",", 
-     RowBox[{"\"\<L\>\"", "->", 
-      RowBox[{"RGBColor", "[", 
-       RowBox[{"0.4", ",", "0.4", ",", "0.4"}], "]"}]}], ",", 
-     RowBox[{"\"\<D\>\"", "->", 
-      RowBox[{"RGBColor", "[", 
-       RowBox[{"0.95", ",", "0.5", ",", "0.1"}], "]"}]}]}], "|>"}]}], ";"}], "\[IndentingNewLine]", 
- RowBox[{
-  RowBox[{
-   RowBox[{"showTriple", "[", 
-    RowBox[{"r_", ",", "d_"}], "]"}], ":=", 
-   RowBox[{"Row", "[", 
-    RowBox[{
-     RowBox[{"Append", "[", 
-      RowBox[{
-       RowBox[{"Table", "[", 
-        RowBox[{
-         RowBox[{"Labeled", "[", 
-          RowBox[{
-           RowBox[{"ArrayPlot", "[", 
-            RowBox[{
-             RowBox[{"d", "[", "k", "]"}], ",", 
-             RowBox[{"ColorRules", "->", 
-              RowBox[{"{", 
-               RowBox[{
-                RowBox[{"1", "->", 
-                 RowBox[{"tripleColors", "[", "k", "]"}]}], ",", 
-                RowBox[{"0", "->", "White"}]}], "}"}]}], ",", 
-             RowBox[{"ImageSize", "->", "190"}]}], "]"}], ",", 
-           "\[IndentingNewLine]", "      ", 
-           RowBox[{"Style", "[", 
-            RowBox[{
-             RowBox[{"k", " ", "<>", " ", "\"\<(t)\>\""}], ",", "12"}], 
-            "]"}]}], "]"}], ",", 
-         RowBox[{"{", 
-          RowBox[{"k", ",", 
-           RowBox[{"{", 
-            RowBox[{"\"\<R\>\"", ",", "\"\<L\>\"", ",", "\"\<D\>\""}], 
-            "}"}]}], "}"}]}], "]"}], ",", 
-       RowBox[{"Style", "[", 
-        RowBox[{
-         RowBox[{"\"\<Rule \>\"", " ", "<>", " ", 
-          RowBox[{"ToString", "[", "r", "]"}]}], ",", "14"}], "]"}]}], "]"}], 
-     ",", "\"\<  \>\""}], "]"}]}], ";"}], "\[IndentingNewLine]", 
- RowBox[{
-  RowBox[{"SeedRandom", "[", "2026", "]"}], ";", " ", 
-  RowBox[{"x0", "=", 
-   RowBox[{"RandomInteger", "[", 
-    RowBox[{"1", ",", "81"}], "]"}]}], ";"}], "\[IndentingNewLine]", 
- RowBox[{"Column", "[", 
-  RowBox[{
-   RowBox[{
-    RowBox[{"showTriple", "[", 
-     RowBox[{"#", ",", 
-      RowBox[{"damageTriple", "[", 
-       RowBox[{"#", ",", "x0", ",", "41", ",", "35"}], "]"}]}], "]"}], " ", 
-    "&"}], " ", "/@", " ", 
-   RowBox[{"{", 
-    RowBox[{"90", ",", "30", ",", "54"}], "}"}]}], "]"}]}], "Input",Expression\
-UUID->"eb101e1b-ca09-194a-a54b-016e43b784e1"],
-
-Cell[TextData[{
- "For ",
- StyleBox["Rule 90",
-  FontWeight->Bold],
- " the Jacobian never changes (",
- StyleBox["J",
-  FontSlant->Italic],
- " = ",
- StyleBox["M",
-  FontSlant->Italic],
- "), and D = L exactly: the damage is the Sierpinski pattern, and the holes \
-in it are cells reached by an even number of paths that cancel. For ",
- StyleBox["Rule 30",
-  FontWeight->Bold],
- " and ",
- StyleBox["Rule 54",
-  FontWeight->Bold],
- " the three differ."
-}], "Text",ExpressionUUID->"0e7361b4-e7e4-4d49-86e5-5ab7bca5bfc4"],
-
-Cell["Two facts follow straight from the algebra: ", "Text",ExpressionUUID->"1709bd97-2ecd-a44e-ba79-36090698354e"],
-
-Cell[TextData[{
- "*",
- StyleBox["L(",
-  FontSlant->Italic],
- "t",
- StyleBox[") \[SubsetEqual] R(",
-  FontSlant->Italic],
- "t",
- StyleBox[") for every rule.",
-  FontSlant->Italic],
- "* An odd number of paths is at least one path."
-}], "Item",ExpressionUUID->"7341d11f-ee6d-1445-bdbf-1ef0757c61eb"],
-
-Cell[TextData[{
- "*",
- StyleBox["For the 16 affine rules, D(",
-  FontSlant->Italic],
- "t",
- StyleBox[") = L(",
-  FontSlant->Italic],
- "t",
- StyleBox[") exactly.",
-  FontSlant->Italic],
- StyleBox[" There are no product terms, so no second derivatives, so ",
-  FontSlant->Italic],
- "f",
- StyleBox["(",
-  FontSlant->Italic],
- "x",
- StyleBox[" + \[Delta]) + ",
-  FontSlant->Italic],
- "f",
- StyleBox["(",
-  FontSlant->Italic],
- "x",
- StyleBox[") = ",
-  FontSlant->Italic],
- "M*\[Delta] whatever the background."
-}], "Item",ExpressionUUID->"8ad4f610-1372-bc4f-9ff5-0152934fdda7"],
-
-Cell[TextData[{
- "Together they give a one-line proof that ",
- StyleBox["every affine rule satisfies D \[SubsetEqual] R",
-  FontWeight->Bold],
- ", the first guarantee in my classification. Checking the triples on random \
-rows: "
-}], "CodeText",ExpressionUUID->"9c3228d5-2e4a-804f-9c55-1796ef144bc2"],
-
-Cell[BoxData[
- RowBox[{"AllTrue", "[", 
-  RowBox[{"affineRules", ",", 
-   RowBox[{"Function", "[", 
-    RowBox[{"r", ",", 
-     RowBox[{"AllTrue", "[", 
-      RowBox[{
-       RowBox[{"Range", "[", "5", "]"}], ",", 
-       RowBox[{
-        RowBox[{"(", 
-         RowBox[{"With", "[", 
-          RowBox[{
-           RowBox[{"{", 
-            RowBox[{"d", "=", 
-             RowBox[{"damageTriple", "[", 
-              RowBox[{"r", ",", 
-               RowBox[{"RandomInteger", "[", 
-                RowBox[{"1", ",", "61"}], "]"}], ",", "31", ",", "25"}], 
-              "]"}]}], "}"}], ",", "\[IndentingNewLine]", "      ", 
-           RowBox[{
-            RowBox[{
-             RowBox[{"d", "[", "\"\<D\>\"", "]"}], "==", 
-             RowBox[{"d", "[", "\"\<L\>\"", "]"}]}], "&&", 
-            RowBox[{
-             RowBox[{"Min", "[", 
-              RowBox[{
-               RowBox[{"d", "[", "\"\<R\>\"", "]"}], "-", 
-               RowBox[{"d", "[", "\"\<L\>\"", "]"}]}], "]"}], ">=", "0"}]}]}],
-           "]"}], ")"}], " ", "&"}]}], "]"}]}], "]"}]}], "]"}]], "Input",Expre\
-ssionUUID->"c5935c79-92ab-a847-9a41-c199cd9556fa"],
-
-Cell["Does the polynomial predict the damage class?", "Subsection",ExpressionUUID->"dc56e829-0de9-3546-9e2e-4dc468055444"],
-
-Cell["\<\
-Partly, and it's worth being honest about where it stops. Here are the \
-classes from my all-256 damage-propagation table (proved there with family \
-arguments and finite counterexamples): \
-\>", "CodeText",ExpressionUUID->"7d871004-63ec-fa4e-a3f8-52578ba70a78"],
-
-Cell[BoxData[{
- RowBox[{
-  RowBox[{"containsD", "=", 
-   RowBox[{"{", 
-    RowBox[{
-    "0", ",", "4", ",", "8", ",", "15", ",", "36", ",", "51", ",", "54", ",", 
-     "57", ",", "60", ",", "64", ",", "85", ",", "90", ",", "99", ",", "102", 
-     ",", "105", ",", "108", ",", "147", ",", "150", ",", "153", ",", "156", ",",
-      "165", ",", "170", ",", "195", ",", "198", ",", "201", ",", "204", ",", 
-     "219", ",", "223", ",", "239", ",", "240", ",", "253", ",", "255"}], 
-    "}"}]}], ";"}], "\[IndentingNewLine]", 
- RowBox[{
-  RowBox[{"guaranteesD", "=", 
-   RowBox[{"{", 
-    RowBox[{
-    "0", ",", "1", ",", "2", ",", "3", ",", "4", ",", "5", ",", "7", ",", 
-     "10", ",", "12", ",", "13", ",", "15", ",", "16", ",", "17", ",", "19", ",",
-      "21", ",", "23", ",", "31", ",", "32", ",", "34", ",", "42", ",", "48", 
-     ",", "50", ",", "51", ",", "55", ",", "63", ",", "68", ",", "69", ",", 
-     "76", ",", "77", ",", "79", ",", "80", ",", "85", ",", "87", ",", "93", ",",
-      "95", ",", "112", ",", "119", ",", "127", ",", "128", ",", "136", ",", 
-     "160", ",", "162", ",", "168", ",", "170", ",", "171", ",", "175", ",", 
-     "176", ",", "178", ",", "179", ",", "186", ",", "187", ",", "191", ",", 
-     "192", ",", "200", ",", "204", ",", "205", ",", "207", ",", "221", ",", 
-     "223", ",", "224", ",", "232", ",", "234", ",", "236", ",", "238", ",", 
-     "240", ",", "241", ",", "242", ",", "243", ",", "245", ",", "247", ",", 
-     "248", ",", "250", ",", "251", ",", "252", ",", "254", ",", "255"}], 
-    "}"}]}], ";"}], "\[IndentingNewLine]", 
- RowBox[{
-  RowBox[{
-   RowBox[{"damageClass", "[", "r_", "]"}], ":=", 
-   RowBox[{"Which", "[", 
-    RowBox[{
-     RowBox[{
-      RowBox[{"MemberQ", "[", 
-       RowBox[{"containsD", ",", "r"}], "]"}], "&&", 
-      RowBox[{"MemberQ", "[", 
-       RowBox[{"guaranteesD", ",", "r"}], "]"}]}], ",", "\"\<Exact\>\"", ",", 
-     
-     RowBox[{"MemberQ", "[", 
-      RowBox[{"containsD", ",", "r"}], "]"}], ",", "\"\<Contains damage\>\"", 
-     ",", "\[IndentingNewLine]", "   ", 
-     RowBox[{"MemberQ", "[", 
-      RowBox[{"guaranteesD", ",", "r"}], "]"}], 
-     ",", "\"\<Guarantees damage\>\"", ",", "True", ",", "\"\<Neither\>\""}], 
-    "]"}]}], ";"}], "\[IndentingNewLine]", 
- RowBox[{
-  RowBox[{"classes", "=", 
-   RowBox[{"{", 
-    RowBox[{"\"\<Exact\>\"", ",", "\"\<Contains damage\>\"", 
-     ",", "\"\<Guarantees damage\>\"", ",", "\"\<Neither\>\""}], "}"}]}], 
-  ";"}], "\[IndentingNewLine]", 
- RowBox[{"Grid", "[", 
-  RowBox[{
-   RowBox[{"Prepend", "[", 
-    RowBox[{
-     RowBox[{"Table", "[", 
-      RowBox[{
-       RowBox[{"Prepend", "[", 
-        RowBox[{
-         RowBox[{"Table", "[", 
-          RowBox[{
-           RowBox[{"Count", "[", 
-            RowBox[{
-             RowBox[{"Range", "[", 
-              RowBox[{"0", ",", "255"}], "]"}], ",", 
-             RowBox[{"k_", " ", "/;", " ", 
-              RowBox[{
-               RowBox[{
-                RowBox[{"damageClass", "[", "k", "]"}], "==", "cl"}], "&&", 
-               RowBox[{
-                RowBox[{"anfDegree", "[", "k", "]"}], "==", "d"}]}]}]}], 
-            "]"}], ",", 
-           RowBox[{"{", 
-            RowBox[{"d", ",", 
-             RowBox[{"-", "1"}], ",", "3"}], "}"}]}], "]"}], ",", "cl"}], 
-        "]"}], ",", 
-       RowBox[{"{", 
-        RowBox[{"cl", ",", "classes"}], "}"}]}], "]"}], ",", 
-     "\[IndentingNewLine]", "  ", 
-     RowBox[{"{", 
-      RowBox[{"\"\<class \\\\ degree\>\"", ",", "\"\<zero\>\"", 
-       ",", "\"\<const\>\"", ",", "1", ",", "2", ",", "3"}], "}"}]}], "]"}], ",", 
-   RowBox[{"Frame", "->", "All"}]}], "]"}]}], "Input",ExpressionUUID->\
-"e9fa37d8-294c-de4e-8928-b66d154bf4ad"],
-
-Cell[TextData[{
- "Degree by itself doesn't sort the classes: the three big classes all mix \
-degree 2 and degree 3. The one clean signal is degree 1, the affine rules: \
-they all land in the D \[SubsetEqual] R column, and none of them guarantees \
-damage unless it uses just one input. But specific ",
- StyleBox["shapes",
-  FontSlant->Italic],
- " of polynomial do line up with the guarantees.",
- StyleBox["D \[SubsetEqual] R (\"every change has a path\", 32 rules)",
-  FontWeight->Bold],
- " splits into three groups: "
-}], "CodeText",ExpressionUUID->"2a9927ef-025a-d849-9922-7da6cdca5f20"],
-
-Cell[BoxData[{
- RowBox[{
-  RowBox[{
-   RowBox[{"centrePermutiveQ", "[", "r_", "]"}], ":=", 
-   RowBox[{"With", "[", 
-    RowBox[{
-     RowBox[{"{", 
-      RowBox[{"a", "=", 
-       RowBox[{"anf", "[", "r", "]"}]}], "}"}], ",", 
-     RowBox[{
-      RowBox[{
-       RowBox[{"a", "[", 
-        RowBox[{"[", "3", "]"}], "]"}], "==", "1"}], "&&", 
-      RowBox[{
-       RowBox[{"a", "[", 
-        RowBox[{"[", "4", "]"}], "]"}], "==", "0"}], "&&", 
-      RowBox[{
-       RowBox[{"a", "[", 
-        RowBox[{"[", "7", "]"}], "]"}], "==", "0"}], "&&", 
-      RowBox[{
-       RowBox[{"a", "[", 
-        RowBox[{"[", "8", "]"}], "]"}], "==", "0"}]}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
- RowBox[{
-  RowBox[{"cp", "=", 
-   RowBox[{"Select", "[", 
-    RowBox[{
-     RowBox[{"Range", "[", 
-      RowBox[{"0", ",", "255"}], "]"}], ",", "centrePermutiveQ"}], "]"}]}], 
-  ";"}], "\[IndentingNewLine]", 
- RowBox[{"<|", 
-  RowBox[{
-   RowBox[{"\"\<affine\>\"", "->", 
-    RowBox[{"Intersection", "[", 
-     RowBox[{"containsD", ",", "affineRules"}], "]"}]}], ",", 
-   "\[IndentingNewLine]", "  ", 
-   RowBox[{"\"\<q appears only on its own (centre-permutive)\>\"", "->", 
-    RowBox[{"Complement", "[", 
-     RowBox[{
-      RowBox[{"Intersection", "[", 
-       RowBox[{"containsD", ",", "cp"}], "]"}], ",", "affineRules"}], "]"}]}],
-    ",", "\[IndentingNewLine]", "  ", 
-   RowBox[{"\"\<neither\>\"", "->", 
-    RowBox[{"Complement", "[", 
-     RowBox[{"containsD", ",", "affineRules", ",", "cp"}], "]"}]}]}], 
-  "|>"}]}], "Input",ExpressionUUID->"c23f5cef-7329-4f49-8ea7-e830acf1aa1b"],
-
-Cell[TextData[{
- "The ",
- StyleBox["affine",
-  FontWeight->Bold],
- " rules, by the Jacobian argument above."
-}], "Item",ExpressionUUID->"0c3d4349-05f2-0f4c-85f9-3755642fd79d"],
-
-Cell[TextData[{
- "The ",
- StyleBox["centre-permutive",
-  FontWeight->Bold],
- " rules, ",
- StyleBox["f",
-  FontSlant->Italic],
- " = ",
- StyleBox["q",
-  FontSlant->Italic],
- " + ",
- StyleBox["g",
-  FontSlant->Italic],
- "(",
- StyleBox["p",
-  FontSlant->Italic],
- ", ",
- StyleBox["r",
-  FontSlant->Italic],
- "), where ",
- StyleBox["q",
-  FontSlant->Italic],
- " appears only as a lone term. These are exactly the rules covered by the \
-interval theorem in the damage paper, so the polynomial shape ",
- StyleBox["is",
-  FontSlant->Italic],
- " that theorem's hypothesis."
-}], "Item",ExpressionUUID->"1c657d39-4228-f04a-b4aa-83aa7f47fe44"],
-
-Cell[TextData[{
- StyleBox["8 exceptional rules",
-  FontWeight->Bold],
- ", {4, 8, 36, 64, 219, 223, 239, 253}, which form just three symmetry \
-classes. Their polynomials don't show an obvious reason; the damage paper \
-handles them with separate family proofs."
-}], "Item",ExpressionUUID->"a0f5ee98-ebb6-2742-883c-482bb432b6c4"],
-
-Cell[BoxData[
- RowBox[{"ruleOrbit", " ", "/@", " ", 
-  RowBox[{"{", 
-   RowBox[{"4", ",", "8", ",", "36"}], "}"}]}]], "Input",ExpressionUUID->\
-"f4cbd60f-478e-074e-9d23-7ac305bc3733"],
-
-Cell[TextData[{
- StyleBox["R \[SubsetEqual] D (\"every reached cell changes\", 76 rules).",
-  FontWeight->Bold],
- " Cancellation needs two paths that undo each other, and that needs a \
-derivative that can switch direction. A rule is ",
- StyleBox["unate",
-  FontWeight->Bold],
- " if flipping any single input always moves the output the same way (always \
-0\[RightArrow]1, or always 1\[RightArrow]0). Every one of the 76 rules is \
-unate (checked over all 256): "
-}], "CodeText",ExpressionUUID->"aeea078a-5aff-e446-8701-53086f0e62dd"],
-
-Cell[BoxData[{
- RowBox[{
-  RowBox[{
-   RowBox[{"unateQ", "[", "r_", "]"}], ":=", 
-   RowBox[{"AllTrue", "[", 
-    RowBox[{
-     RowBox[{"{", 
-      RowBox[{"0", ",", "1", ",", "2"}], "}"}], ",", 
-     RowBox[{"Function", "[", 
-      RowBox[{"k", ",", 
-       RowBox[{"!", " ", 
-        RowBox[{"SubsetQ", "[", "\[IndentingNewLine]", "     ", 
-         RowBox[{
-          RowBox[{"Union", "[", 
-           RowBox[{"Table", "[", 
-            RowBox[{
-             RowBox[{
-              RowBox[{"BitGet", "[", 
-               RowBox[{"r", ",", 
-                RowBox[{"BitOr", "[", 
-                 RowBox[{"c", ",", 
-                  RowBox[{"2", "^", "k"}]}], "]"}]}], "]"}], "-", 
-              RowBox[{"BitGet", "[", 
-               RowBox[{"r", ",", "c"}], "]"}]}], ",", 
-             RowBox[{"{", 
-              RowBox[{"c", ",", 
-               RowBox[{"Select", "[", 
-                RowBox[{
-                 RowBox[{"Range", "[", 
-                  RowBox[{"0", ",", "7"}], "]"}], ",", 
-                 RowBox[{
-                  RowBox[{
-                   RowBox[{"BitGet", "[", 
-                    RowBox[{"#", ",", "k"}], "]"}], "==", "0"}], " ", "&"}]}],
-                 "]"}]}], "}"}]}], "]"}], "]"}], ",", 
-          RowBox[{"{", 
-           RowBox[{
-            RowBox[{"-", "1"}], ",", "1"}], "}"}]}], "]"}]}]}], "]"}]}], 
-    "]"}]}], ";"}], "\[IndentingNewLine]", 
- RowBox[{"{", 
-  RowBox[{
-   RowBox[{"Count", "[", 
-    RowBox[{
-     RowBox[{"Range", "[", 
-      RowBox[{"0", ",", "255"}], "]"}], ",", 
-     RowBox[{"_", "?", "unateQ"}]}], "]"}], ",", 
-   RowBox[{"SubsetQ", "[", 
-    RowBox[{
-     RowBox[{"Select", "[", 
-      RowBox[{
-       RowBox[{"Range", "[", 
-        RowBox[{"0", ",", "255"}], "]"}], ",", "unateQ"}], "]"}], ",", 
-     "guaranteesD"}], "]"}]}], "}"}]}], "Input",ExpressionUUID->"f961f369-\
-76a6-f84c-bb3f-60fd29be58d1"],
-
-Cell[TextData[{
- "So being unate is necessary (104 rules are unate, 76 of them get the \
-guarantee). Unateness is about the ",
- StyleBox["signs",
-  FontSlant->Italic],
- " of the derivatives rather than which terms appear, so it isn't readable \
-directly from the ANF. That's a fair summary of the whole section: the \
-polynomial explains the linear part of damage exactly, the centre-permutive \
-theorem neatly, and the rest only partially. "
-}], "Text",ExpressionUUID->"7adba89c-6d82-964f-aff4-ed39e3319692"],
-
-Cell["8. So, which matrices?", "Section",ExpressionUUID->"5dd801d9-262b-d945-be17-ff58eedbf466"],
-
-Cell[TextData[{
- StyleBox["Every rule",
-  FontWeight->Bold],
- ": one 8 \[Times] 8 Sierpinski matrix turns its table into its polynomial \
-(and back)."
-}], "Item",ExpressionUUID->"872cb26f-9211-7146-a024-c1773404917a"],
-
-Cell[TextData[{
- StyleBox["The 16 affine rules",
-  FontWeight->Bold],
- ": the pattern is ",
- StyleBox["M",
-  FontSlant->Italic],
- "^",
- StyleBox["t",
-  FontSlant->Italic],
- " applied to the first row, and ",
- StyleBox["M",
-  FontSlant->Italic],
- "^",
- StyleBox["t",
-  FontSlant->Italic],
- " factors into almost-empty doubling matrices ",
- StyleBox["M",
-  FontSlant->Italic],
- "^(2^",
- StyleBox["k",
-  FontSlant->Italic],
- "), one per binary digit of ",
- StyleBox["t",
-  FontSlant->Italic],
- ". That is the Sierpinski triangle."
-}], "Item",ExpressionUUID->"5d98890f-d97b-b342-b6ce-e477c4243c09"],
-
-Cell[TextData[{
- StyleBox["The other 240",
-  FontWeight->Bold],
- ": no matrix on rows. Lift to all 2^",
- StyleBox["n",
-  FontSlant->Italic],
- " states, or to all product terms, and a matrix exists again, but its size \
-grows exponentially. Rule 30's centre cell gains degree 2 per step."
-}], "Item",ExpressionUUID->"12d250a9-acdc-514c-a884-48d2237c366c"],
-
-Cell[TextData[{
- StyleBox["Damage, for every rule",
-  FontWeight->Bold],
- ": a product of row-dependent Jacobian matrices. Over the integers it gives \
+Notebook[{Cell["Which matrices make a cellular automaton?", "Title", 
+   ExpressionUUID -> "8641f853-943d-3643-aed6-d9f73fd87012"], 
+  Cell["The 256 elementary rules as linear algebra over GF(2)", "Section", 
+   ExpressionUUID -> "f09d7918-2caa-4944-8b7e-e65e094016ac"], 
+  Cell[TextData[{StyleBox["Steph Prime \[CenterDot] draft for Wolfram \
+Community (Ruliology) \[CenterDot] December 2026", FontSlant -> Italic], 
+     "\n\nHere's a question I couldn't answer: ", StyleBox["is there a matrix \
+behind an elementary cellular automaton, and if so, which matrices were \
+multiplied to make the pattern?", FontWeight -> Bold], " The short answer \
+turned out to have four parts, and this notebook takes them one at a time:"}]\
+, "Text", ExpressionUUID -> "1aa3c723-6724-d248-bc1c-07c233aaef06"], 
+  Cell[TextData[{"1. ", StyleBox["One fixed 8 \[Times] 8 matrix", 
+      FontWeight -> Bold], " (a little Sierpinski triangle) turns any rule's \
+lookup table into a polynomial. Rule 30 becomes ", 
+     StyleBox["p", FontSlant -> Italic], " + ", 
+     StyleBox["q", FontSlant -> Italic], " + ", 
+     StyleBox["r", FontSlant -> Italic], " + ", 
+     StyleBox["qr", FontSlant -> Italic], "."}], "Text", 
+   ExpressionUUID -> "db148877-7f0b-8348-ae7c-e106e87fd5a1"], 
+  Cell[TextData[{"2. For ", StyleBox["16 of the 256 rules", FontWeight -> Bold], " the polynomial has no products. Eight act by a matrix on rows; the other eight add a constant. One extra coordinate makes all sixteen matrix updates. Rule 90 is where the Sierpinski pattern shows up."}], "Text", 
+   ExpressionUUID -> "e4194ea5-ebf2-6a49-9690-11a5777cb162"], 
+  Cell[TextData[{"3. For the ", StyleBox["other 240 rules", 
+      FontWeight -> Bold], " no matrix on rows works. The multiplication \
+still exists, but in a lifted space that grows exponentially, and you can \
+watch it grow."}], "Text", ExpressionUUID -> 
+    "dad0c744-59ba-5246-968a-66f6c8346cc8"], 
+  Cell[TextData[{"4. The same matrix language describes ", 
+     StyleBox["damage", FontWeight -> Bold], ": flip one cell, and the reach \
+of that flip is a product of Jacobian matrices. That connects this notebook \
+to my damage-propagation classification."}], "Text", 
+   ExpressionUUID -> "a26ebbfe-a8c3-dd4c-aaac-7536fc21bbd2"], 
+  Cell["Everything here is mod 2: 1 + 1 = 0, so \"+\" means XOR and \
+\"\[Times]\" means AND. ", "Text", ExpressionUUID -> 
+    "67c9b929-f6fd-6a4a-95f9-800e1aac6607"], 
+  Cell["1. A rule is a vector of 8 bits", "Section", 
+   ExpressionUUID -> "1ff5999b-74e4-2d46-a9a3-90e5cace5f37"], 
+  Cell[TextData[{"A rule looks at three cells, left ", 
+     StyleBox["p", FontSlant -> Italic], ", centre ", 
+     StyleBox["q", FontSlant -> Italic], " and right ", 
+     StyleBox["r", FontSlant -> Italic], ", and outputs a new centre value. \
+There are 8 neighbourhoods, so a rule is just a list of 8 output bits. \
+Wolfram's rule number is that list read as a binary number. "}], "Text", 
+   ExpressionUUID -> "95534986-ec66-4748-a195-838dfc4d1b47"], 
+  Cell[BoxData[RowBox[{"RulePlot", "[", RowBox[{"CellularAutomaton", "[", 
+        "30", "]"}], "]"}]], "Input", ExpressionUUID -> 
+    "24e1be73-df97-9a40-918f-01d5653c22af"], 
+  Cell[TextData[{"I'll index the neighbourhoods by ", 
+     StyleBox["c", FontSlant -> Italic], " = 4", 
+     StyleBox["p", FontSlant -> Italic], " + 2", 
+     StyleBox["q", FontSlant -> Italic], " + ", 
+     StyleBox["r", FontSlant -> Italic], ", so entry ", 
+     StyleBox["c", FontSlant -> Italic], 
+     " + 1 of the vector is the output for neighbourhood ", 
+     StyleBox["c", FontSlant -> Italic], ": "}], "CodeText", 
+   ExpressionUUID -> "c870a096-affb-0e41-b743-d7297e94a94e"], 
+  Cell[BoxData[
+    {RowBox[{RowBox[{RowBox[{"ruleVector", "[", "r_Integer", "]"}], ":=", 
+         RowBox[{"Reverse", "[", RowBox[{"IntegerDigits", "[", 
+             RowBox[{"r", ",", "2", ",", "8"}], "]"}], "]"}]}], ";"}], 
+     "\[IndentingNewLine]", 
+     RowBox[{RowBox[{RowBox[{"vectorRule", "[", "v_List", "]"}], ":=", 
+         RowBox[{"FromDigits", "[", RowBox[{RowBox[{"Reverse", "[", "v", 
+               "]"}], ",", "2"}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+     RowBox[{"ruleVector", "[", "30", "]"}]}], "Input", 
+   ExpressionUUID -> "97302966-4555-db4b-a8bc-e50ab770b7d3"], 
+  Cell["2. The Sierpinski matrix turns a table into a polynomial", "Section", 
+   ExpressionUUID -> "7366fec0-ac20-a445-b3cf-fc7214f19fb4"], 
+  Cell[TextData[{"Every Boolean function can be written uniquely as a sum \
+(XOR) of products (AND) of its inputs. This is its ", 
+     StyleBox["algebraic normal form", FontWeight -> Bold], 
+     " (ANF). For three inputs there are 8 possible products, 1, ", 
+     StyleBox["r", FontSlant -> Italic], ", ", 
+     StyleBox["q", FontSlant -> Italic], ", ", StyleBox["qr", 
+      FontSlant -> Italic], ", ", StyleBox["p", FontSlant -> Italic], ", ", 
+     StyleBox["pr", FontSlant -> Italic], ", ", 
+     StyleBox["pq", FontSlant -> Italic], ", ", StyleBox["pqr", 
+      FontSlant -> Italic], ", so the ANF is also a vector of 8 bits."}], 
+   "Text", ExpressionUUID -> "72833fc5-a3eb-584f-9c9d-b736eb17e466"], 
+  Cell["Going from the lookup table to the ANF is a single matrix \
+multiplication. The matrix is the 2 \[Times] 2 matrix {{1, 0}, {1, 1}} \
+tensored with itself three times: ", "CodeText", 
+   ExpressionUUID -> "5a8106b8-82e9-6a49-88f5-59841d3101f2"], 
+  Cell[BoxData[
+    {RowBox[{RowBox[{"S2", "=", RowBox[{"{", RowBox[
+            {RowBox[{"{", RowBox[{"1", ",", "0"}], "}"}], ",", 
+             RowBox[{"{", RowBox[{"1", ",", "1"}], "}"}]}], "}"}]}], ";"}], 
+     "\[IndentingNewLine]", 
+     RowBox[{RowBox[{"S8", "=", RowBox[{"KroneckerProduct", "[", 
+           RowBox[{"S2", ",", "S2", ",", "S2"}], "]"}]}], ";"}], 
+     "\[IndentingNewLine]", RowBox[{"ArrayPlot", "[", 
+       RowBox[{"S8", ",", RowBox[{"Mesh", "->", "True"}], ",", 
+         RowBox[{"ImageSize", "->", "180"}]}], "]"}]}], "Input", 
+   ExpressionUUID -> "f59bd87b-5b11-3b4e-908f-ad065b603b18"], 
+  Cell[TextData[{"Row ", StyleBox["m", FontSlant -> Italic], " of ", 
+     StyleBox["S", FontSlant -> Italic], "\:2088 has a 1 in column ", 
+     StyleBox["c", FontSlant -> Italic], " exactly when the bits of ", 
+     StyleBox["c", FontSlant -> Italic], " are a subset of the bits of ", 
+     StyleBox["m", FontSlant -> Italic], 
+     ". Keep tensoring and the picture is unmistakable: "}], "CodeText", 
+   ExpressionUUID -> "57a6b466-97d5-6e48-9db7-731530e50496"], 
+  Cell[BoxData[RowBox[{"ArrayPlot", "[", 
+      RowBox[{RowBox[{"Nest", "[", RowBox[
+           {RowBox[{RowBox[{"KroneckerProduct", "[", RowBox[{"#", ",", 
+                  "S2"}], "]"}], " ", "&"}], ",", "S2", ",", "6"}], "]"}], 
+        ",", RowBox[{"ImageSize", "->", "300"}]}], "]"}]], "Input", 
+   ExpressionUUID -> "17e20f0e-a123-a54f-94d7-608ecb8e6fe1"], 
+  Cell["(This is the M\[ODoubleDot]bius transform of the Boolean lattice. Mod \
+2, it is its own inverse, so the same matrix turns a polynomial back into a \
+table.) ", "Text", ExpressionUUID -> "7f42c998-cea3-e74b-951d-23df316a381c"], 
+  Cell[BoxData[RowBox[{RowBox[{"Mod", "[", 
+        RowBox[{RowBox[{"S8", " ", ".", " ", "S8"}], ",", "2"}], "]"}], "==", 
+      RowBox[{"IdentityMatrix", "[", "8", "]"}]}]], "Input", 
+   ExpressionUUID -> "b4adfaa2-39d5-474a-9db9-6d74c6f7b911"], 
+  Cell["Now the ANF of any rule is one product: ", "CodeText", 
+   ExpressionUUID -> "e7742389-e908-5d4c-b1e3-10219275cec7"], 
+  Cell[BoxData[{RowBox[{RowBox[{"monomials", "=", 
+         RowBox[{"Table", "[", RowBox[{RowBox[{"Times", " ", "@@", " ", 
+               RowBox[{"Pick", "[", RowBox[{RowBox[{"{", RowBox[{"p", ",", 
+                       "q", ",", "r"}], "}"}], ",", RowBox[{"IntegerDigits", 
+                     "[", RowBox[{"m", ",", "2", ",", "3"}], "]"}], ",", 
+                   "1"}], "]"}]}], ",", RowBox[{"{", RowBox[{"m", ",", "0", 
+                 ",", "7"}], "}"}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+     RowBox[{RowBox[{RowBox[{"anf", "[", "r_Integer", "]"}], ":=", 
+         RowBox[{"Mod", "[", RowBox[{RowBox[{"S8", " ", ".", " ", RowBox[
+                {"ruleVector", "[", "r", "]"}]}], ",", "2"}], "]"}]}], ";"}], 
+     "\[IndentingNewLine]", 
+     RowBox[{RowBox[{RowBox[{"anfPoly", "[", "r_Integer", "]"}], ":=", 
+         RowBox[{RowBox[{"anf", "[", "r", "]"}], " ", ".", " ", 
+           "monomials"}]}], ";"}], "\[IndentingNewLine]", 
+     RowBox[{RowBox[{RowBox[{"anfDegree", "[", "r_Integer", "]"}], ":=", 
+         RowBox[{"Max", "[", RowBox[{RowBox[{"Total", " ", "/@", " ", RowBox[
+                {"IntegerDigits", "[", RowBox[{RowBox[{RowBox[{"Flatten", 
+                       "[", RowBox[{"Position", "[", RowBox[{RowBox[{"anf", 
+                          "[", "r", "]"}], ",", "1"}], "]"}], "]"}], "-", 
+                     "1"}], ",", "2", ",", "3"}], "]"}]}], ",", 
+             RowBox[{"-", "1"}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+     RowBox[{"Grid", "[", RowBox[{RowBox[{"Prepend", "[", 
+           RowBox[{RowBox[{RowBox[{RowBox[{"{", RowBox[{"#", ",", RowBox[
+                      {"anfPoly", "[", "#", "]"}]}], "}"}], " ", "&"}], " ", 
+               "/@", " ", RowBox[{"{", RowBox[{"30", ",", "90", ",", "150", 
+                   ",", "110", ",", "54", ",", "184", ",", "128"}], "}"}]}], 
+             ",", RowBox[{"{", RowBox[{"\"rule\"", ",", "\"ANF (mod 2)\""}], 
+               "}"}]}], "]"}], ",", RowBox[{"Frame", "->", "All"}], ",", 
+         RowBox[{"Alignment", "->", "Left"}]}], "]"}]}], "Input", 
+   ExpressionUUID -> "e583fa5e-76eb-774c-99f4-d0e829627883"], 
+  Cell[TextData[{"So ", StyleBox["Rule 30 = p + q + r + qr", FontWeight -> Bold], ". That is Rule 150 (p + q + r) plus a single product term. Wolfram's own ", Cell[BoxData[TemplateBox[{"BooleanConvert", "paclet:ref/BooleanConvert", 
+         "https://reference.wolfram.com/language/ref/BooleanConvert.html"}, 
+        "TextRefLink", DisplayFunction -> 
+         (TagBox[ButtonBox[StyleBox[#1, ShowStringCharacters -> True, 
+             FontFamily -> "Source Sans Pro"], BaseStyle -> 
+             {"Link", FontColor -> LightDarkSwitched[RGBColor[0.02, 0.286, 
+                 0.651], RGBColor[0.2823, 0.6666, 0.949]]}, ButtonData -> #2, 
+            ContentPadding -> False], MouseAppearanceTag["LinkHand"]] & )]], 
+      ExpressionUUID -> "0e6b15f9-bef8-0040-b795-55fd02a6b223"], 
+     " agrees: "}], "CodeText", ExpressionUUID -> 
+    "8b6c385d-149b-7e4e-9b2d-d16fc9e6c0a7"], 
+  Cell[BoxData[RowBox[{"BooleanConvert", "[", 
+      RowBox[{RowBox[{"BooleanFunction", "[", RowBox[{"30", ",", 
+            RowBox[{"{", RowBox[{"p", ",", "q", ",", "r"}], "}"}]}], "]"}], 
+        ",", "\"ANF\""}], "]"}]], "Input", ExpressionUUID -> 
+    "09934eef-9c08-bb45-8be6-c8b431e39cb9"], Cell["To be sure the indexing is \
+right for every rule, evaluate each polynomial on all 8 neighbourhoods and \
+compare with the rule's own bits: ", "CodeText", 
+   ExpressionUUID -> "9850ff76-ecb2-1547-bcb2-a36cf698b52e"], 
+  Cell[BoxData[RowBox[{"AllTrue", "[", 
+      RowBox[{RowBox[{"Range", "[", RowBox[{"0", ",", "255"}], "]"}], ",", 
+        RowBox[{"Function", "[", RowBox[{"k", ",", "\[IndentingNewLine]", 
+            "  ", RowBox[{"AllTrue", "[", RowBox[{RowBox[{"Tuples", "[", 
+                  RowBox[{RowBox[{"{", RowBox[{"0", ",", "1"}], "}"}], ",", 
+                    "3"}], "]"}], ",", RowBox[{RowBox[{RowBox[{"Mod", "[", 
+                      RowBox[{RowBox[{RowBox[{"anfPoly", "[", "k", "]"}], 
+                          " ", "/.", " ", RowBox[{"Thread", "[", RowBox[
+                          {RowBox[{"{", RowBox[{"p", ",", "q", ",", "r"}], 
+                          "}"}], "->", "#"}], "]"}]}], ",", "2"}], "]"}], 
+                    "==", RowBox[{"BitGet", "[", RowBox[{"k", ",", RowBox[
+                         {"FromDigits", "[", RowBox[{"#", ",", "2"}], 
+                          "]"}]}], "]"}]}], " ", "&"}]}], "]"}]}], "]"}]}], 
+      "]"}]], "Input", ExpressionUUID -> 
+    "0e2a69cc-b83b-8547-bea2-eb2309b7b954"], 
+  Cell["3. Eight building blocks, and an atlas of all 256", "Section", 
+   ExpressionUUID -> "ba2275a6-0094-6c49-9622-d61f6b4b927e"], 
+  Cell[TextData[{"Each product term is itself a rule. The columns of the \
+Sierpinski matrix are their lookup tables, so these 8 rules are a basis: ", 
+     StyleBox["every rule is the XOR of the basis rules for its terms", 
+      FontWeight -> Bold], ". "}], "Text", ExpressionUUID -> 
+    "02a32033-a805-9045-8715-39fd1327c6e0"], 
+  Cell[BoxData[{RowBox[{RowBox[{"basisRules", "=", 
+         RowBox[{"AssociationThread", "[", RowBox[{"monomials", ",", 
+             RowBox[{"vectorRule", " ", "/@", " ", RowBox[{"Transpose", "[", 
+                 "S8", "]"}]}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+     RowBox[{"Grid", "[", RowBox[{"Partition", "[", 
+         RowBox[{RowBox[{"KeyValueMap", "[", RowBox[{RowBox[
+                {RowBox[{"Labeled", "[", RowBox[{RowBox[{"RulePlot", "[", 
+                       RowBox[{RowBox[{"CellularAutomaton", "[", "#2", "]"}], 
+                         ",", RowBox[{"ImageSize", "->", "160"}]}], "]"}], 
+                     ",", RowBox[{"Row", "[", RowBox[{"{", RowBox[{"#1", ",", 
+                          "\" = Rule \"", ",", "#2"}], "}"}], "]"}]}], "]"}], 
+                 " ", "&"}], ",", "basisRules"}], "]"}], ",", "4"}], "]"}], 
+       "]"}]}], "Input", ExpressionUUID -> 
+    "69c2a389-b9d6-2c46-9eea-f9e80d7f14f2"], 
+  Cell[TextData[{"Rule 30 = ", StyleBox["p", FontSlant -> Italic], " + ", 
+     StyleBox["q", FontSlant -> Italic], " + ", 
+     StyleBox["r", FontSlant -> Italic], " + ", 
+     StyleBox["qr", FontSlant -> Italic], ", so it should be Rules 240, 204, \
+170 and 136 XORed together, bit by bit: "}], "CodeText", 
+   ExpressionUUID -> "b697b343-7b48-2040-a070-de1ea90582a9"], 
+  Cell[BoxData[RowBox[{"BitXor", " ", "@@", " ", 
+      RowBox[{"Lookup", "[", RowBox[{"basisRules", ",", 
+          RowBox[{"{", RowBox[{"p", ",", "q", ",", "r", ",", RowBox[{"q", 
+                " ", "r"}]}], "}"}]}], "]"}]}]], "Input", 
+   ExpressionUUID -> "654d878f-b786-f845-80d6-3f1556bece3c"], 
+  Cell[TextData[{"The ", StyleBox["degree", FontWeight -> Bold], " of a rule \
+is the size of its biggest product term. Coloured on a 16 \[Times] 16 grid of \
+rule numbers: "}], "CodeText", ExpressionUUID -> 
+    "28c5271f-7586-d843-9b7d-d37a227a1553"], 
+  Cell[BoxData[{RowBox[{RowBox[{"degColors", "=", 
+         RowBox[{"<|", RowBox[{RowBox[{RowBox[{"-", "1"}], "->", "White"}], 
+             ",", RowBox[{"0", "->", RowBox[{"GrayLevel", "[", "0.85", 
+                 "]"}]}], ",", RowBox[{"1", "->", RowBox[{"RGBColor", "[", 
+                 RowBox[{"0.2", ",", "0.5", ",", "0.9"}], "]"}]}], ",", 
+             RowBox[{"2", "->", RowBox[{"RGBColor", "[", RowBox[{"0.95", ",", 
+                   "0.65", ",", "0.2"}], "]"}]}], ",", 
+             RowBox[{"3", "->", RowBox[{"RGBColor", "[", RowBox[{"0.75", ",", 
+                   "0.2", ",", "0.25"}], "]"}]}]}], "|>"}]}], ";"}], 
+     "\[IndentingNewLine]", RowBox[{"Legended", "[", "\[IndentingNewLine]", 
+       " ", RowBox[{RowBox[{"ArrayPlot", "[", RowBox[
+            {RowBox[{"Partition", "[", RowBox[{RowBox[{"anfDegree", " ", 
+                   "/@", " ", RowBox[{"Range", "[", RowBox[{"0", ",", 
+                       "255"}], "]"}]}], ",", "16"}], "]"}], ",", 
+             RowBox[{"ColorRules", "->", RowBox[{"Normal", "[", "degColors", 
+                 "]"}]}], ",", RowBox[{"Mesh", "->", "True"}], ",", 
+             "\[IndentingNewLine]", "  ", RowBox[{"Epilog", "->", RowBox[
+                {"Table", "[", RowBox[{RowBox[{"Text", "[", RowBox[
+                      {RowBox[{"Style", "[", RowBox[{RowBox[{RowBox[{"16", 
+                          " ", "i"}], "+", "j"}], ",", "7"}], "]"}], ",", 
+                       RowBox[{"{", RowBox[{RowBox[{"j", "+", "0.5"}], ",", 
+                          RowBox[{"15.5", "-", "i"}]}], "}"}]}], "]"}], ",", 
+                   RowBox[{"{", RowBox[{"i", ",", "0", ",", "15"}], "}"}], 
+                   ",", RowBox[{"{", RowBox[{"j", ",", "0", ",", "15"}], 
+                     "}"}]}], "]"}]}], ",", RowBox[{"ImageSize", "->", 
+               "450"}]}], "]"}], ",", "\[IndentingNewLine]", " ", 
+         RowBox[{"SwatchLegend", "[", RowBox[{RowBox[{"Values", "[", 
+               "degColors", "]"}], ",", RowBox[{"{", RowBox[{"\"zero\"", ",", 
+                 "\"constant\"", ",", "\"degree 1\"", ",", "\"degree 2\"", 
+                 ",", "\"degree 3\""}], "}"}]}], "]"}]}], "]"}]}], "Input", 
+   ExpressionUUID -> "cbe5f049-8b93-c94f-93d1-e0ece1a63d1b"], 
+  Cell[BoxData[RowBox[{"KeySort", "[", RowBox[{"Counts", "[", 
+        RowBox[{"anfDegree", " ", "/@", " ", RowBox[{"Range", "[", 
+            RowBox[{"0", ",", "255"}], "]"}]}], "]"}], "]"}]], "Input", 
+   ExpressionUUID -> "80ec56c1-8390-5d41-b16e-b0639edf1138"], 
+  Cell[TextData[{"Half the rules (128) have degree 3: the coefficient of pqr is the XOR of all eight table entries. The even-weight tables are exactly the 128 rules of degree at most 2. In coding-theory terms these are the Reed\:2013Muller code RM(2,3); the 16 affine tables form its subcode RM(1,3)."}], 
+   "Text", ExpressionUUID -> "ebc8bddf-d530-e242-9bab-a7d787ba5d60"], 
+  Cell[BoxData[RowBox[{"AllTrue", "[", 
+      RowBox[{RowBox[{"Range", "[", RowBox[{"0", ",", "255"}], "]"}], ",", 
+        RowBox[{RowBox[{"(", RowBox[{RowBox[{RowBox[{"anf", "[", "#", "]"}], 
+                "[", RowBox[{"[", "8", "]"}], "]"}], "==", RowBox[{"Mod", 
+                "[", RowBox[{RowBox[{"DigitCount", "[", RowBox[{"#", ",", 
+                      "2", ",", "1"}], "]"}], ",", "2"}], "]"}]}], ")"}], 
+          " ", "&"}]}], "]"}]], "Input", ExpressionUUID -> 
+    "40dde607-fabd-b442-9824-0ced7f6d0104"], 
+  Cell["4. Symmetries are matrices too", "Section", 
+   ExpressionUUID -> "d87d54c7-028c-a449-8b1b-37fc63f90248"], 
+  Cell[TextData[{"Two symmetries relate rules that behave the same way up to \
+a change of viewpoint. ", StyleBox["Mirror", FontWeight -> Bold], 
+     " swaps left and right. ", StyleBox["Complement", FontWeight -> Bold], 
+     " swaps 0 and 1 everywhere. Both act on the 8-bit rule vector."}], 
+   "Text", ExpressionUUID -> "d6a7c9ba-80b8-cb48-bd11-61068c813970"], 
+  Cell[TextData[{"Mirror is a permutation matrix. Complement sends ", 
+     StyleBox["v", FontSlant -> Italic], " to ", 
+     StyleBox["J v", FontSlant -> Italic], " + 1, where ", 
+     StyleBox["J", FontSlant -> Italic], " reverses the order. The \"+ 1\" \
+makes it affine rather than linear, so I add a ninth coordinate that is \
+always 1, which turns it into an ordinary 9 \[Times] 9 matrix: "}], 
+   "CodeText", ExpressionUUID -> "a953781f-a755-374b-8f94-052234d16c92"], 
+  Cell[BoxData[{RowBox[{RowBox[{RowBox[{"mirrorCode", "[", "c_", "]"}], ":=", 
+         RowBox[{"FromDigits", "[", RowBox[{RowBox[{"Reverse", "[", RowBox[
+                {"IntegerDigits", "[", RowBox[{"c", ",", "2", ",", "3"}], 
+                 "]"}], "]"}], ",", "2"}], "]"}]}], ";"}], 
+     "\[IndentingNewLine]", 
+     RowBox[{RowBox[{"Pm", "=", RowBox[{"Table", "[", 
+           RowBox[{RowBox[{"Boole", "[", RowBox[{RowBox[{"i", "-", "1"}], 
+                 "==", RowBox[{"mirrorCode", "[", RowBox[{"j", "-", "1"}], 
+                   "]"}]}], "]"}], ",", RowBox[{"{", RowBox[{"i", ",", "8"}], 
+               "}"}], ",", RowBox[{"{", RowBox[{"j", ",", "8"}], "}"}]}], 
+           "]"}]}], ";"}], "\[IndentingNewLine]", 
+     RowBox[{RowBox[{"J8", "=", RowBox[{"Reverse", "[", 
+           RowBox[{"IdentityMatrix", "[", "8", "]"}], "]"}]}], ";"}], 
+     "\[IndentingNewLine]", 
+     RowBox[{RowBox[{"Cc", "=", RowBox[{"ArrayFlatten", "[", 
+           RowBox[{"{", RowBox[{RowBox[{"{", RowBox[{"J8", ",", RowBox[
+                    {"ConstantArray", "[", RowBox[{"1", ",", RowBox[{"{", 
+                         RowBox[{"8", ",", "1"}], "}"}]}], "]"}]}], "}"}], 
+               ",", RowBox[{"{", RowBox[{RowBox[{"ConstantArray", "[", 
+                     RowBox[{"0", ",", RowBox[{"{", RowBox[{"1", ",", "8"}], 
+                         "}"}]}], "]"}], ",", "1"}], "}"}]}], "}"}], "]"}]}], 
+       ";"}], "\[IndentingNewLine]", 
+     RowBox[{RowBox[{RowBox[{"mirrorRule", "[", "r_", "]"}], ":=", 
+         RowBox[{"vectorRule", "[", RowBox[{"Pm", " ", ".", " ", 
+             RowBox[{"ruleVector", "[", "r", "]"}]}], "]"}]}], ";"}], 
+     "\[IndentingNewLine]", 
+     RowBox[{RowBox[{RowBox[{"complementRule", "[", "r_", "]"}], ":=", 
+         RowBox[{"vectorRule", "[", RowBox[{"Most", "[", 
+             RowBox[{"Mod", "[", RowBox[{RowBox[{"Cc", " ", ".", " ", 
+                   RowBox[{"Append", "[", RowBox[{RowBox[{"ruleVector", "[", 
+                         "r", "]"}], ",", "1"}], "]"}]}], ",", "2"}], "]"}], 
+             "]"}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+     RowBox[{RowBox[{RowBox[{"ruleOrbit", "[", "r_", "]"}], ":=", 
+         RowBox[{"Union", "[", RowBox[{"{", RowBox[{"r", ",", RowBox[
+                {"mirrorRule", "[", "r", "]"}], ",", RowBox[
+                {"complementRule", "[", "r", "]"}], ",", RowBox[
+                {"mirrorRule", "[", RowBox[{"complementRule", "[", "r", 
+                   "]"}], "]"}]}], "}"}], "]"}]}], ";"}], 
+     "\[IndentingNewLine]", RowBox[{"Row", "[", 
+       RowBox[{"{", RowBox[{RowBox[{"MatrixForm", "[", "Pm", "]"}], ",", 
+           "\"   \"", ",", RowBox[{"MatrixForm", "[", "Cc", "]"}]}], "}"}], 
+       "]"}]}], "Input", ExpressionUUID -> 
+    "c963d260-886d-5447-8dcd-abdd740b5833"], 
+  Cell[BoxData[RowBox[{"{", RowBox[{RowBox[{"ruleOrbit", "[", "30", "]"}], 
+        ",", RowBox[{"ruleOrbit", "[", "110", "]"}], ",", 
+        RowBox[{"ruleOrbit", "[", "90", "]"}]}], "}"}]], "Input", 
+   ExpressionUUID -> "23e0e626-4fea-9c46-9c3f-c6438ebd4f16"], 
+  Cell[TextData[{"The four matrices {identity, mirror, complement, both} form \
+a group, and its orbits are the familiar ", 
+     StyleBox["88 equivalence classes", FontWeight -> Bold], ": "}], 
+   "CodeText", ExpressionUUID -> "154f5e55-29a0-5e40-909b-b38a35128827"], 
+  Cell[BoxData[RowBox[{"Length", "[", RowBox[{"Union", "[", 
+        RowBox[{"First", " ", "/@", " ", RowBox[{"ruleOrbit", " ", "/@", " ", 
+            RowBox[{"Range", "[", RowBox[{"0", ",", "255"}], "]"}]}]}], 
+        "]"}], "]"}]], "Input", ExpressionUUID -> 
+    "740366a5-1b58-df44-81cd-014ab40f4747"], 
+  Cell[TextData[{"What do the symmetries do to the polynomial? Conjugate them \
+by the Sierpinski matrix. Mirror commutes with it, so mirror simply swaps ", 
+     StyleBox["p", FontSlant -> Italic], " and ", 
+     StyleBox["r", FontSlant -> Italic], " in the polynomial. Reversal \
+becomes an upper-triangular \"binomial\" matrix, which is the substitution ", 
+     StyleBox["x", FontSlant -> Italic], " \[RightArrow] 1 + ", 
+     StyleBox["x", FontSlant -> Italic], ": "}], "CodeText", 
+   ExpressionUUID -> "d0cd25ae-01a6-af49-a92d-46bfabeffe61"], 
+  Cell[BoxData[RowBox[{"Row", "[", 
+      RowBox[{"{", RowBox[{RowBox[{RowBox[{"Mod", "[", RowBox[{
+                RowBox[{"S8", " ", ".", " ", "Pm", " ", ".", " ", "S8"}], 
+                ",", "2"}], "]"}], "==", "Pm"}], ",", "\"   \"", ",", 
+          RowBox[{"MatrixForm", "[", RowBox[{"Mod", "[", RowBox[{
+                RowBox[{"S8", " ", ".", " ", "J8", " ", ".", " ", "S8"}], 
+                ",", "2"}], "]"}], "]"}]}], "}"}], "]"}]], "Input", 
+   ExpressionUUID -> "5aa3c97e-3097-e142-b02b-180e3303a9a0"], 
+  Cell[TextData[{"A substitution like that can't change the degree. \
+Complement also adds 1, which only matters for the two constant rules (0 has \
+no terms at all, 255 is the constant 1). Apart from that pair, ", 
+     StyleBox["degree is a property of the whole symmetry class", 
+      FontWeight -> Bold], ": "}], "CodeText", 
+   ExpressionUUID -> "83a2d8f3-aae0-8442-be67-10ec412e819e"], 
+  Cell[BoxData[RowBox[{"AllTrue", "[", 
+      RowBox[{RowBox[{"Complement", "[", RowBox[
+           {RowBox[{"Range", "[", RowBox[{"0", ",", "255"}], "]"}], ",", 
+            RowBox[{"{", RowBox[{"0", ",", "255"}], "}"}]}], "]"}], ",", 
+        RowBox[{RowBox[{RowBox[{"Length", "[", RowBox[{"Union", "[", 
+                RowBox[{"anfDegree", " ", "/@", " ", RowBox[{"ruleOrbit", 
+                    "[", "#", "]"}]}], "]"}], "]"}], "==", "1"}], " ", 
+          "&"}]}], "]"}]], "Input", ExpressionUUID -> 
+    "d6a58e5c-80df-ba47-9888-d8c9c49ec218"], 
+  Cell[TextData[{"5. The 16 affine rules: one matrix, multiplied ", 
+     StyleBox["t", FontSlant -> Italic], " times"}], "Section", 
+   ExpressionUUID -> "52a1e42b-f75d-864b-bd1f-52823c8ab008"], 
+  Cell[TextData[{"When a rule's polynomial has degree 1 or less (no \
+products), the new row is a fixed linear combination of the old one, plus \
+maybe a constant. There are 16 such ", StyleBox["affine", 
+      FontWeight -> Bold], " rules: 8 linear ones and their complements. "}], 
+   "Text", ExpressionUUID -> "08ab95a3-8fee-4a4f-a3c5-9540f5d1af05"], 
+  Cell[BoxData[{RowBox[{RowBox[{"affineRules", "=", 
+         RowBox[{"Select", "[", RowBox[{RowBox[{"Range", "[", RowBox[
+                {"0", ",", "255"}], "]"}], ",", RowBox[{RowBox[
+                {RowBox[{"anfDegree", "[", "#", "]"}], "<=", "1"}], " ", 
+               "&"}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+     RowBox[{"Grid", "[", RowBox[{RowBox[{"Partition", "[", 
+           RowBox[{RowBox[{RowBox[{RowBox[{"{", RowBox[{"#", ",", RowBox[
+                      {"anfPoly", "[", "#", "]"}]}], "}"}], " ", "&"}], " ", 
+               "/@", " ", "affineRules"}], ",", "4"}], "]"}], ",", 
+         RowBox[{"Frame", "->", "All"}]}], "]"}]}], "Input", 
+   ExpressionUUID -> "7fe26825-6109-8843-ae37-83170e2486a5"], 
+  Cell[TextData[{"On a ring of ", StyleBox["n", FontSlant -> Italic], 
+     " cells, the step is an ", StyleBox["n", FontSlant -> Italic], 
+     " \[Times] ", StyleBox["n", FontSlant -> Italic], " matrix ", 
+     StyleBox["M", FontSlant -> Italic], 
+     " with the rule's coefficients for ", StyleBox["p", 
+      FontSlant -> Italic], ", ", StyleBox["q", FontSlant -> Italic], ", ", 
+     StyleBox["r", FontSlant -> Italic], 
+     " on three diagonals (wrapping around the corners): "}], "CodeText", 
+   ExpressionUUID -> "6f8e8d1d-26bd-9340-bfbe-d13f9bf37cb8"], 
+  Cell[BoxData[
+    {RowBox[{RowBox[{RowBox[{"ringMatrix", "[", RowBox[{"r_Integer", ",", 
+             "n_Integer"}], "]"}], ":=", RowBox[{"With", "[", 
+           RowBox[{RowBox[{"{", RowBox[{"a", "=", RowBox[{"anf", "[", "r", 
+                   "]"}]}], "}"}], ",", "\[IndentingNewLine]", "   ", 
+             RowBox[{"Table", "[", RowBox[{RowBox[{"Mod", "[", RowBox[
+                    {RowBox[{RowBox[{RowBox[{"a", "[", RowBox[{"[", "5", 
+                          "]"}], "]"}], " ", RowBox[{"Boole", "[", RowBox[
+                          {"j", "==", RowBox[{RowBox[{"Mod", "[", RowBox[
+                          {RowBox[{"i", "-", "2"}], ",", "n"}], "]"}], "+", 
+                          "1"}]}], "]"}]}], "+", RowBox[{RowBox[{"a", "[", 
+                          RowBox[{"[", "3", "]"}], "]"}], " ", RowBox[
+                          {"Boole", "[", RowBox[{"j", "==", "i"}], "]"}]}], 
+                       "+", RowBox[{RowBox[{"a", "[", RowBox[{"[", "2", 
+                          "]"}], "]"}], " ", RowBox[{"Boole", "[", RowBox[
+                          {"j", "==", RowBox[{RowBox[{"Mod", "[", RowBox[
+                          {"i", ",", "n"}], "]"}], "+", "1"}]}], "]"}]}]}], 
+                     ",", "2"}], "]"}], ",", RowBox[{"{", RowBox[{"i", ",", 
+                     "n"}], "}"}], ",", RowBox[{"{", RowBox[{"j", ",", "n"}], 
+                   "}"}]}], "]"}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+     RowBox[{RowBox[{RowBox[{"gf2Power", "[", RowBox[{"M_", ",", "t_"}], 
+           "]"}], ":=", RowBox[{"Fold", "[", RowBox[
+            {RowBox[{RowBox[{"Mod", "[", RowBox[{RowBox[{"#1", " ", ".", " ", 
+                     "#2"}], ",", "2"}], "]"}], " ", "&"}], ",", 
+             RowBox[{"IdentityMatrix", "[", RowBox[{"Length", "[", "M", 
+                 "]"}], "]"}], ",", RowBox[{"ConstantArray", "[", RowBox[
+                {"M", ",", "t"}], "]"}]}], "]"}]}], ";"}], 
+     "\[IndentingNewLine]", 
+     RowBox[{RowBox[{RowBox[{RowBox[{"linearEvolve", "[", 
+             RowBox[{"r_Integer", ",", "row0_List", ",", "T_Integer"}], 
+             "]"}], " ", "/;", " ", RowBox[{RowBox[{"anfDegree", "[", "r", 
+               "]"}], "<=", "1"}]}], ":=", "\[IndentingNewLine]", "  ", 
+         RowBox[{"With", "[", RowBox[{RowBox[{"{", RowBox[
+                {RowBox[{"M", "=", RowBox[{"ringMatrix", "[", RowBox[
+                      {"r", ",", RowBox[{"Length", "[", "row0", "]"}]}], 
+                     "]"}]}], ",", RowBox[{"a0", "=", RowBox[
+                    {RowBox[{"anf", "[", "r", "]"}], "[", RowBox[{"[", "1", 
+                       "]"}], "]"}]}]}], "}"}], ",", RowBox[{"NestList", "[", 
+               RowBox[{RowBox[{RowBox[{"Mod", "[", RowBox[{RowBox[
+                        {RowBox[{"M", " ", ".", " ", "#"}], "+", "a0"}], ",", 
+                       "2"}], "]"}], " ", "&"}], ",", "row0", ",", "T"}], 
+               "]"}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+     RowBox[{"Row", "[", RowBox[{"{", RowBox[
+          {RowBox[{"ArrayPlot", "[", RowBox[{RowBox[{"ringMatrix", "[", 
+                 RowBox[{"90", ",", "24"}], "]"}], ",", RowBox[{"Mesh", "->", 
+                 "All"}], ",", RowBox[{"ImageSize", "->", "200"}]}], "]"}], 
+           ",", "\"   \"", ",", RowBox[{"ArrayPlot", "[", 
+             RowBox[{RowBox[{"ringMatrix", "[", RowBox[{"150", ",", "24"}], 
+                 "]"}], ",", RowBox[{"Mesh", "->", "All"}], ",", RowBox[
+                {"ImageSize", "->", "200"}]}], "]"}]}], "}"}], "]"}]}], 
+   "Input", ExpressionUUID -> "2d759028-d095-5f41-a3c1-6938f418b66a"], 
+  Cell[TextData[{"This reproduces ", 
+     Cell[BoxData[TemplateBox[{"CellularAutomaton", 
+         "paclet:ref/CellularAutomaton", 
+         "https://reference.wolfram.com/language/ref/CellularAutomaton.html"}\
+, "TextRefLink", DisplayFunction -> (TagBox[ButtonBox[StyleBox[#1, 
+             ShowStringCharacters -> True, FontFamily -> "Source Sans Pro"], 
+            BaseStyle -> {"Link", FontColor -> LightDarkSwitched[
+                RGBColor[0.02, 0.286, 0.651], RGBColor[0.2823, 0.6666, 
+                 0.949]]}, ButtonData -> #2, ContentPadding -> False], 
+           MouseAppearanceTag["LinkHand"]] & )]], ExpressionUUID -> 
+       "2ba9c7c1-1325-2446-ad55-e3ad8e7d5dba"], 
+     " exactly, for all 16 rules and any starting row: "}], "CodeText", 
+   ExpressionUUID -> "4db42bd3-2d12-d94c-99db-1b2b7c7fd042"], 
+  Cell[BoxData[RowBox[{"AllTrue", "[", RowBox[{"affineRules", ",", 
+        RowBox[{RowBox[{"With", "[", RowBox[{RowBox[{"{", RowBox[{"x", "=", 
+                  RowBox[{"RandomInteger", "[", RowBox[{"1", ",", "41"}], 
+                    "]"}]}], "}"}], ",", RowBox[{RowBox[{"linearEvolve", "[", 
+                  RowBox[{"#", ",", "x", ",", "30"}], "]"}], "==", 
+                RowBox[{"CellularAutomaton", "[", RowBox[{"#", ",", "x", ",", 
+                    "30"}], "]"}]}]}], "]"}], " ", "&"}]}], "]"}]], "Input", 
+   ExpressionUUID -> "b4d4766a-b65a-2a46-8a10-ea5ea0f62b16"], 
+  Cell[TextData[{"For the eight linear rules, ", StyleBox["row(t) = M^t \:00b7 row(0)", FontWeight -> Bold], ". Start with one live cell at position k, and row t is column k of M^t. For an affine step Mx + b with b nonzero, append a permanent 1 to x and use the block matrix [[M,b],[0,1]]. Here are the first eight powers of the unaugmented M for Rule 90 on 33 cells:"}], 
+   "CodeText", ExpressionUUID -> "b9f98f32-d3e0-be49-9731-6fc427658a42"], 
+  Cell[BoxData[
+    {RowBox[{RowBox[{"M90", "=", RowBox[{"ringMatrix", "[", 
+           RowBox[{"90", ",", "33"}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+     RowBox[{"Grid", "[", RowBox[{"Partition", "[", 
+         RowBox[{RowBox[{"Table", "[", RowBox[{RowBox[{"Labeled", "[", 
+                 RowBox[{RowBox[{"ArrayPlot", "[", RowBox[{RowBox[
+                        {"gf2Power", "[", RowBox[{"M90", ",", "t"}], "]"}], 
+                       ",", RowBox[{"ImageSize", "->", "110"}]}], "]"}], ",", 
+                   RowBox[{"Row", "[", RowBox[{"{", RowBox[{"\"M\"", "^", 
+                         "t"}], "}"}], "]"}]}], "]"}], ",", RowBox[
+                {"{", RowBox[{"t", ",", "1", ",", "8"}], "}"}]}], "]"}], ",", 
+           "4"}], "]"}], "]"}]}], "Input", ExpressionUUID -> 
+    "d566a49c-7b99-0b42-b4d2-a0f91af29c90"], 
+  Cell[TextData[{"Look at ", StyleBox["M", FontSlant -> Italic], "\262, ", 
+     StyleBox["M", FontSlant -> Italic], "\:2074 and ", 
+     StyleBox["M", FontSlant -> Italic], "\:2078: only two diagonals each. \
+That's the \"freshman's dream\", which is true mod 2: (", 
+     StyleBox["a", FontSlant -> Italic], " + ", 
+     StyleBox["b", FontSlant -> Italic], ")\262 = ", 
+     StyleBox["a", FontSlant -> Italic], "\262 + ", 
+     StyleBox["b", FontSlant -> Italic], "\262, because the cross term 2", 
+     StyleBox["ab", FontSlant -> Italic], " vanishes. Rule 90 is \"left + \
+right\", so squaring it just doubles the distance. Any power ", 
+     StyleBox["M", FontSlant -> Italic], "^", StyleBox["t", 
+      FontSlant -> Italic], " is then a product of these almost-empty \
+doubling matrices, one for each 1 in the binary digits of ", 
+     StyleBox["t", FontSlant -> Italic], 
+     ", and that is exactly what draws the Sierpinski triangle. "}], "Text", 
+   ExpressionUUID -> "001b07a6-fa32-d048-886c-0907921599fe"], 
+  Cell[BoxData[RowBox[{"{", RowBox[{RowBox[{"IntegerDigits", "[", 
+          RowBox[{"13", ",", "2"}], "]"}], ",", 
+        RowBox[{RowBox[{"gf2Power", "[", RowBox[{"M90", ",", "13"}], "]"}], 
+          "==", RowBox[{"Mod", "[", RowBox[{RowBox[{RowBox[{"gf2Power", "[", 
+                  RowBox[{"M90", ",", "8"}], "]"}], " ", ".", " ", 
+                RowBox[{"gf2Power", "[", RowBox[{"M90", ",", "4"}], "]"}], 
+                " ", ".", " ", RowBox[{"gf2Power", "[", RowBox[{"M90", ",", 
+                    "1"}], "]"}]}], ",", "2"}], "]"}]}]}], "}"}]], "Input", 
+   ExpressionUUID -> "a4f6f11f-138a-4443-bad7-5d5d15aad9c3"], 
+  Cell[TextData[
+    {"Polynomials say the same thing more compactly. Multiplying by ", 
+     StyleBox["M", FontSlant -> Italic], " is multiplying by ", 
+     StyleBox["x", FontSlant -> Italic], "\:207b\271 + ", 
+     StyleBox["x", FontSlant -> Italic], " (Rule 90) or ", 
+     StyleBox["x", FontSlant -> Italic], "\:207b\271 + 1 + ", 
+     StyleBox["x", FontSlant -> Italic], " (Rule 150). Shift by ", 
+     StyleBox["x", FontSlant -> Italic], " to avoid negative powers, and the \
+single-seed patterns are powers of a polynomial, mod 2: "}], "CodeText", 
+   ExpressionUUID -> "254fa290-8b8b-454f-85b6-c814f4c3a7ee"], 
+  Cell[BoxData[
+    {RowBox[{RowBox[{RowBox[{"polyRows", "[", RowBox[{"poly_", ",", "T_"}], 
+           "]"}], ":=", RowBox[{"Table", "[", RowBox[
+            {RowBox[{"With", "[", RowBox[{RowBox[{"{", RowBox[{"c", "=", 
+                     RowBox[{"CoefficientList", "[", RowBox[{RowBox[
+                          {"PolynomialMod", "[", RowBox[{RowBox[{"poly", "^", 
+                          "t"}], ",", "2"}], "]"}], ",", "x"}], "]"}]}], 
+                   "}"}], ",", "\[IndentingNewLine]", "     ", RowBox[
+                  {"PadRight", "[", RowBox[{RowBox[{"PadLeft", "[", RowBox[
+                        {"c", ",", RowBox[{RowBox[{"Length", "[", "c", "]"}], 
+                          "+", "T", "-", "t"}]}], "]"}], ",", RowBox[
+                      {RowBox[{"2", " ", "T"}], "+", "1"}]}], "]"}]}], "]"}], 
+             ",", RowBox[{"{", RowBox[{"t", ",", "0", ",", "T"}], "}"}]}], 
+           "]"}]}], ";"}], "\[IndentingNewLine]", 
+     RowBox[{"Row", "[", RowBox[{"{", RowBox[
+          {RowBox[{"ArrayPlot", "[", RowBox[{RowBox[{"polyRows", "[", 
+                 RowBox[{RowBox[{"1", "+", RowBox[{"x", "^", "2"}]}], ",", 
+                   "31"}], "]"}], ",", RowBox[{"ImageSize", "->", "250"}]}], 
+             "]"}], ",", "\"   \"", ",", RowBox[{"ArrayPlot", "[", 
+             RowBox[{RowBox[{"polyRows", "[", RowBox[{RowBox[{"1", "+", "x", 
+                     "+", RowBox[{"x", "^", "2"}]}], ",", "31"}], "]"}], ",", 
+               RowBox[{"ImageSize", "->", "250"}]}], "]"}]}], "}"}], "]"}]}], 
+   "Input", ExpressionUUID -> "003a4e4b-599a-ad48-b802-b9afdd72310b"], 
+  Cell[BoxData[RowBox[{RowBox[{"polyRows", "[", 
+        RowBox[{RowBox[{"1", "+", RowBox[{"x", "^", "2"}]}], ",", "31"}], 
+        "]"}], "==", RowBox[{"CellularAutomaton", "[", 
+        RowBox[{"90", ",", RowBox[{"{", RowBox[{RowBox[{"{", "1", "}"}], ",", 
+              "0"}], "}"}], ",", RowBox[{"{", RowBox[{"31", ",", 
+              RowBox[{"{", RowBox[{RowBox[{"-", "31"}], ",", "31"}], "}"}]}], 
+            "}"}]}], "]"}]}]], "Input", ExpressionUUID -> 
+    "8b567f97-2862-e548-8952-c61502ffb323"], 
+  Cell[TextData[{"Because the step is linear, every pattern of a linear rule \
+is an XOR of shifted copies of the single-seed pattern (superposition). One \
+surprise from the matrix view: on a ring of 2^", 
+     StyleBox["k", FontSlant -> Italic], " cells, Rule 90's matrix is ", 
+     StyleBox["nilpotent", FontWeight -> Bold], ". (", 
+     StyleBox["x", FontSlant -> Italic], "\:207b\271 + ", 
+     StyleBox["x", FontSlant -> Italic], ")^(", 
+     StyleBox["n", FontSlant -> Italic], "/2) = ", 
+     StyleBox["x", FontSlant -> Italic], "^(", 
+     StyleBox["n", FontSlant -> Italic], "/2) + ", 
+     StyleBox["x", FontSlant -> Italic], "^(\[Minus]", 
+     StyleBox["n", FontSlant -> Italic], "/2), and on a ring of ", 
+     StyleBox["n", FontSlant -> Italic], " cells those are the same cell, so \
+they cancel. Every starting row on 16 cells is dead by step 8: "}], 
+   "CodeText", ExpressionUUID -> "773cf9c8-e1ac-6f47-83d2-56f62049f4ee"], 
+  Cell[BoxData[RowBox[{"Table", "[", 
+      RowBox[{RowBox[{"{", RowBox[{"t", ",", RowBox[{"Total", "[", 
+              RowBox[{RowBox[{"gf2Power", "[", RowBox[{RowBox[{"ringMatrix", 
+                      "[", RowBox[{"90", ",", "16"}], "]"}], ",", "t"}], 
+                  "]"}], ",", "2"}], "]"}]}], "}"}], ",", 
+        RowBox[{"{", RowBox[{"t", ",", "1", ",", "8"}], "}"}]}], "]"}]], 
+   "Input", ExpressionUUID -> "e49247be-20e3-6843-9404-da6d9651f5c2"], 
+  Cell["6. The other 240 rules: no matrix on rows", "Section", 
+   ExpressionUUID -> "f67f7009-6659-9e42-beca-d805dd693836"], 
+  Cell[TextData[{"Linearity means ", StyleBox["F", FontSlant -> Italic], "(", 
+     StyleBox["a", FontSlant -> Italic], " + ", 
+     StyleBox["b", FontSlant -> Italic], ") = ", 
+     StyleBox["F", FontSlant -> Italic], "(", StyleBox["a", 
+      FontSlant -> Italic], ") + ", StyleBox["F", FontSlant -> Italic], "(", 
+     StyleBox["b", FontSlant -> Italic], "). Rule 30 fails that on random \
+rows, and so does every rule with a product term: "}], "CodeText", 
+   ExpressionUUID -> "5b8599be-2b0f-8849-814e-f13faa682014"], 
+  Cell[BoxData[
+    {RowBox[{RowBox[{RowBox[{"step", "[", RowBox[{"r_", ",", "row_"}], "]"}], 
+         ":=", RowBox[{RowBox[{"CellularAutomaton", "[", 
+             RowBox[{"r", ",", "row", ",", RowBox[{"{", RowBox[{"{", "1", 
+                   "}"}], "}"}]}], "]"}], "[", RowBox[{"[", "1", "]"}], 
+           "]"}]}], ";"}], "\[IndentingNewLine]", 
+     RowBox[{RowBox[{RowBox[{"linearQ", "[", "r_", "]"}], ":=", 
+         RowBox[{"With", "[", RowBox[{RowBox[{"{", RowBox[
+                {RowBox[{"a", "=", RowBox[{"RandomInteger", "[", RowBox[
+                      {"1", ",", "20"}], "]"}]}], ",", RowBox[{"b", "=", 
+                   RowBox[{"RandomInteger", "[", RowBox[{"1", ",", "20"}], 
+                     "]"}]}]}], "}"}], ",", RowBox[{RowBox[{"step", "[", 
+                 RowBox[{"r", ",", RowBox[{"BitXor", "[", RowBox[{"a", ",", 
+                       "b"}], "]"}]}], "]"}], "==", RowBox[{"BitXor", "[", 
+                 RowBox[{RowBox[{"step", "[", RowBox[{"r", ",", "a"}], "]"}], 
+                   ",", RowBox[{"step", "[", RowBox[{"r", ",", "b"}], 
+                     "]"}]}], "]"}]}]}], "]"}]}], ";"}], 
+     "\[IndentingNewLine]", RowBox[{"Select", "[", 
+       RowBox[{RowBox[{"Range", "[", RowBox[{"0", ",", "255"}], "]"}], ",", 
+         RowBox[{RowBox[{"And", " ", "@@", " ", RowBox[{"Table", "[", RowBox[
+                {RowBox[{"linearQ", "[", "#", "]"}], ",", "20"}], "]"}]}], 
+           " ", "&"}]}], "]"}]}], "Input", ExpressionUUID -> 
+    "12567235-8b58-0142-bc29-1e4b3a89497e"], 
+  Cell[TextData[{"Only the 8 linear rules pass. (The complements fail too, \
+because of the constant.) So for Rule 30 there's no ", 
+     StyleBox["M", FontSlant -> Italic], " with row ", 
+     StyleBox["t", FontSlant -> Italic], " = ", 
+     StyleBox["M", FontSlant -> Italic], "^", StyleBox["t", 
+      FontSlant -> Italic], " \[CenterDot] row 0. But there are two honest \
+ways to recover a matrix, by ", StyleBox["lifting", FontWeight -> Bold], 
+     " to a bigger space.\n\n", StyleBox[
+      "Lift 1: one coordinate per whole state.", FontWeight -> Bold], 
+     " On a ring of ", StyleBox["n", FontSlant -> Italic], 
+     " cells there are 2^", StyleBox["n", FontSlant -> Italic], 
+     " states. Put a 1 in column ", StyleBox["s", FontSlant -> Italic], 
+     " and row ", StyleBox["F", FontSlant -> Italic], "(", 
+     StyleBox["s", FontSlant -> Italic], "), and the result is a 2^", 
+     StyleBox["n", FontSlant -> Italic], " \[Times] 2^", 
+     StyleBox["n", FontSlant -> Italic], " matrix that maps each state's \
+indicator vector to its successor's. Powers of it are ", 
+     StyleBox["t", FontSlant -> Italic], "-step maps. It works for every \
+rule, but it's exponentially large and it has thrown away the geometry: "}], 
+   "CodeText", ExpressionUUID -> "fce10d65-48f7-1845-8132-2186d1659a17"], 
+  Cell[BoxData[
+    {RowBox[{RowBox[{RowBox[{"stateMatrix", "[", RowBox[{"r_Integer", ",", 
+             "n_Integer"}], "]"}], ":=", RowBox[{"SparseArray", "[", 
+           "\[IndentingNewLine]", "   ", RowBox[
+            {RowBox[{"Table", "[", RowBox[{RowBox[{RowBox[{"{", RowBox[
+                      {RowBox[{RowBox[{"FromDigits", "[", RowBox[{RowBox[
+                          {"step", "[", RowBox[{"r", ",", RowBox[
+                          {"IntegerDigits", "[", RowBox[{"s", ",", "2", ",", 
+                          "n"}], "]"}]}], "]"}], ",", "2"}], "]"}], "+", 
+                         "1"}], ",", RowBox[{"s", "+", "1"}]}], "}"}], "->", 
+                   "1"}], ",", RowBox[{"{", RowBox[{"s", ",", "0", ",", 
+                     RowBox[{RowBox[{"2", "^", "n"}], "-", "1"}]}], "}"}]}], 
+               "]"}], ",", RowBox[{"{", RowBox[{RowBox[{"2", "^", "n"}], ",", 
+                 RowBox[{"2", "^", "n"}]}], "}"}]}], "]"}]}], ";"}], 
+     "\[IndentingNewLine]", RowBox[{"Row", "[", 
+       RowBox[{"{", RowBox[{RowBox[{"Labeled", "[", 
+             RowBox[{RowBox[{"ArrayPlot", "[", RowBox[{RowBox[{"stateMatrix", 
+                     "[", RowBox[{"90", ",", "8"}], "]"}], ",", RowBox[
+                    {"ImageSize", "->", "220"}]}], "]"}], ",", 
+               "\"Rule 90, 256 states\""}], "]"}], ",", "\"   \"", ",", 
+           "\[IndentingNewLine]", "  ", RowBox[{"Labeled", "[", 
+             RowBox[{RowBox[{"ArrayPlot", "[", RowBox[{RowBox[{"stateMatrix", 
+                     "[", RowBox[{"30", ",", "8"}], "]"}], ",", RowBox[
+                    {"ImageSize", "->", "220"}]}], "]"}], ",", 
+               "\"Rule 30, 256 states\""}], "]"}]}], "}"}], "]"}]}], "Input", 
+   ExpressionUUID -> "87abaaf1-afa3-b449-9926-e50f4201fd44"], 
+  Cell[TextData[{StyleBox["Lift 2: one coordinate per product term.", 
+      FontWeight -> Bold], " Treat the starting cells ", 
+     StyleBox["x", FontSlant -> Italic], "\:208b", 
+     StyleBox["\:209c", FontSlant -> Italic], ", \[Ellipsis], ", 
+     StyleBox["x\:209c", FontSlant -> Italic], " as variables. After ", 
+     StyleBox["t", FontSlant -> Italic], " steps the centre cell is a \
+polynomial in them, mod 2. For a linear rule it stays a sum of single \
+variables. For Rule 30 each step multiplies polynomials together, and the \
+number of terms explodes. In this view the \"matrix\" acts on the space of \
+all possible product terms, which has 2^(2", StyleBox["t", 
+      FontSlant -> Italic], "+1) dimensions. "}], "Text", 
+   ExpressionUUID -> "30ae4891-7035-1b46-81ca-4e929e2eba5c"], 
+  Cell[BoxData[
+    {RowBox[{RowBox[{RowBox[{"ruleStepVectors", "[", 
+           RowBox[{"r_", ",", RowBox[{"{", RowBox[{"pv_", ",", "qv_", ",", 
+                 "rv_"}], "}"}]}], "]"}], ":=", 
+         RowBox[{"With", "[", RowBox[{RowBox[{"{", RowBox[{"a", "=", 
+                 RowBox[{"anf", "[", "r", "]"}]}], "}"}], ",", 
+             "\[IndentingNewLine]", "   ", RowBox[{"Mod", "[", RowBox[
+                {RowBox[{RowBox[{"a", "[", RowBox[{"[", "1", "]"}], "]"}], 
+                   "+", RowBox[{RowBox[{"a", "[", RowBox[{"[", "2", "]"}], 
+                       "]"}], " ", "rv"}], "+", RowBox[{RowBox[{"a", "[", 
+                       RowBox[{"[", "3", "]"}], "]"}], " ", "qv"}], "+", 
+                   RowBox[{RowBox[{"a", "[", RowBox[{"[", "4", "]"}], "]"}], 
+                     " ", "qv", " ", "rv"}], "+", RowBox[{RowBox[{"a", "[", 
+                       RowBox[{"[", "5", "]"}], "]"}], " ", "pv"}], "+", 
+                   RowBox[{RowBox[{"a", "[", RowBox[{"[", "6", "]"}], "]"}], 
+                     " ", "pv", " ", "rv"}], "+", RowBox[{RowBox[{"a", "[", 
+                       RowBox[{"[", "7", "]"}], "]"}], " ", "pv", " ", 
+                     "qv"}], "+", RowBox[{RowBox[{"a", "[", RowBox[{"[", "8", 
+                         "]"}], "]"}], " ", "pv", " ", "qv", " ", "rv"}]}], 
+                 ",", "2"}], "]"}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+     RowBox[{RowBox[{RowBox[{"moebius", "[", RowBox[{"v_List", ",", 
+             "n_Integer"}], "]"}], ":=", RowBox[{"Module", "[", 
+           RowBox[{RowBox[{"{", RowBox[{"a", "=", RowBox[{"ArrayReshape", 
+                   "[", RowBox[{"v", ",", RowBox[{"ConstantArray", "[", 
+                       RowBox[{"2", ",", "n"}], "]"}]}], "]"}]}], "}"}], ",", 
+             "\[IndentingNewLine]", "   ", RowBox[{RowBox[{"Do", "[", 
+                 RowBox[{RowBox[{"a", "=", RowBox[{"Transpose", "[", 
+                       RowBox[{RowBox[{"Mod", "[", RowBox[{RowBox[{"S2", " ", 
+                          ".", " ", "a"}], ",", "2"}], "]"}], ",", RowBox[
+                          {"RotateLeft", "[", RowBox[{"Range", "[", "n", 
+                          "]"}], "]"}]}], "]"}]}], ",", RowBox[{"{", "n", 
+                     "}"}]}], "]"}], ";", " ", RowBox[{"Flatten", "[", "a", 
+                 "]"}]}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+     RowBox[{RowBox[{RowBox[{"centreANF", "[", RowBox[{"r_Integer", ",", 
+             "t_Integer"}], "]"}], ":=", RowBox[{"Module", "[", 
+           RowBox[{RowBox[{"{", RowBox[{RowBox[{"n", "=", RowBox[
+                    {RowBox[{"2", " ", "t"}], "+", "1"}]}], ",", "row"}], 
+               "}"}], ",", "\[IndentingNewLine]", "   ", 
+             RowBox[{RowBox[{"row", "=", RowBox[{"Transpose", "[", 
+                   RowBox[{"Tuples", "[", RowBox[{RowBox[{"{", RowBox[
+                          {"0", ",", "1"}], "}"}], ",", "n"}], "]"}], 
+                   "]"}]}], ";", "\[IndentingNewLine]", "   ", RowBox[
+                {"Do", "[", RowBox[{RowBox[{"row", "=", RowBox[{"Table", "[", 
+                       RowBox[{RowBox[{"ruleStepVectors", "[", RowBox[{"r", 
+                          ",", RowBox[{"row", "[", RowBox[{"[", RowBox[
+                          {RowBox[{"i", "-", "1"}], " ", ";;", " ", RowBox[
+                          {"i", "+", "1"}]}], "]"}], "]"}]}], "]"}], ",", 
+                         RowBox[{"{", RowBox[{"i", ",", "2", ",", RowBox[
+                          {RowBox[{"Length", "[", "row", "]"}], "-", "1"}]}], 
+                          "}"}]}], "]"}]}], ",", RowBox[{"{", "t", "}"}]}], 
+                 "]"}], ";", "\[IndentingNewLine]", "   ", RowBox[
+                {"moebius", "[", RowBox[{RowBox[{"First", "[", "row", "]"}], 
+                   ",", "n"}], "]"}]}]}], "]"}]}], ";"}], 
+     "\[IndentingNewLine]", 
+     RowBox[{RowBox[{RowBox[{"anfStats", "[", "coeffs_List", "]"}], ":=", 
+         RowBox[{"With", "[", RowBox[{RowBox[{"{", RowBox[{"ms", "=", 
+                 RowBox[{RowBox[{"Flatten", "[", RowBox[{"Position", "[", 
+                       RowBox[{"coeffs", ",", "1"}], "]"}], "]"}], "-", 
+                   "1"}]}], "}"}], ",", "\[IndentingNewLine]", "   ", 
+             RowBox[{"<|", RowBox[{RowBox[{"\"Terms\"", "->", RowBox[
+                    {"Length", "[", "ms", "]"}]}], ",", RowBox[{"\"Degree\"", 
+                   "->", RowBox[{"If", "[", RowBox[{RowBox[{"ms", "===", 
+                         RowBox[{"{", "}"}]}], ",", RowBox[{"-", "1"}], ",", 
+                       RowBox[{"Max", "[", RowBox[{"DigitCount", "[", RowBox[
+                          {"ms", ",", "2", ",", "1"}], "]"}], "]"}]}], 
+                     "]"}]}]}], "|>"}]}], "]"}]}], ";"}], 
+     "\[IndentingNewLine]", 
+     RowBox[{RowBox[{"growth", "=", RowBox[{"Table", "[", 
+           RowBox[{RowBox[{"anfStats", "[", RowBox[{"centreANF", "[", 
+                 RowBox[{"r", ",", "t"}], "]"}], "]"}], ",", 
+             RowBox[{"{", RowBox[{"r", ",", RowBox[{"{", RowBox[{"90", ",", 
+                     "150", ",", "30", ",", "110", ",", "54"}], "}"}]}], 
+               "}"}], ",", RowBox[{"{", RowBox[{"t", ",", "1", ",", "8"}], 
+               "}"}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+     RowBox[{"Grid", "[", RowBox[{RowBox[{"Prepend", "[", 
+           RowBox[{RowBox[{"MapThread", "[", RowBox[{"Prepend", ",", 
+                 RowBox[{"{", RowBox[{RowBox[{"Map", "[", RowBox[
+                        {RowBox[{RowBox[{"{", RowBox[{RowBox[{"#", "[", 
+                          "\"Terms\"", "]"}], ",", RowBox[{"#", "[", 
+                          "\"Degree\"", "]"}]}], "}"}], " ", "&"}], ",", 
+                         "growth", ",", RowBox[{"{", "2", "}"}]}], "]"}], 
+                     ",", RowBox[{"{", RowBox[{"90", ",", "150", ",", "30", 
+                         ",", "110", ",", "54"}], "}"}]}], "}"}]}], "]"}], 
+             ",", "\[IndentingNewLine]", "  ", RowBox[{"Prepend", "[", RowBox[
+                {RowBox[{"Range", "[", "8", "]"}], ",", "\"rule \\\\ t\""}], 
+               "]"}]}], "]"}], ",", RowBox[{"Frame", "->", "All"}]}], 
+       "]"}]}], "Input", ExpressionUUID -> 
+    "db93beee-8c61-b54f-83fc-44fcdeb6b92b"], 
+  Cell["Each cell shows {number of terms, degree}. As a picture: ", 
+   "CodeText", ExpressionUUID -> "b782accd-7c81-7045-8e17-7961ecffbb40"], 
+  Cell[BoxData[RowBox[{"ListLogPlot", "[", 
+      RowBox[{RowBox[{"Map", "[", RowBox[
+           {RowBox[{RowBox[{"#", "[", "\"Terms\"", "]"}], " ", "&"}], ",", 
+            "growth", ",", RowBox[{"{", "2", "}"}]}], "]"}], ",", 
+        RowBox[{"Joined", "->", "True"}], ",", 
+        RowBox[{"PlotMarkers", "->", "Automatic"}], ",", 
+        "\[IndentingNewLine]", " ", RowBox[{"PlotLegends", "->", 
+          RowBox[{"{", RowBox[{"\"Rule 90\"", ",", "\"Rule 150\"", ",", 
+              "\"Rule 30\"", ",", "\"Rule 110\"", ",", "\"Rule 54\""}], 
+            "}"}]}], ",", RowBox[{"AxesLabel", "->", 
+          RowBox[{"{", RowBox[{"\"t\"", ",", "\"terms\""}], "}"}]}], ",", 
+        RowBox[{"ImageSize", "->", "450"}]}], "]"}]], "Input", 
+   ExpressionUUID -> "58660a28-6c59-434d-b897-6d66d656252c"], 
+  Cell[TextData[{"At step 8, Rule 54 has ", StyleBox["38,108 terms", FontWeight -> Bold], ", compared with 23,094 for Rule 30 and 5,136 for Rule 110. More terms here need not mean more chaotic behaviour. For Rule 30 the degree starts at 2, then is exactly 2t \:2212 1 for every t \:2265 2. At t = 2 two terms attain it; for t \:2265 3 there is just one: the product of the rightmost 2t \:2212 1 starting cells. Our table checks through t = 8, the Python check through t = 11; the Rule 30 Prize Kit proves the all-time result in Lean (see References)."}], "Text", 
+   ExpressionUUID -> "edaec966-89a0-504e-8ee8-176c48c954da"], 
+  Cell[BoxData[RowBox[{RowBox[{"Table", "[", 
+        RowBox[{RowBox[{"With", "[", RowBox[{RowBox[{"{", RowBox[{"ms", "=", 
+                  RowBox[{RowBox[{"Flatten", "[", RowBox[{"Position", "[", 
+                        RowBox[{RowBox[{"centreANF", "[", RowBox[{"30", ",", 
+                          "t"}], "]"}], ",", "1"}], "]"}], "]"}], "-", 
+                    "1"}]}], "}"}], ",", "\[IndentingNewLine]", "   ", 
+              RowBox[{"IntegerDigits", "[", RowBox[{RowBox[{"First", "[", 
+                    RowBox[{"MaximalBy", "[", RowBox[{"ms", ",", RowBox[
+                         {RowBox[{"DigitCount", "[", RowBox[{"#", ",", "2", 
+                          ",", "1"}], "]"}], " ", "&"}]}], "]"}], "]"}], ",", 
+                  "2", ",", RowBox[{RowBox[{"2", " ", "t"}], "+", "1"}]}], 
+                "]"}]}], "]"}], ",", RowBox[{"{", RowBox[{"t", ",", "3", ",", 
+              "8"}], "}"}]}], "]"}], " ", "//", " ", "Column"}]], "Input", 
+   ExpressionUUID -> "8769b84d-6dea-5f4d-b452-924128341e1a"], 
+  Cell[TextData[{"Why the two leading zeros? The leftmost bit enters only additively. For the next one, write the time-(t\:22121) central subcone as x\:2081\:208b\:209c + A and the right subcone as B. Their product is x\:2081\:208b\:209c B + AB. For t \:2265 3, the previous degree bound gives deg(B) \:2264 2t \:2212 3, so the first term has degree at most 2t \:2212 2. The remaining product AB can use only the rightmost 2t \:2212 1 bits. The additive subcones are also too small to attain degree 2t \:2212 1. This explains the only possible top term; proving its coefficient is nonzero is the extra step in the cited proof."}], "Text", 
+   ExpressionUUID -> "03ddf71a-6b0d-bb4f-98b8-83816f75a506"], 
+  Cell["7. Damage is a product of Jacobians", "Section", 
+   ExpressionUUID -> "c3620775-0238-d44b-b3bd-c1ac694bd7e6"], 
+  Cell[TextData[{"Now the link to damage propagation. Flip one starting cell \
+and run both copies. The ", StyleBox["Boolean derivative", 
+      FontWeight -> Bold], " of the rule with respect to an input says \
+whether flipping that input alone flips the output:"}], "Text", 
+   ExpressionUUID -> "45d18ac5-85a0-8c44-b99b-65b394731be4"], 
+  Cell[TextData[{"\[PartialD]", StyleBox["f", FontSlant -> Italic], 
+     "/\[PartialD]", StyleBox["p", FontSlant -> Italic], " = ", 
+     StyleBox["f", FontSlant -> Italic], "(", StyleBox["p", 
+      FontSlant -> Italic], " + 1, ", StyleBox["q", FontSlant -> Italic], 
+     ", ", StyleBox["r", FontSlant -> Italic], ") + ", 
+     StyleBox["f", FontSlant -> Italic], "(", StyleBox["p", 
+      FontSlant -> Italic], ", ", StyleBox["q", FontSlant -> Italic], ", ", 
+     StyleBox["r", FontSlant -> Italic], ")"}], "Text", 
+   ExpressionUUID -> "a2079bd9-33e1-2243-bf8e-058f5fedbe2c"], 
+  Cell[TextData[{"and in ANF terms it's just \"the terms that contain ", 
+     StyleBox["p", FontSlant -> Italic], ", with ", 
+     StyleBox["p", FontSlant -> Italic], 
+     " removed\". For Rule 30, \[PartialD]", StyleBox["f", 
+      FontSlant -> Italic], "/\[PartialD]", StyleBox["p", 
+      FontSlant -> Italic], " = 1, \[PartialD]", 
+     StyleBox["f", FontSlant -> Italic], "/\[PartialD]", 
+     StyleBox["q", FontSlant -> Italic], " = 1 + ", 
+     StyleBox["r", FontSlant -> Italic], ", \[PartialD]", 
+     StyleBox["f", FontSlant -> Italic], "/\[PartialD]", 
+     StyleBox["r", FontSlant -> Italic], " = 1 + ", 
+     StyleBox["q", FontSlant -> Italic], "."}], "Text", 
+   ExpressionUUID -> "70828d2f-c264-3c47-9e58-0d867842c223"], 
+  Cell[TextData[{"At each time step, collect these derivatives along the row \
+into a tridiagonal ", StyleBox["Jacobian matrix", FontWeight -> Bold], " ", 
+     StyleBox["J", FontSlant -> Italic], "\:209c. It depends on the actual \
+row, so it changes every step. Then three things come out of the same product \
+", StyleBox["J", FontSlant -> Italic], 
+     "\:209c\:208b\:2081 \[CenterEllipsis] ", StyleBox["J", 
+      FontSlant -> Italic], "\:2081 ", StyleBox["J", FontSlant -> Italic], 
+     "\:2080 applied to the flipped site: "}], "Text", 
+   ExpressionUUID -> "0def7363-9c0d-0a42-91bf-a22b40a7f706"], 
+  Cell[TextData[{StyleBox["R(t):", FontWeight -> Bold], " Count the sensitive paths in ordinary arithmetic. A cell is reached when its count is nonzero."}], 
+   "Item", ExpressionUUID -> "13aaa8da-2bf5-4845-ba98-6ae60be50d6e"], 
+  Cell[TextData[{StyleBox["L(t):", FontWeight -> Bold], " Count the same paths modulo 2. A cell is marked when its count is odd: this is the linearised damage."}], "Item", 
+   ExpressionUUID -> "9c080e96-cc47-4a44-8106-f652dfae8215"], 
+  Cell[TextData[{StyleBox["D(t):", FontWeight -> Bold], " Run the automaton again with the chosen starting bit flipped, and compare. When changed inputs meet, their joint effect can differ from the sum of the single-input derivatives. D is measured from those two runs, not read off the matrix product."}], "Item", ExpressionUUID -> "78213bfe-b655-a540-bf9b-4f7e20502ae1"], 
+  Cell[BoxData[
+    {RowBox[{RowBox[{RowBox[{"dRule", "[", RowBox[{"r_", ",", "c_", ",", 
+             "k_"}], "]"}], ":=", RowBox[{"BitXor", "[", 
+           RowBox[{RowBox[{"BitGet", "[", RowBox[{"r", ",", "c"}], "]"}], 
+             ",", RowBox[{"BitGet", "[", RowBox[{"r", ",", RowBox[{"BitXor", 
+                   "[", RowBox[{"c", ",", RowBox[{"2", "^", "k"}]}], "]"}]}], 
+               "]"}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+     RowBox[{RowBox[{RowBox[{"jacobian", "[", RowBox[{"r_Integer", ",", 
+             "row_List"}], "]"}], ":=", RowBox[{"With", "[", 
+           RowBox[{RowBox[{"{", RowBox[{"n", "=", RowBox[{"Length", "[", 
+                   "row", "]"}]}], "}"}], ",", "\[IndentingNewLine]", "   ", 
+             RowBox[{"SparseArray", "[", RowBox[{RowBox[{"Flatten", "[", 
+                   RowBox[{"Table", "[", "\[IndentingNewLine]", "      ", 
+                     RowBox[{RowBox[{"With", "[", RowBox[{RowBox[{"{", 
+                          RowBox[{"c", "=", RowBox[{RowBox[{"4", " ", RowBox[
+                          {"row", "[", RowBox[{"[", RowBox[{RowBox[{"Mod", 
+                          "[", RowBox[{RowBox[{"i", "-", "2"}], ",", "n"}], 
+                          "]"}], "+", "1"}], "]"}], "]"}]}], "+", RowBox[
+                          {"2", " ", RowBox[{"row", "[", RowBox[{"[", "i", 
+                          "]"}], "]"}]}], "+", RowBox[{"row", "[", RowBox[
+                          {"[", RowBox[{RowBox[{"Mod", "[", RowBox[{"i", ",", 
+                          "n"}], "]"}], "+", "1"}], "]"}], "]"}]}]}], "}"}], 
+                          ",", "\[IndentingNewLine]", "       ", RowBox[
+                          {"{", RowBox[{RowBox[{RowBox[{"{", RowBox[{"i", 
+                          ",", RowBox[{RowBox[{"Mod", "[", RowBox[{RowBox[
+                          {"i", "-", "2"}], ",", "n"}], "]"}], "+", "1"}]}], 
+                          "}"}], "->", RowBox[{"dRule", "[", RowBox[{"r", 
+                          ",", "c", ",", "2"}], "]"}]}], ",", RowBox[
+                          {RowBox[{"{", RowBox[{"i", ",", "i"}], "}"}], "->", 
+                          RowBox[{"dRule", "[", RowBox[{"r", ",", "c", ",", 
+                          "1"}], "]"}]}], ",", RowBox[{RowBox[{"{", RowBox[
+                          {"i", ",", RowBox[{RowBox[{"Mod", "[", RowBox[{"i", 
+                          ",", "n"}], "]"}], "+", "1"}]}], "}"}], "->", 
+                          RowBox[{"dRule", "[", RowBox[{"r", ",", "c", ",", 
+                          "0"}], "]"}]}]}], "}"}]}], "]"}], ",", RowBox[
+                        {"{", RowBox[{"i", ",", "n"}], "}"}]}], "]"}], "]"}], 
+                 ",", RowBox[{"{", RowBox[{"n", ",", "n"}], "}"}]}], "]"}]}], 
+           "]"}]}], ";"}], "\[IndentingNewLine]", 
+     RowBox[{RowBox[{RowBox[{"damageTriple", "[", RowBox[{"r_Integer", ",", 
+             "row0_List", ",", "src_Integer", ",", "T_Integer"}], "]"}], 
+         ":=", RowBox[{"Module", "[", RowBox[{RowBox[{"{", RowBox[
+                {"orig", ",", "flip", ",", RowBox[{"L", "=", RowBox[
+                    {"{", "}"}]}], ",", RowBox[{"R", "=", RowBox[{"{", 
+                     "}"}]}], ",", "l", ",", "rr"}], "}"}], ",", 
+             "\[IndentingNewLine]", "  ", RowBox[{RowBox[{"orig", "=", 
+                 RowBox[{"CellularAutomaton", "[", RowBox[{"r", ",", "row0", 
+                     ",", "T"}], "]"}]}], ";", "\[IndentingNewLine]", "  ", 
+               RowBox[{"flip", "=", RowBox[{"CellularAutomaton", "[", 
+                   RowBox[{"r", ",", RowBox[{"ReplacePart", "[", RowBox[
+                        {"row0", ",", RowBox[{"src", "->", RowBox[{"1", "-", 
+                          RowBox[{"row0", "[", RowBox[{"[", "src", "]"}], 
+                          "]"}]}]}]}], "]"}], ",", "T"}], "]"}]}], ";", 
+               "\[IndentingNewLine]", "  ", RowBox[{"l", "=", RowBox[
+                  {"rr", "=", RowBox[{"UnitVector", "[", RowBox[
+                      {RowBox[{"Length", "[", "row0", "]"}], ",", "src"}], 
+                     "]"}]}]}], ";", "\[IndentingNewLine]", "  ", RowBox[
+                {"Do", "[", RowBox[{RowBox[{RowBox[{"AppendTo", "[", 
+                       RowBox[{"L", ",", "l"}], "]"}], ";", " ", RowBox[
+                      {"AppendTo", "[", RowBox[{"R", ",", "rr"}], "]"}], ";", 
+                     "\[IndentingNewLine]", "   ", RowBox[{"With", "[", 
+                       RowBox[{RowBox[{"{", RowBox[{"Jt", "=", RowBox[
+                          {"jacobian", "[", RowBox[{"r", ",", RowBox[{"orig", 
+                          "[", RowBox[{"[", "t", "]"}], "]"}]}], "]"}]}], 
+                          "}"}], ",", RowBox[{RowBox[{"l", "=", RowBox[
+                          {"Mod", "[", RowBox[{RowBox[{"Jt", " ", ".", " ", 
+                          "l"}], ",", "2"}], "]"}]}], ";", " ", RowBox[
+                          {"rr", "=", RowBox[{"Unitize", "[", RowBox[{"Jt", 
+                          " ", ".", " ", "rr"}], "]"}]}]}]}], "]"}]}], ",", 
+                   RowBox[{"{", RowBox[{"t", ",", "1", ",", "T"}], "}"}]}], 
+                 "]"}], ";", "\[IndentingNewLine]", "  ", RowBox[
+                {"AppendTo", "[", RowBox[{"L", ",", "l"}], "]"}], ";", " ", 
+               RowBox[{"AppendTo", "[", RowBox[{"R", ",", "rr"}], "]"}], ";", 
+               "\[IndentingNewLine]", "  ", RowBox[{"<|", RowBox[
+                  {RowBox[{"\"D\"", "->", RowBox[{"BitXor", "[", RowBox[
+                        {"orig", ",", "flip"}], "]"}]}], ",", RowBox[
+                    {"\"L\"", "->", RowBox[{"Normal", "[", "L", "]"}]}], ",", 
+                   RowBox[{"\"R\"", "->", RowBox[{"Normal", "[", "R", 
+                       "]"}]}]}], "|>"}]}]}], "]"}]}], ";"}], 
+     "\[IndentingNewLine]", 
+     RowBox[{RowBox[{"tripleColors", "=", 
+         RowBox[{"<|", RowBox[{RowBox[{"\"R\"", "->", RowBox[{"RGBColor", 
+                 "[", RowBox[{"0.2", ",", "0.5", ",", "0.9"}], "]"}]}], ",", 
+             RowBox[{"\"L\"", "->", RowBox[{"RGBColor", "[", RowBox[
+                  {"0.4", ",", "0.4", ",", "0.4"}], "]"}]}], ",", 
+             RowBox[{"\"D\"", "->", RowBox[{"RGBColor", "[", RowBox[
+                  {"0.95", ",", "0.5", ",", "0.1"}], "]"}]}]}], "|>"}]}], 
+       ";"}], "\[IndentingNewLine]", 
+     RowBox[{RowBox[{RowBox[{"showTriple", "[", RowBox[{"r_", ",", "d_"}], 
+           "]"}], ":=", RowBox[{"Row", "[", RowBox[
+            {RowBox[{"Append", "[", RowBox[{RowBox[{"Table", "[", 
+                   RowBox[{RowBox[{"Labeled", "[", RowBox[{RowBox[
+                          {"ArrayPlot", "[", RowBox[{RowBox[{"d", "[", "k", 
+                          "]"}], ",", RowBox[{"ColorRules", "->", RowBox[
+                          {"{", RowBox[{RowBox[{"1", "->", RowBox[
+                          {"tripleColors", "[", "k", "]"}]}], ",", RowBox[
+                          {"0", "->", "White"}]}], "}"}]}], ",", RowBox[
+                          {"ImageSize", "->", "145"}]}], "]"}], ",", 
+                         "\[IndentingNewLine]", "      ", RowBox[{"Style", 
+                          "[", RowBox[{RowBox[{"k", " ", "<>", " ", 
+                          "\"(t)\""}], ",", "12"}], "]"}]}], "]"}], ",", 
+                     RowBox[{"{", RowBox[{"k", ",", RowBox[{"{", RowBox[
+                          {"\"R\"", ",", "\"L\"", ",", "\"D\""}], "}"}]}], 
+                       "}"}]}], "]"}], ",", RowBox[{"Style", "[", 
+                   RowBox[{RowBox[{"\"Rule \"", " ", "<>", " ", RowBox[
+                        {"ToString", "[", "r", "]"}]}], ",", "14"}], "]"}]}], 
+               "]"}], ",", "\"  \""}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+     RowBox[{RowBox[{"SeedRandom", "[", "2026", "]"}], ";", " ", 
+       RowBox[{"x0", "=", RowBox[{"RandomInteger", "[", 
+           RowBox[{"1", ",", "81"}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+     RowBox[{"Column", "[", RowBox[
+        {RowBox[{RowBox[{"showTriple", "[", RowBox[{"#", ",", RowBox[
+                {"damageTriple", "[", RowBox[{"#", ",", "x0", ",", "41", ",", 
+                   "35"}], "]"}]}], "]"}], " ", "&"}], " ", "/@", " ", 
+         RowBox[{"{", RowBox[{"90", ",", "30", ",", "54"}], "}"}]}], "]"}]}], 
+   "Input", ExpressionUUID -> "eb101e1b-ca09-194a-a54b-016e43b784e1"], 
+  Cell[TextData[{"For ", StyleBox["Rule 90", FontWeight -> Bold], 
+     " the Jacobian never changes (", StyleBox["J", FontSlant -> Italic], 
+     " = ", StyleBox["M", FontSlant -> Italic], "), and D = L exactly: the \
+damage is the Sierpinski pattern, and the holes in it are cells reached by an \
+even number of paths that cancel. For ", StyleBox["Rule 30", 
+      FontWeight -> Bold], " and ", StyleBox["Rule 54", FontWeight -> Bold], 
+     " the three differ."}], "Text", ExpressionUUID -> 
+    "0e7361b4-e7e4-4d49-86e5-5ab7bca5bfc4"], 
+  Cell["Two facts follow straight from the algebra: ", "Text", 
+   ExpressionUUID -> "1709bd97-2ecd-a44e-ba79-36090698354e"], 
+  Cell[TextData[{StyleBox["L(t) \:2286 R(t) for every rule.", FontWeight -> Bold], " An odd number of paths is at least one path."}], "Item", 
+   ExpressionUUID -> "7341d11f-ee6d-1445-bdbf-1ef0757c61eb"], 
+  Cell[TextData[{StyleBox["D(t) = L(t) for every affine rule.", FontWeight -> Bold], " The constant cancels: (Mx + M\:03b4 + b) + (Mx + b) = M\:03b4, whatever the background."}], "Item", 
+   ExpressionUUID -> "8ad4f610-1372-bc4f-9ff5-0152934fdda7"], 
+  Cell[TextData[{"Together they give a one-line proof that ", 
+     StyleBox["every affine rule satisfies D \[SubsetEqual] R", 
+      FontWeight -> Bold], ", the first guarantee in my classification. \
+Checking the triples on random rows: "}], "CodeText", 
+   ExpressionUUID -> "9c3228d5-2e4a-804f-9c55-1796ef144bc2"], 
+  Cell[BoxData[RowBox[{"AllTrue", "[", RowBox[{"affineRules", ",", 
+        RowBox[{"Function", "[", RowBox[{"r", ",", RowBox[{"AllTrue", "[", 
+              RowBox[{RowBox[{"Range", "[", "5", "]"}], ",", RowBox[
+                 {RowBox[{"(", RowBox[{"With", "[", RowBox[{RowBox[{"{", 
+                          RowBox[{"d", "=", RowBox[{"damageTriple", "[", 
+                          RowBox[{"r", ",", RowBox[{"RandomInteger", "[", 
+                          RowBox[{"1", ",", "61"}], "]"}], ",", "31", ",", 
+                          "25"}], "]"}]}], "}"}], ",", "\[IndentingNewLine]", 
+                        "      ", RowBox[{RowBox[{RowBox[{"d", "[", "\"D\"", 
+                          "]"}], "==", RowBox[{"d", "[", "\"L\"", "]"}]}], 
+                          "&&", RowBox[{RowBox[{"Min", "[", RowBox[{RowBox[
+                          {"d", "[", "\"R\"", "]"}], "-", RowBox[{"d", "[", 
+                          "\"L\"", "]"}]}], "]"}], ">=", "0"}]}]}], "]"}], 
+                    ")"}], " ", "&"}]}], "]"}]}], "]"}]}], "]"}]], "Input", 
+   ExpressionUUID -> "c5935c79-92ab-a847-9a41-c199cd9556fa"], 
+  Cell["Does the polynomial predict the damage class?", "Subsection", 
+   ExpressionUUID -> "dc56e829-0de9-3546-9e2e-4dc468055444"], 
+  Cell[TextData[{"Here are the classes from the damage-propagation study: one starting flip, all backgrounds and times on the integer line. The finite-ring pictures illustrate these claims only before wraparound can affect the comparison:"}], "CodeText", 
+   ExpressionUUID -> "7d871004-63ec-fa4e-a3f8-52578ba70a78"], 
+  Cell[BoxData[{RowBox[{RowBox[{"containsD", "=", 
+         RowBox[{"{", RowBox[{"0", ",", "4", ",", "8", ",", "15", ",", "36", 
+             ",", "51", ",", "54", ",", "57", ",", "60", ",", "64", ",", 
+             "85", ",", "90", ",", "99", ",", "102", ",", "105", ",", "108", 
+             ",", "147", ",", "150", ",", "153", ",", "156", ",", "165", ",", 
+             "170", ",", "195", ",", "198", ",", "201", ",", "204", ",", 
+             "219", ",", "223", ",", "239", ",", "240", ",", "253", ",", 
+             "255"}], "}"}]}], ";"}], "\[IndentingNewLine]", 
+     RowBox[{RowBox[{"guaranteesD", "=", 
+         RowBox[{"{", RowBox[{"0", ",", "1", ",", "2", ",", "3", ",", "4", 
+             ",", "5", ",", "7", ",", "10", ",", "12", ",", "13", ",", "15", 
+             ",", "16", ",", "17", ",", "19", ",", "21", ",", "23", ",", 
+             "31", ",", "32", ",", "34", ",", "42", ",", "48", ",", "50", 
+             ",", "51", ",", "55", ",", "63", ",", "68", ",", "69", ",", 
+             "76", ",", "77", ",", "79", ",", "80", ",", "85", ",", "87", 
+             ",", "93", ",", "95", ",", "112", ",", "119", ",", "127", ",", 
+             "128", ",", "136", ",", "160", ",", "162", ",", "168", ",", 
+             "170", ",", "171", ",", "175", ",", "176", ",", "178", ",", 
+             "179", ",", "186", ",", "187", ",", "191", ",", "192", ",", 
+             "200", ",", "204", ",", "205", ",", "207", ",", "221", ",", 
+             "223", ",", "224", ",", "232", ",", "234", ",", "236", ",", 
+             "238", ",", "240", ",", "241", ",", "242", ",", "243", ",", 
+             "245", ",", "247", ",", "248", ",", "250", ",", "251", ",", 
+             "252", ",", "254", ",", "255"}], "}"}]}], ";"}], 
+     "\[IndentingNewLine]", 
+     RowBox[{RowBox[{RowBox[{"damageClass", "[", "r_", "]"}], ":=", 
+         RowBox[{"Which", "[", RowBox[{RowBox[{RowBox[{"MemberQ", "[", 
+                 RowBox[{"containsD", ",", "r"}], "]"}], "&&", RowBox[
+                {"MemberQ", "[", RowBox[{"guaranteesD", ",", "r"}], "]"}]}], 
+             ",", "\"Exact\"", ",", RowBox[{"MemberQ", "[", RowBox[
+                {"containsD", ",", "r"}], "]"}], ",", "\"Contains damage\"", 
+             ",", "\[IndentingNewLine]", "   ", RowBox[{"MemberQ", "[", 
+               RowBox[{"guaranteesD", ",", "r"}], "]"}], ",", 
+             "\"Guarantees damage\"", ",", "True", ",", "\"Neither\""}], 
+           "]"}]}], ";"}], "\[IndentingNewLine]", 
+     RowBox[{RowBox[{"classes", "=", RowBox[
+          {"{", RowBox[{"\"Exact\"", ",", "\"Contains damage\"", ",", 
+             "\"Guarantees damage\"", ",", "\"Neither\""}], "}"}]}], ";"}], 
+     "\[IndentingNewLine]", RowBox[{"Grid", "[", 
+       RowBox[{RowBox[{"Prepend", "[", RowBox[{RowBox[{"Table", "[", RowBox[
+                {RowBox[{"Prepend", "[", RowBox[{RowBox[{"Table", "[", 
+                       RowBox[{RowBox[{"Count", "[", RowBox[{RowBox[{"Range", 
+                          "[", RowBox[{"0", ",", "255"}], "]"}], ",", RowBox[
+                          {"k_", " ", "/;", " ", RowBox[{RowBox[{RowBox[
+                          {"damageClass", "[", "k", "]"}], "==", "cl"}], 
+                          "&&", RowBox[{RowBox[{"anfDegree", "[", "k", "]"}], 
+                          "==", "d"}]}]}]}], "]"}], ",", RowBox[{"{", RowBox[
+                          {"d", ",", RowBox[{"-", "1"}], ",", "3"}], "}"}]}], 
+                       "]"}], ",", "cl"}], "]"}], ",", RowBox[{"{", 
+                   RowBox[{"cl", ",", "classes"}], "}"}]}], "]"}], ",", 
+             "\[IndentingNewLine]", "  ", RowBox[{"{", RowBox[
+                {"\"class \\\\ degree\"", ",", "\"zero\"", ",", "\"const\"", 
+                 ",", "1", ",", "2", ",", "3"}], "}"}]}], "]"}], ",", 
+         RowBox[{"Frame", "->", "All"}]}], "]"}]}], "Input", 
+   ExpressionUUID -> "e9fa37d8-294c-de4e-8928-b66d154bf4ad"], 
+  Cell[TextData[{"Degree by itself doesn't sort the classes: the three big \
+classes all mix degree 2 and degree 3. The one clean signal is degree 1, the \
+affine rules: they all land in the D \[SubsetEqual] R column, and none of \
+them guarantees damage unless it uses at most one input. But specific ", 
+     StyleBox["shapes", FontSlant -> Italic], 
+     " of polynomial do line up with the guarantees.\n\n", 
+     StyleBox["D \[SubsetEqual] R (\"every change has a path\", 32 rules)", 
+      FontWeight -> Bold], " splits into three groups: "}], "CodeText", 
+   ExpressionUUID -> "2a9927ef-025a-d849-9922-7da6cdca5f20"], 
+  Cell[BoxData[{RowBox[{RowBox[{RowBox[{"centrePermutiveQ", "[", "r_", "]"}], 
+         ":=", RowBox[{"With", "[", RowBox[{RowBox[{"{", RowBox[{"a", "=", 
+                 RowBox[{"anf", "[", "r", "]"}]}], "}"}], ",", 
+             RowBox[{RowBox[{RowBox[{"a", "[", RowBox[{"[", "3", "]"}], 
+                   "]"}], "==", "1"}], "&&", RowBox[{RowBox[{"a", "[", 
+                   RowBox[{"[", "4", "]"}], "]"}], "==", "0"}], "&&", RowBox[
+                {RowBox[{"a", "[", RowBox[{"[", "7", "]"}], "]"}], "==", 
+                 "0"}], "&&", RowBox[{RowBox[{"a", "[", RowBox[{"[", "8", 
+                     "]"}], "]"}], "==", "0"}]}]}], "]"}]}], ";"}], 
+     "\[IndentingNewLine]", 
+     RowBox[{RowBox[{"cp", "=", RowBox[{"Select", "[", 
+           RowBox[{RowBox[{"Range", "[", RowBox[{"0", ",", "255"}], "]"}], 
+             ",", "centrePermutiveQ"}], "]"}]}], ";"}], 
+     "\[IndentingNewLine]", 
+     RowBox[{"<|", RowBox[{RowBox[{"\"affine\"", "->", 
+           RowBox[{"Intersection", "[", RowBox[{"containsD", ",", 
+               "affineRules"}], "]"}]}], ",", "\[IndentingNewLine]", "  ", 
+         RowBox[{"\"q appears only on its own (centre-permutive)\"", "->", 
+           RowBox[{"Complement", "[", RowBox[{RowBox[{"Intersection", "[", 
+                 RowBox[{"containsD", ",", "cp"}], "]"}], ",", 
+               "affineRules"}], "]"}]}], ",", "\[IndentingNewLine]", "  ", 
+         RowBox[{"\"neither\"", "->", RowBox[{"Complement", "[", 
+             RowBox[{"containsD", ",", "affineRules", ",", "cp"}], "]"}]}]}], 
+       "|>"}]}], "Input", ExpressionUUID -> 
+    "c23f5cef-7329-4f49-8ea7-e830acf1aa1b"], 
+  Cell[TextData[{"The ", StyleBox["affine", FontWeight -> Bold], 
+     " rules, by the Jacobian argument above."}], "Item", 
+   ExpressionUUID -> "0c3d4349-05f2-0f4c-85f9-3755642fd79d"], 
+  Cell[TextData[{"The ", StyleBox["centre-permutive", FontWeight -> Bold], 
+     " rules, ", StyleBox["f", FontSlant -> Italic], " = ", 
+     StyleBox["q", FontSlant -> Italic], " + ", 
+     StyleBox["g", FontSlant -> Italic], "(", StyleBox["p", 
+      FontSlant -> Italic], ", ", StyleBox["r", FontSlant -> Italic], 
+     "), where ", StyleBox["q", FontSlant -> Italic], " appears only as a \
+lone term. These are exactly the rules covered by the interval theorem in the \
+damage paper, so the polynomial shape ", StyleBox["is", FontSlant -> Italic], 
+     " that theorem's hypothesis."}], "Item", 
+   ExpressionUUID -> "1c657d39-4228-f04a-b4aa-83aa7f47fe44"], 
+  Cell[TextData[{StyleBox["8 exceptional rules", FontWeight -> Bold], ", {4, \
+8, 36, 64, 219, 223, 239, 253}, which form just three symmetry classes. Their \
+polynomials don't show an obvious reason; the damage paper handles them with \
+separate family proofs."}], "Item", ExpressionUUID -> 
+    "a0f5ee98-ebb6-2742-883c-482bb432b6c4"], 
+  Cell[BoxData[RowBox[{"ruleOrbit", " ", "/@", " ", 
+      RowBox[{"{", RowBox[{"4", ",", "8", ",", "36"}], "}"}]}]], "Input", 
+   ExpressionUUID -> "f4cbd60f-478e-074e-9d23-7ac305bc3733"], 
+  Cell[TextData[
+    {StyleBox["R \[SubsetEqual] D (\"every reached cell changes\", 76 \
+rules).", FontWeight -> Bold], " Cancellation needs two paths that undo each \
+other, and that needs a derivative that can switch direction. A rule is ", 
+     StyleBox["unate", FontWeight -> Bold], " if flipping any single input \
+always moves the output the same way (always 0\[RightArrow]1, or always \
+1\[RightArrow]0). Every one of the 76 rules is unate (checked over all 256): \
+"}], "CodeText", ExpressionUUID -> "aeea078a-5aff-e446-8701-53086f0e62dd"], 
+  Cell[BoxData[{RowBox[{RowBox[{RowBox[{"unateQ", "[", "r_", "]"}], ":=", 
+         RowBox[{"AllTrue", "[", RowBox[{RowBox[{"{", RowBox[{"0", ",", "1", 
+                 ",", "2"}], "}"}], ",", RowBox[{"Function", "[", RowBox[
+                {"k", ",", RowBox[{"!", " ", RowBox[{"SubsetQ", "[", 
+                     "\[IndentingNewLine]", "     ", RowBox[{RowBox[{"Union", 
+                         "[", RowBox[{"Table", "[", RowBox[{RowBox[{RowBox[
+                          {"BitGet", "[", RowBox[{"r", ",", RowBox[{"BitOr", 
+                          "[", RowBox[{"c", ",", RowBox[{"2", "^", "k"}]}], 
+                          "]"}]}], "]"}], "-", RowBox[{"BitGet", "[", RowBox[
+                          {"r", ",", "c"}], "]"}]}], ",", RowBox[{"{", RowBox[
+                          {"c", ",", RowBox[{"Select", "[", RowBox[{RowBox[
+                          {"Range", "[", RowBox[{"0", ",", "7"}], "]"}], ",", 
+                          RowBox[{RowBox[{RowBox[{"BitGet", "[", RowBox[{"#", 
+                          ",", "k"}], "]"}], "==", "0"}], " ", "&"}]}], 
+                          "]"}]}], "}"}]}], "]"}], "]"}], ",", RowBox[
+                        {"{", RowBox[{RowBox[{"-", "1"}], ",", "1"}], 
+                         "}"}]}], "]"}]}]}], "]"}]}], "]"}]}], ";"}], 
+     "\[IndentingNewLine]", 
+     RowBox[{"{", RowBox[{RowBox[{"Count", "[", 
+           RowBox[{RowBox[{"Range", "[", RowBox[{"0", ",", "255"}], "]"}], 
+             ",", RowBox[{"_", "?", "unateQ"}]}], "]"}], ",", 
+         RowBox[{"SubsetQ", "[", RowBox[{RowBox[{"Select", "[", RowBox[
+                {RowBox[{"Range", "[", RowBox[{"0", ",", "255"}], "]"}], ",", 
+                 "unateQ"}], "]"}], ",", "guaranteesD"}], "]"}]}], "}"}]}], 
+   "Input", ExpressionUUID -> "f961f369-76a6-f84c-bb3f-60fd29be58d1"], 
+  Cell[TextData[{"So being unate is necessary (104 rules are unate, 76 of \
+them get the guarantee). Unateness is about the ", 
+     StyleBox["signs", FontSlant -> Italic], " of the derivatives rather than \
+which terms appear, so it isn't readable directly from the ANF. That's a fair \
+summary of the whole section: the polynomial explains the linear part of \
+damage exactly, the centre-permutive theorem neatly, and the rest only \
+partially. "}], "Text", ExpressionUUID -> 
+    "7adba89c-6d82-964f-aff4-ed39e3319692"], 
+  Cell["8. Follow-ups: the 8 leftover rules, and how far L tracks D", 
+   "Section", ExpressionUUID -> "9917def2-afcc-3343-8ff7-87d7924a0a08"], 
+  Cell["Why the 8 leftover rules satisfy D \[SubsetEqual] R", "Subsection", 
+   ExpressionUUID -> "381aae0c-a914-0648-a793-57de0cdabb5d"], 
+  Cell[TextData[{"Section 7 left 8 rules, {4, 8, 36, 64, 219, 223, 239, 253}, \
+that guarantee \"every change has a path\" without being affine or \
+centre-permutive. They turn out to have one thing in common: they ", 
+     StyleBox["stop changing", FontWeight -> Bold], 
+     ". Applying the rule once more after ", StyleBox["k", 
+      FontSlant -> Italic], " steps does nothing new, ", 
+     StyleBox["F", FontSlant -> Italic], "^(", 
+     StyleBox["k", FontSlant -> Italic], "+1) = ", 
+     StyleBox["F", FontSlant -> Italic], "^", StyleBox["k", 
+      FontSlant -> Italic], ", with ", StyleBox["k", FontSlant -> Italic], 
+     " = 1 or 2. As polynomials, that's an identity: the ANF of the (", 
+     StyleBox["k", FontSlant -> Italic], 
+     "+1)-step map equals the ANF of the ", StyleBox["k", 
+      FontSlant -> Italic], "-step map, so in the lifted space of section 6 \
+the matrix becomes idempotent. "}], "Text", ExpressionUUID -> 
+    "6a57ae83-db77-4a44-86af-d639eb8dd245"], 
+  Cell[BoxData[
+    {RowBox[{RowBox[{RowBox[{"blockStep", "[", RowBox[{"r_", ",", "w_List"}], 
+           "]"}], ":=", RowBox[{"BitGet", "[", RowBox[{"r", ",", 
+             RowBox[{RowBox[{"4", " ", RowBox[{"Most", "[", RowBox[{"Most", 
+                     "[", "w", "]"}], "]"}]}], "+", RowBox[{"2", " ", 
+                 RowBox[{"Rest", "[", RowBox[{"Most", "[", "w", "]"}], 
+                   "]"}]}], "+", RowBox[{"Rest", "[", RowBox[{"Rest", "[", 
+                   "w", "]"}], "]"}]}]}], "]"}]}], ";"}], 
+     "\[IndentingNewLine]", 
+     RowBox[{RowBox[{RowBox[{"settleK", "[", RowBox[{"r_", ",", 
+             RowBox[{"kmax_", ":", " ", "3"}]}], "]"}], ":=", 
+         RowBox[{"SelectFirst", "[", RowBox[{RowBox[{"Range", "[", RowBox[
+                {"0", ",", "kmax"}], "]"}], ",", RowBox[{"Function", "[", 
+               RowBox[{"k", ",", RowBox[{"AllTrue", "[", RowBox[
+                    {RowBox[{"Tuples", "[", RowBox[{RowBox[{"{", RowBox[
+                          {"0", ",", "1"}], "}"}], ",", RowBox[{RowBox[
+                          {"2", " ", "k"}], "+", "3"}]}], "]"}], ",", 
+                     "\[IndentingNewLine]", "     ", RowBox[{RowBox[
+                        {RowBox[{"First", "[", RowBox[{"Nest", "[", RowBox[
+                          {RowBox[{RowBox[{"blockStep", "[", RowBox[{"r", 
+                          ",", "#"}], "]"}], " ", "&"}], ",", "#", ",", 
+                          RowBox[{"k", "+", "1"}]}], "]"}], "]"}], "==", 
+                         RowBox[{RowBox[{"Nest", "[", RowBox[{RowBox[
+                          {RowBox[{"blockStep", "[", RowBox[{"r", ",", "#"}], 
+                          "]"}], " ", "&"}], ",", "#", ",", "k"}], "]"}], 
+                          "[", RowBox[{"[", "2", "]"}], "]"}]}], " ", 
+                       "&"}]}], "]"}]}], "]"}], ",", "None"}], "]"}]}], 
+       ";"}], "\[IndentingNewLine]", 
+     RowBox[{RowBox[{"eventuallyFixed", "=", RowBox[{"Select", "[", 
+           RowBox[{RowBox[{"Range", "[", RowBox[{"0", ",", "255"}], "]"}], 
+             ",", RowBox[{RowBox[{"IntegerQ", "[", RowBox[{"settleK", "[", 
+                   "#", "]"}], "]"}], " ", "&"}]}], "]"}]}], ";"}], 
+     "\[IndentingNewLine]", RowBox[{"KeySort", "[", 
+       RowBox[{"GroupBy", "[", RowBox[{"eventuallyFixed", ",", "settleK"}], 
+         "]"}], "]"}]}], "Input", ExpressionUUID -> 
+    "1f986b29-3282-cd4b-bc0d-282bf52913bf"], 
+  Cell[TextData[{"Rules 4 and 223 are idempotent (", 
+     StyleBox["F", FontSlant -> Italic], "\262 = ", 
+     StyleBox["F", FontSlant -> Italic], ": Rule 4 keeps only isolated 1s, \
+and a row of isolated 1s is fixed). Rules 8, 64, 239 and 253 are even \
+simpler: ", StyleBox["F", FontSlant -> Italic], "\262 is constant, so every \
+flip is erased within two steps. Rules 36 and 219 settle after two steps."}], 
+   "Text", ExpressionUUID -> "12f4afb1-3a1f-b944-bfb4-1b79195d9408"], 
+  Cell[TextData[{"Once a rule has settled, the Jacobians stop changing too, \
+so \"does D \[SubsetEqual] R hold for all time?\" becomes a finite check over \
+a few steps. That's how the damage paper's proof record handles them (for \
+Rule 4 it is the identity ", StyleBox["J", FontSlant -> Italic], "(", 
+     StyleBox["Fx", FontSlant -> Italic], ") ", 
+     StyleBox["J", FontSlant -> Italic], "(", StyleBox["x", 
+      FontSlant -> Italic], ") = ", StyleBox["J", FontSlant -> Italic], "(", 
+     StyleBox["x", FontSlant -> Italic], 
+     ") over the Boolean semiring). Putting the three groups together: "}], 
+   "CodeText", ExpressionUUID -> "d0d13ea6-f97a-1248-b99a-5f8b93bbdf24"], 
+  Cell[BoxData[RowBox[
+     {"{", RowBox[{RowBox[{"SubsetQ", "[", RowBox[
+           {RowBox[{"Union", "[", RowBox[{"affineRules", ",", "cp", ",", 
+                "eventuallyFixed"}], "]"}], ",", "containsD"}], "]"}], ",", 
+        RowBox[{"Complement", "[", RowBox[{"eventuallyFixed", ",", 
+            "containsD"}], "]"}]}], "}"}]], "Input", 
+   ExpressionUUID -> "21313ebb-32ce-b94e-b3c3-7e9a3390fa39"], 
+  Cell[TextData[{"Every rule with D \:2286 R is affine, centre-permutive, or fixed after at most two steps. Settling alone does not suffice. All ten exceptions in the second list have a two-step witness. For Rule 237, start with 01011 and flip the fourth bit to get 01001. At depth two their centre outputs differ, yet the baseline Jacobians give no path there. Only those five starting bits can affect the target."}], "Text", 
+   ExpressionUUID -> "a9dfdc40-80aa-9641-8671-b66f2a18fe2b"], 
+  Cell["How far does the linear approximation go?", "Subsection", 
+   ExpressionUUID -> "ff8ddfb1-6358-c44a-bfd3-aa4ed5a62359"], 
+  Cell[TextData[{"L(t) tracks the first-order effect along the original run. At t = 1 it is exact for one starting flip. To measure later disagreement, I summed |D \:0394 L| and |D \:222a L| over 30 seeded random starts on a 161-cell ring and steps 1 through 60, then divided the totals for each rule (zero for an empty union). The 256 rounded values below are embedded so the notebook runs on its own. The repository's checks/followups.py regenerates them."}], "CodeText", 
+   ExpressionUUID -> "8759a1e2-2f74-674e-8d92-c9a589c2f537"], 
+  Cell[BoxData[
+    {RowBox[{RowBox[{"mismatch","=",RowBox[{"AssociationThread","[",RowBox[{RowBox[{"Range","[",RowBox[{"0",",","255"}],"]"}],",",RowBox[{"{",RowBox[{"0", ",", "0.3826", ",", "0.2579", ",", "0.7422", ",", "0", ",", "0.645", ",", "0.7542", ",", "0.7294", ",", "0.2222", ",", "0.7884", ",", "0.0645", ",", "0.6507", ",", "0.2088", ",", "0.7593", ",", "0.8959", ",", "0", ",", "0.2355", ",", "0.755", ",", "0.6762", ",", "0.6577", ",", "0.7698", ",", "0.645", ",", "0.74", ",", "0.7163", ",", "0.6656", ",", "0.8316", ",", "0.7256", ",", "0.4685", ",", "0.5926", ",", "0.4933", ",", "0.6464", ",", "0.7399", ",", "0.1429", ",", "0.6728", ",", "0.1489", ",", "0.6293", ",", "0.6308", ",", "0.7813", ",", "0.736", ",", "0.3273", ",", "0.3445", ",", "0.7358", ",", "0.2038", ",", "0.8945", ",", "0.6", ",", "0.6687", ",", "0.6753", ",", "0.7115", ",", "0.1983", ",", "0.7237", ",", "0.4987", ",", "0", ",", "0.7285", ",", "0.3872", ",", "0.7289", ",", "0.7252", ",", "0.7603", ",", "0.7713", ",", "0.6764", ",", "0.6594", ",", "0", ",", "0.8081", ",", "0.8556", ",", "0.5157", ",", "0.2667", ",", "0.7751", ",", "0.6524", ",", "0.8579", ",", "0.2469", ",", "0.625", ",", "0.4631", ",", "0.3901", ",", "0.8831", ",", "0.7846", ",", "0.6315", ",", "0.6603", ",", "0.0824", ",", "0.7684", ",", "0.4724", ",", "0.7645", ",", "0.2469", ",", "0.6844", ",", "0.6984", ",", "0.3065", ",", "0.8066", ",", "0", ",", "0.6543", ",", "0.7633", ",", "0.562", ",", "0.6665", ",", "0", ",", "0.7562", ",", "0.4027", ",", "0.7618", ",", "0.6767", ",", "0.6983", ",", "0.3025", ",", "0.7274", ",", "0.6707", ",", "0.8929", ",", "0.7124", ",", "0.6668", ",", "0", ",", "0.7771", ",", "0.8541", ",", "0", ",", "0.6855", ",", "0.7358", ",", "0.3024", ",", "0.7552", ",", "0.7127", ",", "0.8617", ",", "0.2472", ",", "0.9025", ",", "0.6597", ",", "0.6226", ",", "0.5695", ",", "0.717", ",", "0.8562", ",", "0.6521", ",", "0.6754", ",", "0.734", ",", "0.7129", ",", "0.7624", ",", "0.7353", ",", "0.771", ",", "0.7864", ",", "0.6269", ",", "0.0417", ",", "0.7593", ",", "0.3364", ",", "0.8436", ",", "0.3428", ",", "0.6379", ",", "0.7946", ",", "0.653", ",", "0.2529", ",", "0.7271", ",", "0.2646", ",", "0.5534", ",", "0.3651", ",", "0.5025", ",", "0.9324", ",", "0.8303", ",", "0.4499", ",", "0.8502", ",", "0.6704", ",", "0.7397", ",", "0.696", ",", "0.6478", ",", "0", ",", "0.7288", ",", "0.7167", ",", "0", ",", "0.5103", ",", "0.7408", ",", "0.6945", ",", "0.6046", ",", "0.766", ",", "0.7446", ",", "0.2037", ",", "0.7207", ",", "0.3724", ",", "0.7216", ",", "0.6283", ",", "0", ",", "0.5822", ",", "0.7141", ",", "0.4429", ",", "0.6726", ",", "0", ",", "0.203", ",", "0.7447", ",", "0.4756", ",", "0.3189", ",", "0.2387", ",", "0.3907", ",", "0.6963", ",", "0.8383", ",", "0.7017", ",", "0.6338", ",", "0.6851", ",", "0.6513", ",", "0.6397", ",", "0.5947", ",", "0.7385", ",", "0.5405", ",", "0.198", ",", "0.6923", ",", "0.5036", ",", "0.3299", ",", "0.1897", ",", "0.2131", ",", "0.7247", ",", "0.7005", ",", "0", ",", "0.4346", ",", "0.5744", ",", "0.6603", ",", "0.5133", ",", "0.3742", ",", "0.3479", ",", "0.7327", ",", "0.5946", ",", "0", ",", "0.1044", ",", "0.3872", ",", "0.1297", ",", "0.3078", ",", "0.6071", ",", "0.6154", ",", "0.7594", ",", "0.8715", ",", "0.8057", ",", "0.7372", ",", "0.7324", ",", "0.7855", ",", "0.5287", ",", "0.6311", ",", "0.656", ",", "0.4548", ",", "0.1773", ",", "0.3588", ",", "0", ",", "0.4414", ",", "0.6686", ",", "0.6523", ",", "0.8127", ",", "0.564", ",", "0.5045", ",", "0.593", ",", "0.6701", ",", "0.6403", ",", "0.8491", ",", "0.439", ",", "0.2393", ",", "0.6101", ",", "0.9006", ",", "0.4583", ",", "0.1538", ",", "0", ",", "0.1829", ",", "0.372", ",", "0.1849", ",", "0.2845", ",", "0.2218", ",", "0.4258", ",", "0.2052", ",", "0.316", ",", "0.3377", ",", "0.2466", ",", "0.2245", ",", "0.2609", ",", "0.1515", ",", "0.1951", ",", "0"}],"}"}]}],"]"}]}],";"}],
+     "\[IndentingNewLine]", RowBox[{"ArrayPlot", "[", 
+       RowBox[{RowBox[{"Partition", "[", RowBox[
+            {RowBox[{"Lookup", "[", RowBox[{"mismatch", ",", RowBox[
+                  {"Range", "[", RowBox[{"0", ",", "255"}], "]"}]}], "]"}], 
+             ",", "16"}], "]"}], ",", RowBox[{"ColorFunction", "->", 
+           "\"SunsetColors\""}], ",", RowBox[{"ColorFunctionScaling", "->", 
+           "False"}], ",", "\[IndentingNewLine]", " ", 
+         RowBox[{"PlotLegends", "->", RowBox[{"BarLegend", "[", 
+             RowBox[{"{", RowBox[{"\"SunsetColors\"", ",", RowBox[
+                  {"{", RowBox[{"0", ",", "1"}], "}"}]}], "}"}], "]"}]}], 
+         ",", RowBox[{"Mesh", "->", "True"}], ",", 
+         RowBox[{"ImageSize", "->", "450"}], ",", "\[IndentingNewLine]", " ", 
+         RowBox[{"Epilog", "->", RowBox[{"Table", "[", 
+             RowBox[{RowBox[{"Text", "[", RowBox[{RowBox[{"Style", "[", 
+                     RowBox[{RowBox[{RowBox[{"16", " ", "i"}], "+", "j"}], 
+                       ",", "7", ",", RowBox[{"If", "[", RowBox[{RowBox[
+                          {RowBox[{"mismatch", "[", RowBox[{RowBox[{"16", 
+                          " ", "i"}], "+", "j"}], "]"}], "<", "0.5"}], ",", 
+                          "White", ",", "Black"}], "]"}]}], "]"}], ",", 
+                   RowBox[{"{", RowBox[{RowBox[{"j", "+", "0.5"}], ",", 
+                       RowBox[{"15.5", "-", "i"}]}], "}"}]}], "]"}], ",", 
+               RowBox[{"{", RowBox[{"i", ",", "0", ",", "15"}], "}"}], ",", 
+               RowBox[{"{", RowBox[{"j", ",", "0", ",", "15"}], "}"}]}], 
+             "]"}]}]}], "]"}]}], "Input", ExpressionUUID -> 
+    "676fbbd4-1ebd-2447-ba54-7922e79bb70b"], 
+  Cell[TextData[{"The sample gives zero mismatch for exactly 18 rules. This is also the exact single-flip list on the line: the 16 affine rules, plus ", StyleBox["4 and 223", FontWeight -> Bold], ". Here is a short finite certificate. Rule 4 keeps isolated ones, so each of the two trajectories is fixed after its first step; Rule 223 follows by swapping 0 and 1 in inputs and output. Write y for the fixed baseline and d for the fixed difference. Testing the 32 five-bit words and all five possible flip sites checks J(y)d = d at the centre. Since L(1) = d and J(y) never changes, L(t) = d forever. The same two-step test finds a D \:2260 L witness for each of the other 238 rules (checks/single_flip_two_step.py). The measurements below quantify how often they disagree, not whether they can."}], "CodeText", 
+   ExpressionUUID -> "47ec929f-3100-bd42-9063-846dc61bbd13"], 
+  Cell[BoxData[RowBox[{"Grid", "[", 
+      RowBox[{RowBox[{"Prepend", "[", RowBox[
+           {RowBox[{"Table", "[", RowBox[{RowBox[{RowBox[{RowBox[{"{", 
+                      RowBox[{"cl", ",", RowBox[{"Length", "[", "#", "]"}], 
+                        ",", RowBox[{"NumberForm", "[", RowBox[{RowBox[
+                          {"Mean", "[", "#", "]"}], ",", "3"}], "]"}]}], 
+                      "}"}], " ", "&"}], "[", RowBox[{"Lookup", "[", 
+                    RowBox[{"mismatch", ",", RowBox[{"Select", "[", RowBox[
+                         {RowBox[{"Range", "[", RowBox[{"0", ",", "255"}], 
+                          "]"}], ",", RowBox[{RowBox[{RowBox[{"damageClass", 
+                          "[", "#", "]"}], "==", "cl"}], " ", "&"}]}], 
+                        "]"}]}], "]"}], "]"}], ",", RowBox[{"{", 
+                  RowBox[{"cl", ",", "classes"}], "}"}]}], "]"}], ",", 
+            "\[IndentingNewLine]", "  ", RowBox[{"{", RowBox[{"\"class\"", 
+                ",", "\"rules\"", ",", "\"mean mismatch\""}], "}"}]}], "]"}], 
+        ",", RowBox[{"Frame", "->", "All"}]}], "]"}]], "Input", 
+   ExpressionUUID -> "1d3a8eed-844f-8945-8531-97747c856eea"], 
+  Cell[TextData[{"Across the sampled runs, the Neither class has the largest mean mismatch (about 0.65); the Exact class has zero. Rule 30 typically first differs at t = 2, and roughly two thirds of the cells in the pooled union disagree over the 60 steps. This measures disagreement over all sampled steps, not just the last row."}], "Text", 
+   ExpressionUUID -> "573d767d-d27c-e44a-a861-ac57d0cc6277"], 
+  Cell["9. So, which matrices?", "Section", ExpressionUUID -> 
+    "5dd801d9-262b-d945-be17-ff58eedbf466"], 
+  Cell[TextData[{StyleBox["Every rule", FontWeight -> Bold], ": one 8 \
+\[Times] 8 Sierpinski matrix turns its table into its polynomial (and back)."}\
+], "Item", ExpressionUUID -> "872cb26f-9211-7146-a024-c1773404917a"], 
+  Cell[TextData[{StyleBox["The 16 affine rules:", FontWeight -> Bold], " use M on the original row for a linear rule, or an augmented row (x,1) if the update has a constant. Rule 90's sparsely supported powers make the Sierpinski pattern visible."}], "Item", 
+   ExpressionUUID -> "5d98890f-d97b-b342-b6ce-e477c4243c09"], 
+  Cell[TextData[{StyleBox["The other 240:", FontWeight -> Bold], " no fixed linear map on ordinary rows. A matrix can describe evolution in a larger space of states or products, but the dimension can grow exponentially."}], "Item", ExpressionUUID -> 
+    "12d250a9-acdc-514c-a884-48d2237c366c"], 
+  Cell[TextData[{StyleBox["Damage, for every rule", FontWeight -> Bold], ": a \
+product of row-dependent Jacobian matrices. Over the integers it gives \
 reachability R, mod 2 it gives the linearised damage L, and the real damage D \
-adds the joint effects from product terms."
-}], "Item",ExpressionUUID->"97756576-24c9-4c41-b161-a46aec192f2a"],
-
-Cell[TextData[{
- "Next I'd like to follow the Jacobian product further: how far L(",
- StyleBox["t",
-  FontSlant->Italic],
- ") stays a good approximation of D(",
- StyleBox["t",
-  FontSlant->Italic],
- ") for each rule, and whether the 8 exceptional D \[SubsetEqual] R rules \
-have an algebraic explanation. "
-}], "Text",ExpressionUUID->"7983fad8-d7af-464a-a012-2a96d101f2d4"],
-
-Cell["References", "Section",ExpressionUUID->"ac70d3d4-8667-1643-8487-792d1a212dd4"],
-
-Cell[TextData[{
- "S. Wolfram, ",
- StyleBox["A New Kind of Science",
-  FontSlant->Italic],
- ", Wolfram Media (2002), especially chapter 3 and the notes on additive \
-rules."
-}], "Item",ExpressionUUID->"96f5b11a-a892-ef47-b629-8bfd1d285e59"],
-
-Cell[TextData[{
- "O. Martin, A. M. Odlyzko, S. Wolfram, \"Algebraic properties of cellular \
-automata\", ",
- StyleBox["Comm. Math. Phys.",
-  FontSlant->Italic],
- " 93 (1984) 219\[Dash]258."
-}], "Item",ExpressionUUID->"794d7b39-7f12-fd42-b9e8-33279cc6a11a"],
-
-Cell["\<\
-S. Prime, Damage propagation in elementary cellular automata, \
-github.com/sudodotslashsteph/ca-research (ca-damage-propagation)\
-\>", "Item",ExpressionUUID->"238dc11d-c662-424c-a9c4-1632bb940510"],
-
-Cell["\<\
-Source for this notebook: github.com/sudodotslashsteph/ca-research \
-(ECAMatrix.wl, MIT licence)\
-\>", "Item",ExpressionUUID->"2e91ca68-2997-f342-8c5c-c2c44d573462"]
-},
-FrontEndVersion->"15.0 for Microsoft Windows (64-bit) (July 2, 2026)",
-StyleDefinitions->"Default.nb",
-ExpressionUUID->"ef2ca798-92d0-b94f-a0ce-befa9ce72985"
-]
-(* End of Notebook Content *)
-
-(* Internal cache information *)
-(*CellTagsOutline
-CellTagsIndex->{}
-*)
-(*CellTagsIndex
-CellTagsIndex->{}
-*)
-(*NotebookFileOutline
-Notebook[{
-Cell[554, 20, 113, 0, 70, "Title",ExpressionUUID->"8641f853-943d-3643-aed6-d9f73fd87012"],
-Cell[670, 22, 127, 0, 70, "Section",ExpressionUUID->"f09d7918-2caa-4944-8b7e-e65e094016ac"],
-Cell[800, 24, 518, 10, 70, "Text",ExpressionUUID->"1aa3c723-6724-d248-bc1c-07c233aaef06"],
-Cell[1311, 36, 454, 18, 70, "Text",ExpressionUUID->"db148877-7f0b-8348-ae7c-e106e87fd5a1"],
-Cell[1750, 56, 603, 21, 70, "Text",ExpressionUUID->"e4194ea5-ebf2-6a49-9690-11a5777cb162"],
-Cell[2335, 79, 293, 6, 70, "Text",ExpressionUUID->"dad0c744-59ba-5246-968a-66f6c8346cc8"],
-Cell[2625, 87, 325, 6, 70, "Text",ExpressionUUID->"a26ebbfe-a8c3-dd4c-aaac-7536fc21bbd2"],
-Cell[2947, 95, 168, 3, 70, "Text",ExpressionUUID->"67c9b929-f6fd-6a4a-95f9-800e1aac6607"],
-Cell[3115, 100, 105, 0, 70, "Section",ExpressionUUID->"1ff5999b-74e4-2d46-a9a3-90e5cace5f37"],
-Cell[3223, 102, 448, 13, 70, "Text",ExpressionUUID->"95534986-ec66-4748-a195-838dfc4d1b47"],
-Cell[3661, 117, 166, 3, 70, "Input",ExpressionUUID->"24e1be73-df97-9a40-918f-01d5653c22af"],
-Cell[3827, 122, 470, 20, 70, "CodeText",ExpressionUUID->"c870a096-affb-0e41-b743-d7297e94a94e"],
-Cell[4280, 144, 577, 14, 70, "Input",ExpressionUUID->"97302966-4555-db4b-a8bc-e50ab770b7d3"],
-Cell[4846, 160, 130, 0, 70, "Section",ExpressionUUID->"7366fec0-ac20-a445-b3cf-fc7214f19fb4"],
-Cell[4979, 162, 693, 27, 70, "Text",ExpressionUUID->"72833fc5-a3eb-584f-9c9d-b736eb17e466"],
-Cell[5648, 191, 254, 4, 70, "CodeText",ExpressionUUID->"5a8106b8-82e9-6a49-88f5-59841d3101f2"],
-Cell[5901, 197, 613, 17, 70, "Input",ExpressionUUID->"f59bd87b-5b11-3b4e-908f-ad065b603b18"],
-Cell[6500, 216, 455, 17, 70, "CodeText",ExpressionUUID->"57a6b466-97d5-6e48-9db7-731530e50496"],
-Cell[6941, 235, 362, 10, 70, "Input",ExpressionUUID->"17e20f0e-a123-a54f-94d7-608ecb8e6fe1"],
-Cell[7296, 247, 238, 3, 70, "Text",ExpressionUUID->"7f42c998-cea3-e74b-951d-23df316a381c"],
-Cell[7534, 252, 245, 6, 70, "Input",ExpressionUUID->"b4adfaa2-39d5-474a-9db9-6d74c6f7b911"],
-Cell[7776, 260, 115, 0, 70, "CodeText",ExpressionUUID->"e7742389-e908-5d4c-b1e3-10219275cec7"],
-Cell[7894, 262, 2122, 59, 70, "Input",ExpressionUUID->"e583fa5e-76eb-774c-99f4-d0e829627883"],
-Cell[9960, 323, 1141, 39, 70, "CodeText",ExpressionUUID->"8b6c385d-149b-7e4e-9b2d-d16fc9e6c0a7"],
-Cell[11065, 364, 297, 7, 70, "Input",ExpressionUUID->"09934eef-9c08-bb45-8be6-c8b431e39cb9"],
-Cell[11358, 373, 224, 3, 70, "CodeText",ExpressionUUID->"9850ff76-ecb2-1547-bcb2-a36cf698b52e"],
-Cell[11582, 378, 1050, 29, 70, "Input",ExpressionUUID->"0e2a69cc-b83b-8547-bea2-eb2309b7b954"],
-Cell[12606, 409, 123, 0, 70, "Section",ExpressionUUID->"ba2275a6-0094-6c49-9622-d61f6b4b927e"],
-Cell[12732, 411, 318, 6, 70, "Text",ExpressionUUID->"02a32033-a805-9045-8715-39fd1327c6e0"],
-Cell[13047, 419, 918, 23, 70, "Input",ExpressionUUID->"69c2a389-b9d6-2c46-9eea-f9e80d7f14f2"],
-Cell[13945, 444, 366, 14, 70, "CodeText",ExpressionUUID->"b697b343-7b48-2040-a070-de1ea90582a9"],
-Cell[14300, 460, 293, 7, 70, "Input",ExpressionUUID->"654d878f-b786-f845-80d6-3f1556bece3c"],
-Cell[14589, 469, 251, 6, 70, "CodeText",ExpressionUUID->"28c5271f-7586-d843-9b7d-d37a227a1553"],
-Cell[14837, 477, 2191, 56, 70, "Input",ExpressionUUID->"cbe5f049-8b93-c94f-93d1-e0ece1a63d1b"],
-Cell[16975, 535, 261, 6, 70, "Input",ExpressionUUID->"80ec56c1-8390-5d41-b16e-b0639edf1138"],
-Cell[17233, 543, 379, 8, 70, "Text",ExpressionUUID->"ebc8bddf-d530-e242-9bab-a7d787ba5d60"],
-Cell[17607, 553, 537, 16, 70, "Input",ExpressionUUID->"40dde607-fabd-b442-9824-0ced7f6d0104"],
-Cell[18131, 571, 104, 0, 70, "Section",ExpressionUUID->"d87d54c7-028c-a449-8b1b-37fc63f90248"],
-Cell[18238, 573, 359, 9, 70, "Text",ExpressionUUID->"d6a7c9ba-80b8-cb48-bd11-61068c813970"],
-Cell[18591, 584, 468, 13, 70, "CodeText",ExpressionUUID->"a953781f-a755-374b-8f94-052234d16c92"],
-Cell[19049, 599, 2754, 79, 70, "Input",ExpressionUUID->"c963d260-886d-5447-8dcd-abdd740b5833"],
-Cell[21727, 680, 260, 6, 70, "Input",ExpressionUUID->"23e0e626-4fea-9c46-9c3f-c6438ebd4f16"],
-Cell[21984, 688, 263, 6, 70, "CodeText",ExpressionUUID->"154f5e55-29a0-5e40-909b-b38a35128827"],
-Cell[22244, 696, 302, 7, 70, "Input",ExpressionUUID->"740366a5-1b58-df44-81cd-014ab40f4747"],
-Cell[22542, 705, 542, 16, 70, "CodeText",ExpressionUUID->"d0cd25ae-01a6-af49-a92d-46bfabeffe61"],
-Cell[23071, 723, 516, 14, 70, "Input",ExpressionUUID->"5aa3c97e-3097-e142-b02b-180e3303a9a0"],
-Cell[23576, 739, 381, 7, 70, "CodeText",ExpressionUUID->"83a2d8f3-aae0-8442-be67-10ec412e819e"],
-Cell[23953, 748, 554, 16, 70, "Input",ExpressionUUID->"d6a58e5c-80df-ba47-9888-d8c9c49ec218"],
-Cell[24494, 766, 189, 5, 70, "Section",ExpressionUUID->"52a1e42b-f75d-864b-bd1f-52823c8ab008"],
-Cell[24681, 773, 348, 7, 70, "Text",ExpressionUUID->"08ab95a3-8fee-4a4f-a3c5-9540f5d1af05"],
-Cell[25025, 782, 734, 22, 70, "Input",ExpressionUUID->"7fe26825-6109-8843-ae37-83170e2486a5"],
-Cell[25740, 806, 550, 23, 70, "CodeText",ExpressionUUID->"6f8e8d1d-26bd-9340-bfbe-d13f9bf37cb8"],
-Cell[26270, 831, 3575, 102, 70, "Input",ExpressionUUID->"2d759028-d095-5f41-a3c1-6938f418b66a"],
-Cell[29746, 935, 794, 18, 70, "CodeText",ExpressionUUID->"4db42bd3-2d12-d94c-99db-1b2b7c7fd042"],
-Cell[30525, 955, 582, 15, 70, "Input",ExpressionUUID->"b4d4766a-b65a-2a46-8a10-ea5ea0f62b16"],
-Cell[31095, 972, 819, 35, 70, "CodeText",ExpressionUUID->"b9f98f32-d3e0-be49-9731-6fc427658a42"],
-Cell[31882, 1009, 821, 22, 70, "Input",ExpressionUUID->"d566a49c-7b99-0b42-b4d2-a0f91af29c90"],
-Cell[32684, 1033, 1004, 38, 70, "Text",ExpressionUUID->"001b07a6-fa32-d048-886c-0907921599fe"],
-Cell[33653, 1073, 633, 17, 70, "Input",ExpressionUUID->"a4f6f11f-138a-4443-bad7-5d5d15aad9c3"],
-Cell[34272, 1092, 603, 21, 70, "CodeText",ExpressionUUID->"254fa290-8b8b-454f-85b6-c814f4c3a7ee"],
-Cell[34857, 1115, 1608, 45, 70, "Input",ExpressionUUID->"003a4e4b-599a-ad48-b802-b9afdd72310b"],
-Cell[36423, 1162, 524, 16, 70, "Input",ExpressionUUID->"8b567f97-2862-e548-8952-c61502ffb323"],
-Cell[36934, 1180, 930, 35, 70, "CodeText",ExpressionUUID->"773cf9c8-e1ac-6f47-83d2-56f62049f4ee"],
-Cell[37832, 1217, 475, 14, 70, "Input",ExpressionUUID->"e49247be-20e3-6843-9404-da6d9651f5c2"],
-Cell[38296, 1233, 115, 0, 70, "Section",ExpressionUUID->"f67f7009-6659-9e42-beca-d805dd693836"],
-Cell[38414, 1235, 522, 24, 70, "CodeText",ExpressionUUID->"5b8599be-2b0f-8849-814e-f13faa682014"],
-Cell[38915, 1261, 1516, 44, 70, "Input",ExpressionUUID->"12567235-8b58-0142-bc29-1e4b3a89497e"],
-Cell[40390, 1307, 1285, 47, 70, "CodeText",ExpressionUUID->"fce10d65-48f7-1845-8132-2186d1659a17"],
-Cell[41631, 1356, 1782, 49, 70, "Input",ExpressionUUID->"87abaaf1-afa3-b449-9926-e50f4201fd44"],
-Cell[43367, 1407, 783, 22, 70, "Text",ExpressionUUID->"30ae4891-7035-1b46-81ca-4e929e2eba5c"],
-Cell[44131, 1431, 6154, 173, 70, "Input",ExpressionUUID->"db93beee-8c61-b54f-83fc-44fcdeb6b92b"],
-Cell[50115, 1606, 132, 0, 70, "CodeText",ExpressionUUID->"b782accd-7c81-7045-8e17-7961ecffbb40"],
-Cell[50250, 1608, 820, 20, 70, "Input",ExpressionUUID->"58660a28-6c59-434d-b897-6d66d656252c"],
-Cell[51053, 1630, 708, 19, 70, "Text",ExpressionUUID->"edaec966-89a0-504e-8ee8-176c48c954da"],
-Cell[51745, 1651, 1036, 28, 70, "Input",ExpressionUUID->"8769b84d-6dea-5f4d-b452-924128341e1a"],
-Cell[52756, 1681, 957, 36, 70, "Text",ExpressionUUID->"03ddf71a-6b0d-bb4f-98b8-83816f75a506"],
-Cell[53680, 1719, 109, 0, 70, "Section",ExpressionUUID->"c3620775-0238-d44b-b3bd-c1ac694bd7e6"],
-Cell[53792, 1721, 333, 7, 70, "Text",ExpressionUUID->"45d18ac5-85a0-8c44-b99b-65b394731be4"],
-Cell[54121, 1730, 583, 32, 70, "Text",ExpressionUUID->"a2079bd9-33e1-2243-bf8e-058f5fedbe2c"],
-Cell[54675, 1764, 714, 32, 70, "Text",ExpressionUUID->"70828d2f-c264-3c47-9e58-0d867842c223"],
-Cell[55360, 1798, 602, 19, 70, "Text",ExpressionUUID->"0def7363-9c0d-0a42-91bf-a22b40a7f706"],
-Cell[55946, 1819, 402, 12, 70, "Item",ExpressionUUID->"13aaa8da-2bf5-4845-ba98-6ae60be50d6e"],
-Cell[56339, 1833, 414, 15, 70, "Item",ExpressionUUID->"9c080e96-cc47-4a44-8106-f652dfae8215"],
-Cell[56741, 1850, 458, 16, 70, "Item",ExpressionUUID->"78213bfe-b655-a540-bf9b-4f7e20502ae1"],
-Cell[57186, 1868, 8483, 225, 70, "Input",ExpressionUUID->"eb101e1b-ca09-194a-a54b-016e43b784e1"],
-Cell[65447, 2095, 532, 18, 70, "Text",ExpressionUUID->"0e7361b4-e7e4-4d49-86e5-5ab7bca5bfc4"],
-Cell[65964, 2115, 115, 0, 70, "Text",ExpressionUUID->"1709bd97-2ecd-a44e-ba79-36090698354e"],
-Cell[66082, 2117, 307, 11, 70, "Item",ExpressionUUID->"7341d11f-ee6d-1445-bdbf-1ef0757c61eb"],
-Cell[66381, 2130, 598, 25, 70, "Item",ExpressionUUID->"8ad4f610-1372-bc4f-9ff5-0152934fdda7"],
-Cell[66957, 2157, 306, 6, 70, "CodeText",ExpressionUUID->"9c3228d5-2e4a-804f-9c55-1796ef144bc2"],
-Cell[67260, 2165, 1158, 29, 70, "Input",ExpressionUUID->"c5935c79-92ab-a847-9a41-c199cd9556fa"],
-Cell[68392, 2196, 122, 0, 70, "Subsection",ExpressionUUID->"dc56e829-0de9-3546-9e2e-4dc468055444"],
-Cell[68517, 2198, 276, 4, 70, "CodeText",ExpressionUUID->"7d871004-63ec-fa4e-a3f8-52578ba70a78"],
-Cell[68792, 2204, 3763, 84, 70, "Input",ExpressionUUID->"e9fa37d8-294c-de4e-8928-b66d154bf4ad"],
-Cell[72474, 2290, 600, 11, 70, "CodeText",ExpressionUUID->"2a9927ef-025a-d849-9922-7da6cdca5f20"],
-Cell[73066, 2303, 1619, 44, 70, "Input",ExpressionUUID->"c23f5cef-7329-4f49-8ea7-e830acf1aa1b"],
-Cell[74644, 2349, 180, 5, 70, "Item",ExpressionUUID->"0c3d4349-05f2-0f4c-85f9-3755642fd79d"],
-Cell[74822, 2356, 658, 27, 70, "Item",ExpressionUUID->"1c657d39-4228-f04a-b4aa-83aa7f47fe44"],
-Cell[75456, 2385, 334, 6, 70, "Item",ExpressionUUID->"a0f5ee98-ebb6-2742-883c-482bb432b6c4"],
-Cell[75787, 2393, 187, 4, 70, "Input",ExpressionUUID->"f4cbd60f-478e-074e-9d23-7ac305bc3733"],
-Cell[75973, 2399, 544, 10, 70, "CodeText",ExpressionUUID->"aeea078a-5aff-e446-8701-53086f0e62dd"],
-Cell[76510, 2411, 1924, 53, 70, "Input",ExpressionUUID->"f961f369-76a6-f84c-bb3f-60fd29be58d1"],
-Cell[78384, 2466, 518, 9, 70, "Text",ExpressionUUID->"7adba89c-6d82-964f-aff4-ed39e3319692"],
-Cell[78896, 2477, 96, 0, 70, "Section",ExpressionUUID->"5dd801d9-262b-d945-be17-ff58eedbf466"],
-Cell[78995, 2479, 222, 5, 70, "Item",ExpressionUUID->"872cb26f-9211-7146-a024-c1773404917a"],
-Cell[79215, 2486, 619, 25, 70, "Item",ExpressionUUID->"5d98890f-d97b-b342-b6ce-e477c4243c09"],
-Cell[79812, 2513, 362, 8, 70, "Item",ExpressionUUID->"12d250a9-acdc-514c-a884-48d2237c366c"],
-Cell[80169, 2523, 348, 6, 70, "Item",ExpressionUUID->"97756576-24c9-4c41-b161-a46aec192f2a"],
-Cell[80514, 2531, 382, 9, 70, "Text",ExpressionUUID->"7983fad8-d7af-464a-a012-2a96d101f2d4"],
-Cell[80890, 2542, 84, 0, 70, "Section",ExpressionUUID->"ac70d3d4-8667-1643-8487-792d1a212dd4"],
-Cell[80977, 2544, 245, 6, 70, "Item",ExpressionUUID->"96f5b11a-a892-ef47-b629-8bfd1d285e59"],
-Cell[81219, 2552, 262, 6, 70, "Item",ExpressionUUID->"794d7b39-7f12-fd42-b9e8-33279cc6a11a"],
-Cell[81478, 2560, 210, 3, 70, "Item",ExpressionUUID->"238dc11d-c662-424c-a9c4-1632bb940510"],
-Cell[81688, 2565, 178, 3, 70, "Item",ExpressionUUID->"2e91ca68-2997-f342-8c5c-c2c44d573462"]
-}
-]
-*)
-
-(* End of internal cache information *)
+adds the joint effects from product terms."}], "Item", 
+   ExpressionUUID -> "97756576-24c9-4c41-b161-a46aec192f2a"], 
+  Cell[TextData[{"Next question: how does Rule 54's left\:2013right symmetry shape its highest-degree terms? Its term count at t = 8 already outruns Rule 30's; predicting the terms, rather than counting them afterwards, would say more."}], "Text"], 
+  Cell["References", "Section", ExpressionUUID -> 
+    "ac70d3d4-8667-1643-8487-792d1a212dd4"], 
+  Cell[TextData[{"S. Wolfram, ", StyleBox["A New Kind of Science", 
+      FontSlant -> Italic], ", Wolfram Media (2002), especially chapter 3 and \
+the notes on additive rules."}], "Item", ExpressionUUID -> 
+    "96f5b11a-a892-ef47-b629-8bfd1d285e59"], 
+  Cell[TextData[{"O. Martin, A. M. Odlyzko, S. Wolfram, \"Algebraic \
+properties of cellular automata\", ", StyleBox["Comm. Math. Phys.", 
+      FontSlant -> Italic], " 93 (1984) 219\[Dash]258."}], "Item", 
+   ExpressionUUID -> "794d7b39-7f12-fd42-b9e8-33279cc6a11a"], 
+  Cell[TextData[{"S. Prime, Damage propagation in elementary cellular automata, companion paper and certificates (ca-damage-propagation in the research repository)."}], "Item", 
+   ExpressionUUID -> "238dc11d-c662-424c-a9c4-1632bb940510"], 
+  Cell[TextData[{"Wolfram Institute, Rule 30 Prize Kit: ", ButtonBox["AlgebraicDegree.lean", BaseStyle -> "Hyperlink", ButtonData -> {URL["https://github.com/WolframInstitute/Rule30PrizeKit/blob/cc6867c8fe269c04a60db9fce1720ce2dbb563fb/equivalents/Rule30Equivalents/AlgebraicDegree.lean#L569-L583"], None}], ". The two theorem statements separate degree from uniqueness."}], "Item", ExpressionUUID -> 
+    "2e91ca68-2997-f342-8c5c-c2c44d573462"]}, 
+ FrontEndVersion -> "15.0 for Microsoft Windows (64-bit) (July 2, 2026)", 
+ StyleDefinitions -> "Default.nb", ExpressionUUID -> 
+  "ef2ca798-92d0-b94f-a0ce-befa9ce72985"]

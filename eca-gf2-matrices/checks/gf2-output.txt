@@ -1,0 +1,53 @@
+PASS S8 . S8 = I (mod 2)
+PASS ANF evaluates back to every rule's table (256 rules x 8 inputs)
+PASS negative control: transposed S8 does NOT reproduce the tables
+Rule 30 = p + q + r + qr | Rule 110 = q + r + qr + pqr | Rule 54 = p + q + r + pr
+PASS Rule 30 = p + q + r + qr
+basis rules: {'1': 255, 'r': 170, 'q': 204, 'qr': 136, 'p': 240, 'pr': 160, 'pq': 192, 'pqr': 128}
+PASS Rule 30 = 240 xor 204 xor 170 xor 136
+degree counts (-1 = zero rule): {-1: 1, 0: 1, 1: 14, 2: 112, 3: 128}
+PASS degree counts 1/1/14/112/128
+PASS pqr term iff odd popcount
+PASS orbit(30) = [30, 86, 135, 149]
+PASS 88 equivalence classes
+PASS S8 Pm S8 = Pm (mirror commutes with S8)
+PASS degree constant on symmetry classes except {0,255}
+affine rules: [0, 15, 51, 60, 85, 90, 102, 105, 150, 153, 165, 170, 195, 204, 240, 255]
+PASS 16 affine rules
+PASS affine rules: row(t+1) = M row(t) + a0 reproduces direct simulation (41 cells, 30 steps)
+Rule 90, ring 33: M^1 has nonzero diagonals at offsets [1, 32]
+Rule 90, ring 33: M^2 has nonzero diagonals at offsets [2, 31]
+Rule 90, ring 33: M^4 has nonzero diagonals at offsets [4, 29]
+Rule 90, ring 33: M^8 has nonzero diagonals at offsets [8, 25]
+PASS M^1, M^2, M^4, M^8 each have exactly two diagonals
+PASS M^13 = M^8 M^4 M
+PASS Rule 90 on 16 cells: M^7 != 0 and M^8 = 0
+rules passing F(a+b) = F(a)+F(b) on 20 random pairs: [0, 60, 90, 102, 150, 170, 204, 240]
+PASS exactly the 8 linear rules pass
+rule 90 centre cell {terms, degree} t=1..8: [(2, 1), (2, 1), (4, 1), (2, 1), (4, 1), (4, 1), (8, 1), (2, 1)]
+rule 150 centre cell {terms, degree} t=1..8: [(3, 1), (3, 1), (5, 1), (3, 1), (9, 1), (5, 1), (11, 1), (3, 1)]
+rule 110 centre cell {terms, degree} t=1..8: [(4, 3), (8, 5), (20, 6), (72, 8), (192, 10), (580, 11), (1724, 12), (5136, 15)]
+rule 54 centre cell {terms, degree} t=1..8: [(4, 2), (12, 3), (42, 5), (184, 7), (540, 9), (2490, 11), (9006, 13), (38108, 15)]
+rule 30 t=1 terms=4 degree=2 top-degree terms=1 first=011
+rule 30 t=2 terms=10 degree=3 top-degree terms=2 first=01011
+rule 30 t=3 terms=30 degree=5 top-degree terms=1 first=0011111
+rule 30 t=4 terms=122 degree=7 top-degree terms=1 first=001111111
+rule 30 t=5 terms=346 degree=9 top-degree terms=1 first=00111111111
+rule 30 t=6 terms=1360 degree=11 top-degree terms=1 first=0011111111111
+rule 30 t=7 terms=4852 degree=13 top-degree terms=1 first=001111111111111
+rule 30 t=8 terms=23094 degree=15 top-degree terms=1 first=00111111111111111
+rule 30 t=9 terms=79192 degree=17 top-degree terms=1 first=0011111111111111111
+rule 30 t=10 terms=324572 degree=19 top-degree terms=1 first=001111111111111111111
+rule 30 t=11 terms=1244124 degree=21 top-degree terms=1 first=00111111111111111111111
+PASS rule 30: degree 2t-1 (t>=2), unique top term = rightmost 2t-1 cells (t>=3), up to t=11
+PASS L(t) subset of R(t) for all 256 rules (3 random rows each, 81-cell ring, 30 steps, no wrap)
+PASS D(t) = L(t) for the 16 affine rules (same runs)
+PASS negative control: D(t) != L(t) somewhere for Rule 30 and Rule 54
+PASS 16 centre-permutive rules, all in D subset R
+PASS all 16 affine rules in D subset R
+D subset R rules that are neither affine nor centre-permutive: [4, 8, 36, 64, 219, 223, 239, 253] orbits: [(4, 223), (8, 64, 239, 253), (36, 219)]
+PASS exceptional set = [4, 8, 36, 64, 219, 223, 239, 253]
+unate rules: 104 | R subset D rules: 76 | R subset D but not unate: []
+PASS every R subset D rule is unate (104 unate)
+class x degree: {'Contains damage': {1: 8, 2: 10, 3: 4}, 'Exact': {-1: 1, 0: 1, 1: 6, 3: 2}, 'Guarantees damage': {2: 28, 3: 38}, 'Neither': {2: 74, 3: 84}}
+ALL PASS

@@ -61,5 +61,5 @@ centrePermutiveQ[r_] := With[{a = anf[r]}, a[[3]] == 1 && a[[4]] == 0 && a[[7]] 
 unateQ[r_] := AllTrue[{0, 1, 2}, Function[k, ! SubsetQ[
      Union[Table[BitGet[r, BitOr[c, 2^k]] - BitGet[r, c], {c, Select[Range[0, 7], BitGet[#, k] == 0 &]}]], {-1, 1}]]];
 tripleColors = <|"R" -> RGBColor[0.2, 0.5, 0.9], "L" -> RGBColor[0.4, 0.4, 0.4], "D" -> RGBColor[0.95, 0.5, 0.1]|>;
-showTriple[r_, d_] := Row[Append[Table[Labeled[ArrayPlot[d[k], ColorRules -> {1 -> tripleColors[k], 0 -> White}, ImageSize -> 190],
+showTriple[r_, d_] := Row[Append[Table[Labeled[ArrayPlot[d[k], ColorRules -> {1 -> tripleColors[k], 0 -> White}, ImageSize -> 145],
       Style[k <> "(t)", 12]], {k, {"R", "L", "D"}}], Style["Rule " <> ToString[r], 14]], "  "];
