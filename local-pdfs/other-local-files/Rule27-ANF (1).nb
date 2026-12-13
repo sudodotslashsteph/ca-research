@@ -1,0 +1,1092 @@
+(* Content-type: application/vnd.wolfram.mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+(* CreatedBy='Wolfram 15.0' *)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+Cell["Rule 27, term by term", "Title",ExpressionUUID->"9a692447-d08a-3d4d-af60-4af8571bcc56"],
+
+Cell["Counting the terms of one cell's polynomial", "Subtitle",ExpressionUUID->"cbc614d7-6948-ce4e-b7ca-7b02da22db02"],
+
+Cell[TextData[{
+ StyleBox["Steph Prime \[CenterDot] December 2026",
+  FontSlant->Italic],
+ "Gemini spotted a strange sequence while surveying the 256 elementary rules. Write one cell of Rule \
+27 as a polynomial over GF(2) in the starting bits, and count its terms after \
+t steps: ",
+ StyleBox["1, 4, 9, 12, 25, 28, 57, 60, 121, \[Ellipsis]",
+  FontWeight->Bold],
+ " The counts go up by 3, then by about double, then by 3 again."
+}], "Text",ExpressionUUID->"eaa1bc6c-ebd3-b34a-a1d1-ef188e136ad4"],
+
+Cell[TextData[{
+ "This notebook computes those polynomials, finds the reason for the pattern, \
+and draws it. The short version: ",
+ StyleBox["compare a cell with its right-hand neighbour two steps later.",
+  FontWeight->Bold],
+ " The two almost always agree. They differ only on a pattern of ",
+ Cell[BoxData[Cell["10",
+   Background->None,ExpressionUUID->"5655b278-5346-0b4d-abab-c0d542c196a2"]], 
+  "InlineCode",ExpressionUUID->"b944b7ac-2b2f-e74f-9d5f-dfd2c0747f0f"],
+ " pairs that grows by one pair every two steps, and that pattern has a power \
+of 2 as its number of terms."
+}], "Text",ExpressionUUID->"c8a1db4b-32bc-3644-a96c-badeaf9bacfb"],
+
+Cell[TextData[{
+ "Everything is mod 2: \"+\" means XOR and multiplication means AND. The \
+proof is in ",
+ ButtonBox["rule27.md",
+  BaseStyle->"Hyperlink",
+  ButtonData->{
+    URL["rule27.md"], None},
+  ButtonNote->"rule27.md"],
+ " (",
+ ButtonBox["PDF",
+  BaseStyle->"Hyperlink",
+  ButtonData->{
+    URL["rule27.pdf"], None},
+  ButtonNote->"rule27.pdf"],
+ "). "
+}], "Text",ExpressionUUID->"072c49d0-6488-f044-9eb7-c7275462cf9c"],
+
+Cell["1. The rule as a polynomial", "Section",ExpressionUUID->"784028f3-540e-4d40-914e-9455e7a0765b"],
+
+Cell[TextData[{
+ "Rule 27 looks at left, centre and right cells ",
+ StyleBox["p",
+  FontSlant->Italic],
+ ", ",
+ StyleBox["q",
+  FontSlant->Italic],
+ ", ",
+ StyleBox["r",
+  FontSlant->Italic],
+ ": "
+}], "CodeText",ExpressionUUID->"bed30501-3f31-904d-a554-e3c448cd5380"],
+
+Cell[BoxData[
+ RowBox[{"RulePlot", "[", 
+  RowBox[{"CellularAutomaton", "[", "27", "]"}], "]"}]], "Input",ExpressionUUI\
+D->"eba908f8-f1d4-9f43-8d47-b366c9152b1f"],
+
+Cell[TextData[{
+ "Its algebraic normal form is 1 + ",
+ StyleBox["q",
+  FontSlant->Italic],
+ " + ",
+ StyleBox["qr",
+  FontSlant->Italic],
+ " + ",
+ StyleBox["pr",
+  FontSlant->Italic],
+ ". Wolfram's ",
+ Cell[BoxData[
+  TemplateBox[{
+   "BooleanConvert", "paclet:ref/BooleanConvert", 
+    "https://reference.wolfram.com/language/ref/BooleanConvert.html"},
+   "TextRefLink",
+   DisplayFunction->(TagBox[
+     ButtonBox[
+      StyleBox[#, ShowStringCharacters -> True, FontFamily -> 
+       "Source Sans Pro"], 
+      BaseStyle -> {"Link", FontColor -> LightDarkSwitched[
+          RGBColor[0.02, 0.286, 0.651], 
+          RGBColor[0.2823, 0.6666, 0.949]]}, ButtonData -> #2, ContentPadding -> 
+      False], 
+     MouseAppearanceTag["LinkHand"]]& )]],ExpressionUUID->
+  "c8b89e1f-52e6-0749-a6bb-896d1c69b913"],
+ " writes the leading 1 as a ",
+ Cell[BoxData[
+  TemplateBox[{
+   "Not", "paclet:ref/Not", 
+    "https://reference.wolfram.com/language/ref/Not.html"},
+   "TextRefLink",
+   DisplayFunction->(TagBox[
+     ButtonBox[
+      StyleBox[#, ShowStringCharacters -> True, FontFamily -> 
+       "Source Sans Pro"], 
+      BaseStyle -> {"Link", FontColor -> LightDarkSwitched[
+          RGBColor[0.02, 0.286, 0.651], 
+          RGBColor[0.2823, 0.6666, 0.949]]}, ButtonData -> #2, ContentPadding -> 
+      False], 
+     MouseAppearanceTag["LinkHand"]]& )]],ExpressionUUID->
+  "f60c2677-0b4c-d548-9e4c-a8acf1a3d9b8"],
+ ": "
+}], "CodeText",ExpressionUUID->"b89908c6-8665-aa4b-82cf-42a843e79566"],
+
+Cell[BoxData[
+ RowBox[{"BooleanConvert", "[", 
+  RowBox[{
+   RowBox[{"BooleanFunction", "[", 
+    RowBox[{"27", ",", 
+     RowBox[{"{", 
+      RowBox[{"p", ",", "q", ",", "r"}], "}"}]}], "]"}], ",", "\"\<ANF\>\""}],
+   "]"}]], "Input",ExpressionUUID->"9a45a249-d90c-a94a-a37a-419ae953e656"],
+
+Cell[TextData[{
+ "Reading it off by cases is easier: if ",
+ StyleBox["r",
+  FontSlant->Italic],
+ " = 0 the new cell is 1 + ",
+ StyleBox["q",
+  FontSlant->Italic],
+ ", and if ",
+ StyleBox["r",
+  FontSlant->Italic],
+ " = 1 it is 1 + ",
+ StyleBox["p",
+  FontSlant->Italic],
+ ". The right neighbour chooses whether the cell copies its own complement or \
+its left neighbour's. "
+}], "Text",ExpressionUUID->"eab48535-bcd2-314b-b08a-30c12ab2a139"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{"f", "[", 
+    RowBox[{"p_", ",", "q_", ",", "r_"}], "]"}], ":=", 
+   RowBox[{"Xor", "[", 
+    RowBox[{"True", ",", "q", ",", 
+     RowBox[{"q", "&&", "r"}], ",", 
+     RowBox[{"p", "&&", "r"}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{"AllTrue", "[", 
+  RowBox[{
+   RowBox[{"Tuples", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"False", ",", "True"}], "}"}], ",", "3"}], "]"}], ",", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"f", " ", "@@", " ", "#"}], "===", 
+     RowBox[{
+      RowBox[{"BooleanFunction", "[", 
+       RowBox[{"27", ",", "3"}], "]"}], " ", "@@", " ", "#"}]}], " ", "&"}]}],
+   "]"}]}], "Input",ExpressionUUID->"0f598206-362b-2f46-9d88-e2b996dc0caa"],
+
+Cell["2. The centre cell after t steps", "Section",ExpressionUUID->"54b7086b-b5e7-8842-8673-30d5f02a4088"],
+
+Cell[TextData[{
+ "Start with independent bits ",
+ StyleBox["x",
+  FontSlant->Italic],
+ "[-t], \[Ellipsis], ",
+ StyleBox["x",
+  FontSlant->Italic],
+ "[t], apply the rule t times, and keep the centre cell. ",
+ Cell[BoxData[Cell["toPoly",
+   Background->None,ExpressionUUID->"56f34184-1c73-f54e-bbca-126737a4f94c"]], 
+  "InlineCode",ExpressionUUID->"0c70e928-7ffb-bc4f-9c4a-38297ac726d3"],
+ " turns Wolfram's ANF into an ordinary polynomial mod 2, so we can count \
+terms and read the degree. "
+}], "Text",ExpressionUUID->"add13bc2-6250-f043-8290-6d4e0023b405"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{"toPoly", "[", "e_", "]"}], ":=", 
+   RowBox[{"PolynomialMod", "[", 
+    RowBox[{
+     RowBox[{"e", " ", "/.", " ", 
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"Not", "->", 
+         RowBox[{"(", 
+          RowBox[{
+           RowBox[{"1", "+", "#"}], " ", "&"}], ")"}]}], ",", 
+        RowBox[{"Xor", "->", "Plus"}], ",", 
+        RowBox[{"And", "->", "Times"}], ",", 
+        RowBox[{"True", "->", "1"}], ",", 
+        RowBox[{"False", "->", "0"}]}], "}"}]}], ",", "2"}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"cell", "[", 
+    RowBox[{"t_", ",", "i_"}], "]"}], ":=", 
+   RowBox[{"Module", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"row", "=", 
+       RowBox[{"Table", "[", 
+        RowBox[{
+         RowBox[{"x", "[", "j", "]"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"j", ",", 
+           RowBox[{"i", "-", "t"}], ",", 
+           RowBox[{"i", "+", "t"}]}], "}"}]}], "]"}]}], "}"}], ",", 
+     "\[IndentingNewLine]", "  ", 
+     RowBox[{
+      RowBox[{"Do", "[", 
+       RowBox[{
+        RowBox[{"row", "=", 
+         RowBox[{"Table", "[", 
+          RowBox[{
+           RowBox[{"f", " ", "@@", " ", 
+            RowBox[{"row", "[", 
+             RowBox[{"[", 
+              RowBox[{
+               RowBox[{"k", "-", "1"}], " ", ";;", " ", 
+               RowBox[{"k", "+", "1"}]}], "]"}], "]"}]}], ",", 
+           RowBox[{"{", 
+            RowBox[{"k", ",", "2", ",", 
+             RowBox[{
+              RowBox[{"Length", "[", "row", "]"}], "-", "1"}]}], "}"}]}], 
+          "]"}]}], ",", 
+        RowBox[{"{", "t", "}"}]}], "]"}], ";", "\[IndentingNewLine]", "  ", 
+      RowBox[{"toPoly", "[", 
+       RowBox[{"BooleanConvert", "[", 
+        RowBox[{
+         RowBox[{"First", "[", "row", "]"}], ",", "\"\<ANF\>\""}], "]"}], 
+       "]"}]}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{"cell", "[", 
+  RowBox[{"2", ",", "0"}], "]"}]}], "Input",ExpressionUUID->"1bfaf07f-3735-\
+3149-9836-312a58c9dea6"],
+
+Cell["\<\
+That is the 9-term polynomial at t = 2. Now the table for t = 0 to 9: \
+\>", "CodeText",ExpressionUUID->"ccdc3d03-ab07-4f4b-8737-437cbda77698"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"stats", "=", 
+   RowBox[{"Table", "[", 
+    RowBox[{
+     RowBox[{"With", "[", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{"c", "=", 
+         RowBox[{"cell", "[", 
+          RowBox[{"t", ",", "0"}], "]"}]}], "}"}], ",", 
+       RowBox[{"{", 
+        RowBox[{"t", ",", 
+         RowBox[{"Length", "[", 
+          RowBox[{"MonomialList", "[", "c", "]"}], "]"}], ",", 
+         RowBox[{"Exponent", "[", 
+          RowBox[{
+           RowBox[{"c", " ", "/.", " ", 
+            RowBox[{
+             RowBox[{"x", "[", "_", "]"}], "->", "z"}]}], ",", "z"}], "]"}]}],
+         "}"}]}], "]"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"t", ",", "0", ",", "9"}], "}"}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{"Grid", "[", 
+  RowBox[{
+   RowBox[{"Prepend", "[", 
+    RowBox[{"stats", ",", 
+     RowBox[{"{", 
+      RowBox[{"\"\<t\>\"", ",", "\"\<terms\>\"", ",", "\"\<degree\>\""}], 
+      "}"}]}], "]"}], ",", 
+   RowBox[{"Frame", "->", "All"}]}], "]"}]}], "Input",ExpressionUUID->\
+"5afe9f8d-a44c-f84e-bc4a-ce1ab62a94f8"],
+
+Cell["\<\
+The formulas from the proof are N(2m) = 2^(m+3) \[Minus] 7 and N(2m+1) = \
+2^(m+3) \[Minus] 4, with degree t + 2 from t = 2 on: \
+\>", "CodeText",ExpressionUUID->"2dde4d1e-9c9f-164a-bb5a-5e644e3e56f2"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{"nFormula", "[", "t_", "]"}], ":=", 
+   RowBox[{"If", "[", 
+    RowBox[{
+     RowBox[{"EvenQ", "[", "t", "]"}], ",", 
+     RowBox[{
+      RowBox[{"2", "^", 
+       RowBox[{"(", 
+        RowBox[{
+         RowBox[{"t", "/", "2"}], "+", "3"}], ")"}]}], "-", "7"}], ",", 
+     RowBox[{
+      RowBox[{"2", "^", 
+       RowBox[{"(", 
+        RowBox[{
+         RowBox[{
+          RowBox[{"(", 
+           RowBox[{"t", "-", "1"}], ")"}], "/", "2"}], "+", "3"}], ")"}]}], "-",
+       "4"}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{"{", 
+  RowBox[{
+   RowBox[{
+    RowBox[{"stats", "[", 
+     RowBox[{"[", 
+      RowBox[{"All", ",", "2"}], "]"}], "]"}], "==", 
+    RowBox[{"nFormula", " ", "/@", " ", 
+     RowBox[{"Range", "[", 
+      RowBox[{"0", ",", "9"}], "]"}]}]}], ",", 
+   RowBox[{
+    RowBox[{"stats", "[", 
+     RowBox[{"[", 
+      RowBox[{
+       RowBox[{"3", " ", ";;"}], ",", "3"}], "]"}], "]"}], "==", 
+    RowBox[{
+     RowBox[{"Range", "[", 
+      RowBox[{"2", ",", "9"}], "]"}], "+", "2"}]}]}], "}"}]}], "Input",Express\
+ionUUID->"2dcd2e9a-9cef-dc43-a10a-3014a8eaa07a"],
+
+Cell[BoxData[
+ RowBox[{"GraphicsRow", "[", 
+  RowBox[{
+   RowBox[{"{", "\[IndentingNewLine]", "  ", 
+    RowBox[{
+     RowBox[{"ListLogPlot", "[", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"stats", "[", 
+          RowBox[{"[", 
+           RowBox[{"All", ",", 
+            RowBox[{"{", 
+             RowBox[{"1", ",", "2"}], "}"}]}], "]"}], "]"}], ",", 
+         RowBox[{"Table", "[", 
+          RowBox[{
+           RowBox[{"{", 
+            RowBox[{"t", ",", 
+             RowBox[{"nFormula", "[", "t", "]"}]}], "}"}], ",", 
+           RowBox[{"{", 
+            RowBox[{"t", ",", "0", ",", "8", ",", "2"}], "}"}]}], "]"}], ",", 
+         
+         RowBox[{"Table", "[", 
+          RowBox[{
+           RowBox[{"{", 
+            RowBox[{"t", ",", 
+             RowBox[{"nFormula", "[", "t", "]"}]}], "}"}], ",", 
+           RowBox[{"{", 
+            RowBox[{"t", ",", "1", ",", "9", ",", "2"}], "}"}]}], "]"}]}], 
+        "}"}], ",", "\[IndentingNewLine]", "   ", 
+       RowBox[{"Joined", "->", 
+        RowBox[{"{", 
+         RowBox[{"False", ",", "True", ",", "True"}], "}"}]}], ",", 
+       RowBox[{"PlotStyle", "->", 
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"PointSize", "[", "Large", "]"}], ",", "Gray", ",", 
+          "Gray"}], "}"}]}], ",", "\[IndentingNewLine]", "   ", 
+       RowBox[{"PlotLabel", "->", "\"\<terms (log scale)\>\""}], ",", 
+       RowBox[{"Frame", "->", "True"}], ",", 
+       RowBox[{"FrameLabel", "->", 
+        RowBox[{"{", 
+         RowBox[{"\"\<t\>\"", ",", "None"}], "}"}]}]}], "]"}], ",", 
+     "\[IndentingNewLine]", "  ", 
+     RowBox[{"ListPlot", "[", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"stats", "[", 
+          RowBox[{"[", 
+           RowBox[{"All", ",", 
+            RowBox[{"{", 
+             RowBox[{"1", ",", "3"}], "}"}]}], "]"}], "]"}], ",", 
+         RowBox[{"Table", "[", 
+          RowBox[{
+           RowBox[{"{", 
+            RowBox[{"t", ",", 
+             RowBox[{"t", "+", "2"}]}], "}"}], ",", 
+           RowBox[{"{", 
+            RowBox[{"t", ",", "2", ",", "9"}], "}"}]}], "]"}]}], "}"}], ",", 
+       RowBox[{"Joined", "->", 
+        RowBox[{"{", 
+         RowBox[{"False", ",", "True"}], "}"}]}], ",", "\[IndentingNewLine]", 
+       "   ", 
+       RowBox[{"PlotStyle", "->", 
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"PointSize", "[", "Large", "]"}], ",", "Gray"}], "}"}]}], ",", 
+       RowBox[{"PlotLabel", "->", "\"\<degree vs t + 2\>\""}], ",", 
+       RowBox[{"Frame", "->", "True"}], ",", 
+       RowBox[{"FrameLabel", "->", 
+        RowBox[{"{", 
+         RowBox[{"\"\<t\>\"", ",", "None"}], "}"}]}]}], "]"}]}], "}"}], ",", 
+   "\[IndentingNewLine]", " ", 
+   RowBox[{"ImageSize", "->", "600"}], ",", 
+   RowBox[{"LabelStyle", "->", "Black"}]}], "]"}]], "Input",ExpressionUUID->\
+"d768728d-aaf5-4045-881f-3d487a7de240"],
+
+Cell["\<\
+The counts sit on two parallel exponential tracks (grey lines), one for even \
+t and one for odd t. From t = 2 on, the degree climbs by exactly one per step. \
+\>", "Text",ExpressionUUID->"3acb5ada-60a0-164d-84ae-eb092b5a0c38"],
+
+Cell["3. Two steps later, one cell to the right", "Section",ExpressionUUID->"ae9ad4bc-c149-6d4b-8894-e320e2417cf1"],
+
+Cell["\<\
+Here is the idea that explains the counts. Compare the cell at site 0 and \
+time t with the cell at site 1 and time t + 2. On a random row they almost \
+always agree. Black marks a disagreement: \
+\>", "CodeText",ExpressionUUID->"7ad85737-0af5-b249-8da9-eb03356b3376"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{"SeedRandom", "[", "27", "]"}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"evo", "=", 
+   RowBox[{"CellularAutomaton", "[", 
+    RowBox[{"27", ",", 
+     RowBox[{"RandomInteger", "[", 
+      RowBox[{"1", ",", "80"}], "]"}], ",", "16"}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{"gap", "=", 
+   RowBox[{"Table", "[", 
+    RowBox[{
+     RowBox[{"BitXor", "[", 
+      RowBox[{
+       RowBox[{"RotateLeft", "[", 
+        RowBox[{
+         RowBox[{"evo", "[", 
+          RowBox[{"[", 
+           RowBox[{"t", "+", "3"}], "]"}], "]"}], ",", "1"}], "]"}], ",", 
+       RowBox[{"evo", "[", 
+        RowBox[{"[", 
+         RowBox[{"t", "+", "1"}], "]"}], "]"}]}], "]"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"t", ",", "0", ",", "14"}], "}"}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{"GraphicsRow", "[", 
+  RowBox[{
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"ArrayPlot", "[", 
+      RowBox[{"evo", ",", 
+       RowBox[{"PlotLabel", "->", "\"\<Rule 27\>\""}]}], "]"}], ",", 
+     RowBox[{"ArrayPlot", "[", 
+      RowBox[{"gap", ",", 
+       RowBox[{
+       "PlotLabel", "->", "\"\<time t+2, site 1  vs  time t, site 0\>\""}]}], 
+      "]"}]}], "}"}], ",", "\[IndentingNewLine]", " ", 
+   RowBox[{"ImageSize", "->", "650"}], ",", 
+   RowBox[{"LabelStyle", "->", "Black"}]}], "]"}]}], "Input",ExpressionUUID->\
+"77736e4e-b4a6-2142-9dec-dda55f8fe989"],
+
+Cell["\<\
+So define the difference \[CapitalDelta](t) = (cell at time t + 2, site 1) + \
+(cell at time t, site 0). As a polynomial it is tiny compared with either \
+cell: \
+\>", "CodeText",ExpressionUUID->"9cf92e67-0181-8e4b-bc53-6ef195ed256e"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{"delta", "[", "t_", "]"}], ":=", 
+   RowBox[{"PolynomialMod", "[", 
+    RowBox[{
+     RowBox[{
+      RowBox[{"cell", "[", 
+       RowBox[{
+        RowBox[{"t", "+", "2"}], ",", "1"}], "]"}], "+", 
+      RowBox[{"cell", "[", 
+       RowBox[{"t", ",", "0"}], "]"}]}], ",", "2"}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{"delta", "[", "1", "]"}]}], "Input",ExpressionUUID->"8caba7f7-4fb9-\
+4840-836e-65297b43b164"],
+
+Cell["4. The pattern of pairs", "Section",ExpressionUUID->"d465b7c8-f58b-c540-9409-92d856e6b362"],
+
+Cell[TextData[{
+ "Let D(j) = x",
+ ButtonBox["j",
+  BaseStyle->"Hyperlink",
+  ButtonData->{
+    URL["1 + x[j+1]"], None},
+  ButtonNote->"1 + x[j+1]"],
+ "; it is 1 exactly when sites j, j+1 read ",
+ Cell[BoxData[Cell["10",
+   Background->None,ExpressionUUID->"327ec494-c719-6446-8a06-442dc6173523"]], 
+  "InlineCode",ExpressionUUID->"ec13a6a5-4ff0-fe49-a606-8246c2540b26"],
+ ". The proof builds two families of patterns from these pairs, spaced three \
+sites apart: "
+}], "Text",ExpressionUUID->"42996100-fb37-f34a-beed-bf835903419c"],
+
+Cell["\<\
+P(n, a): n pairs starting at a, a + 3, \[Ellipsis], b = a + 3(n \[Minus] 1), \
+and the two bits next to the last pair (sites b \[Minus] 1 and b + 2) must \
+differ.\
+\>", "Item",ExpressionUUID->"e5ac0d98-cc05-5b43-bbd3-58cc296dceec"],
+
+Cell["Q(n, a): the same, plus one extra 0 at site a \[Minus] 2.", "Item",ExpressionUUID->"f8e239e4-c26e-2a40-86f1-57e0ce783c7f"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{"pairD", "[", "j_", "]"}], ":=", 
+   RowBox[{
+    RowBox[{"x", "[", "j", "]"}], " ", 
+    RowBox[{"(", 
+     RowBox[{"1", "+", 
+      RowBox[{"x", "[", 
+       RowBox[{"j", "+", "1"}], "]"}]}], ")"}]}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"pP", "[", 
+    RowBox[{"n_", ",", "a_"}], "]"}], ":=", 
+   RowBox[{"With", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"b", "=", 
+       RowBox[{"a", "+", 
+        RowBox[{"3", " ", 
+         RowBox[{"(", 
+          RowBox[{"n", "-", "1"}], ")"}]}]}]}], "}"}], ",", 
+     RowBox[{"PolynomialMod", "[", 
+      RowBox[{
+       RowBox[{
+        RowBox[{"Product", "[", 
+         RowBox[{
+          RowBox[{"pairD", "[", 
+           RowBox[{"a", "+", 
+            RowBox[{"3", " ", "k"}]}], "]"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"k", ",", "0", ",", 
+            RowBox[{"n", "-", "1"}]}], "}"}]}], "]"}], " ", 
+        RowBox[{"(", 
+         RowBox[{
+          RowBox[{"x", "[", 
+           RowBox[{"b", "-", "1"}], "]"}], "+", 
+          RowBox[{"x", "[", 
+           RowBox[{"b", "+", "2"}], "]"}]}], ")"}]}], ",", "2"}], "]"}]}], 
+    "]"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"qQ", "[", 
+    RowBox[{"n_", ",", "a_"}], "]"}], ":=", 
+   RowBox[{"PolynomialMod", "[", 
+    RowBox[{
+     RowBox[{
+      RowBox[{"(", 
+       RowBox[{"1", "+", 
+        RowBox[{"x", "[", 
+         RowBox[{"a", "-", "2"}], "]"}]}], ")"}], " ", 
+      RowBox[{"pP", "[", 
+       RowBox[{"n", ",", "a"}], "]"}]}], ",", "2"}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"pattern", "[", "t_", "]"}], ":=", 
+   RowBox[{"If", "[", 
+    RowBox[{
+     RowBox[{"OddQ", "[", "t", "]"}], ",", 
+     RowBox[{"pP", "[", 
+      RowBox[{
+       RowBox[{
+        RowBox[{"(", 
+         RowBox[{"t", "+", "3"}], ")"}], "/", "2"}], ",", 
+       RowBox[{
+        RowBox[{"-", 
+         RowBox[{"(", 
+          RowBox[{"t", "+", "1"}], ")"}]}], "/", "2"}]}], "]"}], ",", 
+     RowBox[{"qQ", "[", 
+      RowBox[{
+       RowBox[{
+        RowBox[{"t", "/", "2"}], "+", "1"}], ",", 
+       RowBox[{"1", "-", 
+        RowBox[{"t", "/", "2"}]}]}], "]"}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{"Table", "[", 
+  RowBox[{
+   RowBox[{
+    RowBox[{"delta", "[", "t", "]"}], "===", 
+    RowBox[{"pattern", "[", "t", "]"}]}], ",", 
+   RowBox[{"{", 
+    RowBox[{"t", ",", "1", ",", "7"}], "}"}]}], "]"}]}], "Input",ExpressionUUI\
+D->"aa82ada7-18a4-174a-8ebe-18001e5a398b"],
+
+Cell["\<\
+Each step of the rule turns a P into a Q, and each Q into a P with one more \
+pair. Drawn row by row for t = 1 to 9 (black = 1, white = 0, orange = the two \
+bits that must differ, grey = free; the red outline is site t + 1): \
+\>", "CodeText",ExpressionUUID->"10313de2-6625-c34e-8095-a5b2e034ca2f"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{"patternRow", "[", "t_", "]"}], ":=", 
+   RowBox[{"Module", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"n", ",", "a", ",", "b", ",", 
+       RowBox[{"row", "=", 
+        RowBox[{"ConstantArray", "[", 
+         RowBox[{"0", ",", "24"}], "]"}]}]}], "}"}], ",", 
+     "\[IndentingNewLine]", "  ", 
+     RowBox[{
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{"n", ",", "a"}], "}"}], "=", 
+       RowBox[{"If", "[", 
+        RowBox[{
+         RowBox[{"OddQ", "[", "t", "]"}], ",", 
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{
+            RowBox[{"(", 
+             RowBox[{"t", "+", "3"}], ")"}], "/", "2"}], ",", 
+           RowBox[{
+            RowBox[{"-", 
+             RowBox[{"(", 
+              RowBox[{"t", "+", "1"}], ")"}]}], "/", "2"}]}], "}"}], ",", 
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{
+            RowBox[{"t", "/", "2"}], "+", "1"}], ",", 
+           RowBox[{"1", "-", 
+            RowBox[{"t", "/", "2"}]}]}], "}"}]}], "]"}]}], ";", " ", 
+      RowBox[{"b", "=", 
+       RowBox[{"a", "+", 
+        RowBox[{"3", " ", 
+         RowBox[{"(", 
+          RowBox[{"n", "-", "1"}], ")"}]}]}]}], ";", "\[IndentingNewLine]", 
+      "  ", 
+      RowBox[{"Do", "[", 
+       RowBox[{
+        RowBox[{
+         RowBox[{
+          RowBox[{"row", "[", 
+           RowBox[{"[", 
+            RowBox[{"a", "+", 
+             RowBox[{"3", " ", "k"}], "+", "12"}], "]"}], "]"}], "=", "1"}], ";",
+          " ", 
+         RowBox[{
+          RowBox[{"row", "[", 
+           RowBox[{"[", 
+            RowBox[{"a", "+", 
+             RowBox[{"3", " ", "k"}], "+", "13"}], "]"}], "]"}], "=", "2"}]}],
+         ",", 
+        RowBox[{"{", 
+         RowBox[{"k", ",", "0", ",", 
+          RowBox[{"n", "-", "1"}]}], "}"}]}], "]"}], ";", 
+      "\[IndentingNewLine]", "  ", 
+      RowBox[{
+       RowBox[{"row", "[", 
+        RowBox[{"[", 
+         RowBox[{"b", "+", "11"}], "]"}], "]"}], "=", "3"}], ";", " ", 
+      RowBox[{
+       RowBox[{"row", "[", 
+        RowBox[{"[", 
+         RowBox[{"b", "+", "14"}], "]"}], "]"}], "=", "3"}], ";", " ", 
+      RowBox[{"If", "[", 
+       RowBox[{
+        RowBox[{"EvenQ", "[", "t", "]"}], ",", 
+        RowBox[{
+         RowBox[{"row", "[", 
+          RowBox[{"[", 
+           RowBox[{"a", "+", "10"}], "]"}], "]"}], "=", "2"}]}], "]"}], ";", 
+      " ", "row"}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{"ArrayPlot", "[", 
+  RowBox[{
+   RowBox[{"Table", "[", 
+    RowBox[{
+     RowBox[{"patternRow", "[", "t", "]"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"t", ",", "1", ",", "9"}], "}"}]}], "]"}], ",", 
+   "\[IndentingNewLine]", " ", 
+   RowBox[{"ColorRules", "->", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"0", "->", 
+       RowBox[{"GrayLevel", "[", "0.9", "]"}]}], ",", 
+      RowBox[{"1", "->", "Black"}], ",", 
+      RowBox[{"2", "->", "White"}], ",", 
+      RowBox[{"3", "->", "Orange"}]}], "}"}]}], ",", 
+   RowBox[{"Mesh", "->", "True"}], ",", "\[IndentingNewLine]", " ", 
+   RowBox[{"Epilog", "->", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"EdgeForm", "[", 
+       RowBox[{"{", 
+        RowBox[{"Red", ",", "Thick"}], "}"}], "]"}], ",", 
+      RowBox[{"FaceForm", "[", "]"}], ",", 
+      RowBox[{"Table", "[", 
+       RowBox[{
+        RowBox[{"Rectangle", "[", 
+         RowBox[{
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"t", "+", "12"}], ",", 
+            RowBox[{"9", "-", "t"}]}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"t", "+", "13"}], ",", 
+            RowBox[{"10", "-", "t"}]}], "}"}]}], "]"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"t", ",", "1", ",", "9"}], "}"}]}], "]"}]}], "}"}]}], ",", 
+   "\[IndentingNewLine]", " ", 
+   RowBox[{"FrameTicks", "->", 
+    RowBox[{"{", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"Table", "[", 
+         RowBox[{
+          RowBox[{"{", 
+           RowBox[{"t", ",", "t"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"t", ",", "9"}], "}"}]}], "]"}], ",", "None"}], "}"}], ",", 
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{"Table", "[", 
+         RowBox[{
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"s", "+", "12"}], ",", "s"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"s", ",", 
+            RowBox[{"-", "10"}], ",", "12", ",", "2"}], "}"}]}], "]"}], ",", 
+        "None"}], "}"}]}], "}"}]}], ",", "\[IndentingNewLine]", " ", 
+   RowBox[{"Frame", "->", "True"}], ",", 
+   RowBox[{"FrameLabel", "->", 
+    RowBox[{"{", 
+     RowBox[{"\"\<t\>\"", ",", "\"\<site\>\""}], "}"}]}], ",", 
+   RowBox[{"ImageSize", "->", "600"}], ",", 
+   RowBox[{"LabelStyle", "->", "Black"}]}], "]"}]}], "Input",ExpressionUUID->\
+"42831915-8398-1543-9a04-93019e6c9d7e"],
+
+Cell["5. Why the counts add", "Section",ExpressionUUID->"8a5e22cd-88de-5245-997b-81ce97d44ba6"],
+
+Cell["Two facts finish the count.", "Text",ExpressionUUID->"7785d15e-dfe6-ff49-ae16-cd8b22084adb"],
+
+Cell[TextData[{
+ "1. The last pair always starts at site b = t + 1, so ",
+ StyleBox["every term of \[CapitalDelta](t) contains x[t+1]",
+  FontWeight->Bold],
+ ". The cell at time t and site 0 never sees site t + 1. So the two \
+polynomials share no terms, and the count of the cell at time t + 2 is the \
+count at time t plus the count of \[CapitalDelta](t)."
+}], "Text",ExpressionUUID->"784aeecc-2c9d-2f4a-b8e9-5f1f83b4c0e3"],
+
+Cell["\<\
+2. Expanding P(n, a): each factor 1 + x[j+1] gives 2 choices and \
+x[b\[Minus]1] + x[b+2] gives 2 more, all on distinct variables, so P has \
+2^(n+1) terms. The extra factor in Q doubles that. \
+\>", "Text",ExpressionUUID->"606d31a1-aa01-f64f-bf62-b3177ec1747f"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{
+   RowBox[{"Table", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"t", ",", 
+       RowBox[{"Length", "[", 
+        RowBox[{"MonomialList", "[", 
+         RowBox[{"delta", "[", "t", "]"}], "]"}], "]"}], ",", 
+       RowBox[{
+        RowBox[{"Length", "[", 
+         RowBox[{"MonomialList", "[", 
+          RowBox[{"cell", "[", 
+           RowBox[{
+            RowBox[{"t", "+", "2"}], ",", "0"}], "]"}], "]"}], "]"}], "-", 
+        RowBox[{"Length", "[", 
+         RowBox[{"MonomialList", "[", 
+          RowBox[{"cell", "[", 
+           RowBox[{"t", ",", "0"}], "]"}], "]"}], "]"}]}], ",", 
+       "\[IndentingNewLine]", "   ", 
+       RowBox[{"AllTrue", "[", 
+        RowBox[{
+         RowBox[{"MonomialList", "[", 
+          RowBox[{"delta", "[", "t", "]"}], "]"}], ",", 
+         RowBox[{
+          RowBox[{"!", " ", 
+           RowBox[{"FreeQ", "[", 
+            RowBox[{"#", ",", 
+             RowBox[{"x", "[", 
+              RowBox[{"t", "+", "1"}], "]"}]}], "]"}]}], " ", "&"}]}], 
+        "]"}]}], "}"}], ",", 
+     RowBox[{"{", 
+      RowBox[{"t", ",", "1", ",", "7"}], "}"}]}], "]"}], " ", "//", " ", 
+   RowBox[{"Prepend", "[", 
+    RowBox[{"{", 
+     RowBox[{"\"\<t\>\"", ",", "\"\<terms of \[CapitalDelta]\>\"", 
+      ",", "\"\<N(t+2) \[Minus] N(t)\>\"", 
+      ",", "\"\<all contain x[t+1]\>\""}], "}"}], "]"}]}], " ", "//", " ", 
+  RowBox[{
+   RowBox[{"Grid", "[", 
+    RowBox[{"#", ",", 
+     RowBox[{"Frame", "->", "All"}]}], "]"}], " ", "&"}]}]], "Input",Expressio\
+nUUID->"2b0f6301-6474-c041-922a-967cd1f8553f"],
+
+Cell["\<\
+So N(t + 2) \[Minus] N(t) is 8, 16, 16, 32, 32, 64, \[Ellipsis] Starting from \
+N(0) = 1, N(1) = 4 and N(2) = 9, the two formulas follow. The largest term of \
+\[CapitalDelta](t) has degree t + 4, which is why the degree is t + 2. \
+\>", "Text",ExpressionUUID->"4d0169fc-636f-b541-bb42-94fdf65a849f"],
+
+Cell["6. What Lean checks", "Section",ExpressionUUID->"66ca7271-0443-b144-8f13-c74ab8bf391b"],
+
+Cell[TextData[{
+ ButtonBox["Rule27.lean",
+  BaseStyle->"Hyperlink",
+  ButtonData->{
+    URL["Rule27.lean"], None},
+  ButtonNote->"Rule27.lean"],
+ " (Lean 4.14.0, core only) proves a ",
+ StyleBox["closed form for the value",
+  FontWeight->Bold],
+ " of a cell, for every Boolean configuration on the whole integer line and \
+every time t \[GreaterEqual] 2: "
+}], "Text",ExpressionUUID->"5a4d701b-413a-544b-862c-9af61e31d4fc"],
+
+Cell[TextData[{
+ Cell[BoxData[Cell["wolfram_number",
+   Background->None,ExpressionUUID->"2ffa632b-990e-d642-a232-4bd1cd0b63de"]], 
+  "InlineCode",ExpressionUUID->"b5b8b256-8034-5445-aa3d-2772d7f28df1"],
+ ": its local rule ",
+ Cell[BoxData[Cell["!q ^^ (r && (p ^^ q))",
+   Background->None,ExpressionUUID->"95e70267-fc89-a942-9107-a6d40e158cd4"]], 
+  "InlineCode",ExpressionUUID->"6839c313-5f9a-5e41-a724-616648d7c6e1"],
+ " has Wolfram number 27."
+}], "Item",ExpressionUUID->"63ada94d-8e40-4746-88e3-e3195aa0753a"],
+
+Cell[TextData[{
+ Cell[BoxData[Cell["centered_forms",
+   Background->None,ExpressionUUID->"c417d464-425b-e144-b739-a0003c7d7929"]], 
+  "InlineCode",ExpressionUUID->"cf996e4b-9c60-b04c-a969-49cc2e3e2b94"],
+ ": at times 2n + 2 and 2n + 3, the cell at site i equals a short formula (",
+ Cell[BoxData[Cell["evenForm",
+   Background->None,ExpressionUUID->"ff464a11-c50c-2e41-b304-a5a7f3ba1f72"]], 
+  "InlineCode",ExpressionUUID->"14b1abbf-68f7-6a47-bb12-95177a90ed56"],
+ " or ",
+ Cell[BoxData[Cell["oddForm",
+   Background->None,ExpressionUUID->"d3f5907a-c09e-7040-a7b6-3317b6e63856"]], 
+  "InlineCode",ExpressionUUID->"7e8cd842-560e-6047-8084-3e76d9aa35f6"],
+ ") in four or five bits near the left edge of its cone, plus one \"tail \
+summary\" bit that scans the rest of the cone three sites at a time."
+}], "Item",ExpressionUUID->"bd976de8-eb5d-da4d-8150-6dcf81f5190d"],
+
+Cell[TextData[{
+ "The audit lists only the axioms ",
+ StyleBox["propext", "TI"],
+ " and ",
+ Cell[BoxData[Cell["Quot.sound",
+   Background->None,ExpressionUUID->"7149b546-92e2-6c41-baf9-86d9d9899dce"]], 
+  "InlineCode",ExpressionUUID->"8891d6d1-16b5-c748-8504-89dfdab4da46"],
+ "."
+}], "Item",ExpressionUUID->"fbb4371a-ed46-7542-8071-5c327897bd0d"],
+
+Cell[TextData[{
+ "The same closed form, written in Wolfram Language and checked against ",
+ Cell[BoxData[
+  TemplateBox[{
+   "CellularAutomaton", "paclet:ref/CellularAutomaton", 
+    "https://reference.wolfram.com/language/ref/CellularAutomaton.html"},
+   "TextRefLink",
+   DisplayFunction->(TagBox[
+     ButtonBox[
+      StyleBox[#, ShowStringCharacters -> True, FontFamily -> 
+       "Source Sans Pro"], 
+      BaseStyle -> {"Link", FontColor -> LightDarkSwitched[
+          RGBColor[0.02, 0.286, 0.651], 
+          RGBColor[0.2823, 0.6666, 0.949]]}, ButtonData -> #2, ContentPadding -> 
+      False], 
+     MouseAppearanceTag["LinkHand"]]& )]],ExpressionUUID->
+  "0574ca49-22fb-284b-ab31-99ee44ef8104"],
+ " on random rows: "
+}], "CodeText",ExpressionUUID->"3b5f6d6a-081b-4448-ac9e-a7fd2b71a432"],
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{"scan", "[", 
+    RowBox[{"e_", ",", "f_", ",", "g_", ",", "z_"}], "]"}], ":=", 
+   RowBox[{"Xor", "[", 
+    RowBox[{"e", ",", 
+     RowBox[{"f", "&&", 
+      RowBox[{"!", " ", "g"}], "&&", 
+      RowBox[{"Xor", "[", 
+       RowBox[{"e", ",", "z"}], "]"}]}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"summary", "[", 
+    RowBox[{"z_", ",", "0", ",", "j_"}], "]"}], ":=", 
+   RowBox[{"z", "[", "j", "]"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"summary", "[", 
+    RowBox[{"z_", ",", "k_", ",", "j_"}], "]"}], ":=", 
+   RowBox[{"scan", "[", 
+    RowBox[{
+     RowBox[{"z", "[", "j", "]"}], ",", 
+     RowBox[{"z", "[", 
+      RowBox[{"j", "+", "1"}], "]"}], ",", 
+     RowBox[{"z", "[", 
+      RowBox[{"j", "+", "2"}], "]"}], ",", 
+     RowBox[{"summary", "[", 
+      RowBox[{"z", ",", 
+       RowBox[{"k", "-", "1"}], ",", 
+       RowBox[{"j", "+", "3"}]}], "]"}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"evenForm", "[", 
+    RowBox[{"a_", ",", "b_", ",", "c_", ",", "d_", ",", "s_"}], "]"}], ":=", 
+   RowBox[{"Xor", "[", 
+    RowBox[{"b", ",", 
+     RowBox[{
+      RowBox[{"Xor", "[", 
+       RowBox[{"a", ",", "b"}], "]"}], "&&", "c", "&&", 
+      RowBox[{"!", " ", "d"}]}], ",", 
+     RowBox[{"c", "&&", 
+      RowBox[{"!", " ", "a"}], "&&", 
+      RowBox[{"!", " ", "d"}], "&&", "s"}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"oddForm", "[", 
+    RowBox[{"a_", ",", "b_", ",", "c_", ",", "d_", ",", "e_", ",", "s_"}], 
+    "]"}], ":=", 
+   RowBox[{"Xor", "[", 
+    RowBox[{
+     RowBox[{"!", " ", "b"}], ",", 
+     RowBox[{
+      RowBox[{"Xor", "[", 
+       RowBox[{"a", ",", "b"}], "]"}], "&&", "c"}], ",", 
+     RowBox[{"a", "&&", 
+      RowBox[{"!", " ", "b"}], "&&", "d", "&&", 
+      RowBox[{"!", " ", "e"}], "&&", 
+      RowBox[{"Xor", "[", 
+       RowBox[{"c", ",", "s"}], "]"}]}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{
+  RowBox[{
+   RowBox[{"leanForm", "[", 
+    RowBox[{"row_", ",", "t_"}], "]"}], ":=", 
+   RowBox[{"Module", "[", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"n", "=", 
+        RowBox[{"Floor", "[", 
+         RowBox[{
+          RowBox[{"(", 
+           RowBox[{"t", "-", "2"}], ")"}], "/", "2"}], "]"}]}], ",", "z"}], 
+      "}"}], ",", "\[IndentingNewLine]", "  ", 
+     RowBox[{
+      RowBox[{
+       RowBox[{"z", "[", "k_", "]"}], ":=", 
+       RowBox[{
+        RowBox[{"row", "[", 
+         RowBox[{"[", 
+          RowBox[{
+           RowBox[{
+            RowBox[{"(", 
+             RowBox[{
+              RowBox[{"Length", "[", "row", "]"}], "+", "1"}], ")"}], "/", 
+            "2"}], "-", "n", "-", "2", "+", "k"}], "]"}], "]"}], "==", 
+        "1"}]}], ";", "\[IndentingNewLine]", "  ", 
+      RowBox[{"Boole", " ", "@", " ", 
+       RowBox[{"If", "[", 
+        RowBox[{
+         RowBox[{"EvenQ", "[", "t", "]"}], ",", 
+         RowBox[{"evenForm", "[", 
+          RowBox[{
+           RowBox[{"z", "[", "0", "]"}], ",", 
+           RowBox[{"z", "[", "1", "]"}], ",", 
+           RowBox[{"z", "[", "2", "]"}], ",", 
+           RowBox[{"z", "[", "3", "]"}], ",", 
+           RowBox[{"summary", "[", 
+            RowBox[{"z", ",", "n", ",", "4"}], "]"}]}], "]"}], ",", 
+         "\[IndentingNewLine]", "    ", 
+         RowBox[{"oddForm", "[", 
+          RowBox[{
+           RowBox[{"z", "[", "0", "]"}], ",", 
+           RowBox[{"z", "[", "1", "]"}], ",", 
+           RowBox[{"z", "[", "2", "]"}], ",", 
+           RowBox[{"z", "[", "3", "]"}], ",", 
+           RowBox[{"z", "[", "4", "]"}], ",", 
+           RowBox[{"summary", "[", 
+            RowBox[{"z", ",", "n", ",", "5"}], "]"}]}], "]"}]}], "]"}]}]}]}], 
+    "]"}]}], ";"}], "\[IndentingNewLine]", 
+ RowBox[{"AllTrue", "[", 
+  RowBox[{
+   RowBox[{"Range", "[", 
+    RowBox[{"2", ",", "15"}], "]"}], ",", 
+   RowBox[{"Function", "[", 
+    RowBox[{"t", ",", 
+     RowBox[{"AllTrue", "[", 
+      RowBox[{
+       RowBox[{"RandomInteger", "[", 
+        RowBox[{"1", ",", 
+         RowBox[{"{", 
+          RowBox[{"200", ",", 
+           RowBox[{
+            RowBox[{"2", " ", "t"}], "+", "1"}]}], "}"}]}], "]"}], ",", 
+       "\[IndentingNewLine]", "   ", 
+       RowBox[{
+        RowBox[{
+         RowBox[{
+          RowBox[{"CellularAutomaton", "[", 
+           RowBox[{"27", ",", "#", ",", 
+            RowBox[{"{", 
+             RowBox[{"{", "t", "}"}], "}"}]}], "]"}], "[", 
+          RowBox[{"[", 
+           RowBox[{"1", ",", 
+            RowBox[{"t", "+", "1"}]}], "]"}], "]"}], "==", 
+         RowBox[{"leanForm", "[", 
+          RowBox[{"#", ",", "t"}], "]"}]}], " ", "&"}]}], "]"}]}], "]"}]}], 
+  "]"}]}], "Input",ExpressionUUID->"ece1c336-51dc-8742-bc3f-b5de502de3f7"],
+
+Cell[TextData[{
+ ButtonBox["Rule27Count.lean",
+  BaseStyle->"Hyperlink",
+  ButtonData->{
+    URL["Rule27Count.lean"], None},
+  ButtonNote->"Rule27Count.lean"],
+ " (Lean 4.14.0, core only, no ",
+ Cell[BoxData[Cell["sorry",
+   Background->None,ExpressionUUID->"c4326856-c849-dc45-ba0a-fb76e9a0ddea"]], 
+  "InlineCode",ExpressionUUID->"ab95496b-dc37-7d49-aaaf-d3eea6fdc952"],
+ ") proves the ",
+ StyleBox["term counts and the degree",
+  FontWeight->Bold],
+ " at every time. ",
+ Cell[BoxData[Cell["rule27_counts",
+   Background->None,ExpressionUUID->"67abecd4-d420-2041-a0dd-867be0366f38"]], 
+  "InlineCode",ExpressionUUID->"eee3261a-4335-7443-a4bf-3297f3960a1d"],
+ " gives N(2m) = 2^(m+3) \[Minus] 7 and N(2m+1) = 2^(m+3) \[Minus] 4 for \
+every m, and ",
+ Cell[BoxData[Cell["rule27_degree",
+   Background->None,ExpressionUUID->"5e0be246-d69f-4d4f-9218-2c8cbff78044"]], 
+  "InlineCode",ExpressionUUID->"0eec931f-a4a3-2f41-9cb2-3b281548a43e"],
+ " gives degree t + 2 for every t \[GreaterEqual] 2. Here N(t) is the ANF \
+term count of the centre cell after t steps, computed by the \
+M\[ODoubleDot]bius recursion: peel one variable, then count the part without \
+it plus the XOR part with it.\n\n",
+ "The proof follows section 5: ",
+ Cell[BoxData[Cell["S_step",
+   Background->None,ExpressionUUID->"0043edd3-6d6c-ec4d-9e37-9019db146d3f"]], 
+  "InlineCode",ExpressionUUID->"f63486bb-2202-314b-97b8-58f023b8f20a"],
+ " and ",
+ Cell[BoxData[Cell["Qeven_step",
+   Background->None,ExpressionUUID->"65dbc4be-1b39-4a41-b03f-908603d32a1d"]], 
+  "InlineCode",ExpressionUUID->"ab921428-e0e5-704d-b907-bcbbd167b4bb"],
+ " are the two pattern identities P \[RightArrow] Q \[RightArrow] P, ",
+ Cell[BoxData[Cell["delta_forms",
+   Background->None,ExpressionUUID->"8d5af474-da17-8744-b44f-403b5af374a2"]], 
+  "InlineCode",ExpressionUUID->"4a58fe04-0bf4-6041-863f-07c4e682bf83"],
+ " identifies \[CapitalDelta](t) with the pattern at every time, and ",
+ Cell[BoxData[Cell["cnt_add",
+   Background->None,ExpressionUUID->"0bb7636a-9ae6-c24e-8f03-5df788d74564"]], 
+  "InlineCode",ExpressionUUID->"d4c9d688-6b23-6543-adbe-0e093f221efe"],
+ " and ",
+ Cell[BoxData[Cell["dg_add",
+   Background->None,ExpressionUUID->"e501cff0-efa0-8346-a440-ad75e8e2eac6"]], 
+  "InlineCode",ExpressionUUID->"4ad982a0-a75b-304e-9dc3-484565ef0b0f"],
+ " say that counts add and degrees take the maximum when every term of one \
+polynomial contains a variable the other never reads. Both main theorems \
+depend only on the axioms ",
+ Cell[BoxData[Cell["propext",
+   Background->None,ExpressionUUID->"30756745-a4c2-de49-a14c-063657ae1c25"]], 
+  "InlineCode",ExpressionUUID->"2952bd29-62cb-e643-9198-434c6509d4c3"],
+ " and ",
+ Cell[BoxData[Cell["Quot.sound",
+   Background->None,ExpressionUUID->"0de8e13e-e3f4-4f47-bc7b-14e53f257916"]], 
+  "InlineCode",ExpressionUUID->"7f2a63f3-f7ba-bb40-aba4-d65f431a134e"],
+ ". The written proof is in ",
+ ButtonBox["rule27.md",
+  BaseStyle->"Hyperlink",
+  ButtonData->{
+    URL["rule27.md"], None},
+  ButtonNote->"rule27.md"],
+ "."
+}], "Text",ExpressionUUID->"20b01dd0-0a06-a747-9cb9-2788f866b65c"],
+
+Cell["\<\
+Steph Prime \[CenterDot] counts spotted with Gemini \[CenterDot] Lean count proof, notebook and checks: Claude (Opus 5.5) \[CenterDot] December 2026 \[CenterDot] MIT licence\
+\>", "Text",ExpressionUUID->"cf3600b3-71d5-2840-a8ce-c7eceb679037"]
+},
+FrontEndVersion->"15.0 for Microsoft Windows (64-bit) (July 2, 2026)",
+StyleDefinitions->"Default.nb",
+ExpressionUUID->"ef2ca798-92d0-b94f-a0ce-befa9ce72985"
+]
+(* End of Notebook Content *)
