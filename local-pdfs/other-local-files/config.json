@@ -1,0 +1,262 @@
+{
+    "IamFleetRole": "arn:aws:iam::731157187449:role/aws-ec2-spot-fleet-tagging-role",
+    "AllocationStrategy": "capacityOptimized",
+    "TargetCapacity": 8,
+    "ValidFrom": "2026-12-11T18:16:20.000Z",
+    "ValidUntil": "2027-12-11T18:16:20.000Z",
+    "TerminateInstancesWithExpiration": true,
+    "Type": "request",
+    "SpotMaxTotalPrice": "20",
+    "LaunchSpecifications": [
+        {
+            "ImageId": "ami-0e68dc81dc36750a1",
+            "BlockDeviceMappings": [
+                {
+                    "DeviceName": "/dev/xvda",
+                    "Ebs": {
+                        "DeleteOnTermination": true,
+                        "Iops": 3000,
+                        "SnapshotId": "snap-0350e8a69298af15b",
+                        "VolumeSize": 50,
+                        "VolumeType": "gp3",
+                        "Encrypted": false,
+                        "Throughput": 125
+                    }
+                }
+            ],
+            "EbsOptimized": true,
+            "SubnetId": "subnet-0f3e3a919a52dd990, subnet-0c137a334624e81ad, subnet-0ac27adef959a0e3a",
+            "SecurityGroups": [
+                {
+                    "GroupId": "sg-02538bcc8aba6028e"
+                }
+            ],
+            "InstanceType": "c5.large"
+        },
+        {
+            "ImageId": "ami-0e68dc81dc36750a1",
+            "BlockDeviceMappings": [
+                {
+                    "DeviceName": "/dev/xvda",
+                    "Ebs": {
+                        "DeleteOnTermination": true,
+                        "Iops": 3000,
+                        "SnapshotId": "snap-0350e8a69298af15b",
+                        "VolumeSize": 50,
+                        "VolumeType": "gp3",
+                        "Encrypted": false,
+                        "Throughput": 125
+                    }
+                }
+            ],
+            "EbsOptimized": true,
+            "SubnetId": "subnet-0f3e3a919a52dd990, subnet-0c137a334624e81ad, subnet-0ac27adef959a0e3a",
+            "SecurityGroups": [
+                {
+                    "GroupId": "sg-02538bcc8aba6028e"
+                }
+            ],
+            "InstanceType": "c6id.4xlarge"
+        },
+        {
+            "ImageId": "ami-0e68dc81dc36750a1",
+            "BlockDeviceMappings": [
+                {
+                    "DeviceName": "/dev/xvda",
+                    "Ebs": {
+                        "DeleteOnTermination": true,
+                        "Iops": 3000,
+                        "SnapshotId": "snap-0350e8a69298af15b",
+                        "VolumeSize": 50,
+                        "VolumeType": "gp3",
+                        "Encrypted": false,
+                        "Throughput": 125
+                    }
+                }
+            ],
+            "EbsOptimized": true,
+            "SubnetId": "subnet-0f3e3a919a52dd990, subnet-0c137a334624e81ad, subnet-0ac27adef959a0e3a",
+            "SecurityGroups": [
+                {
+                    "GroupId": "sg-02538bcc8aba6028e"
+                }
+            ],
+            "InstanceType": "c5.2xlarge"
+        },
+        {
+            "ImageId": "ami-0e68dc81dc36750a1",
+            "BlockDeviceMappings": [
+                {
+                    "DeviceName": "/dev/xvda",
+                    "Ebs": {
+                        "DeleteOnTermination": true,
+                        "Iops": 3000,
+                        "SnapshotId": "snap-0350e8a69298af15b",
+                        "VolumeSize": 50,
+                        "VolumeType": "gp3",
+                        "Encrypted": false,
+                        "Throughput": 125
+                    }
+                }
+            ],
+            "EbsOptimized": true,
+            "SubnetId": "subnet-0f3e3a919a52dd990, subnet-0c137a334624e81ad, subnet-0ac27adef959a0e3a",
+            "SecurityGroups": [
+                {
+                    "GroupId": "sg-02538bcc8aba6028e"
+                }
+            ],
+            "InstanceType": "c6i.4xlarge"
+        },
+        {
+            "ImageId": "ami-0e68dc81dc36750a1",
+            "BlockDeviceMappings": [
+                {
+                    "DeviceName": "/dev/xvda",
+                    "Ebs": {
+                        "DeleteOnTermination": true,
+                        "Iops": 3000,
+                        "SnapshotId": "snap-0350e8a69298af15b",
+                        "VolumeSize": 50,
+                        "VolumeType": "gp3",
+                        "Encrypted": false,
+                        "Throughput": 125
+                    }
+                }
+            ],
+            "EbsOptimized": true,
+            "SubnetId": "subnet-0f3e3a919a52dd990, subnet-0c137a334624e81ad, subnet-0ac27adef959a0e3a",
+            "SecurityGroups": [
+                {
+                    "GroupId": "sg-02538bcc8aba6028e"
+                }
+            ],
+            "InstanceType": "c6id.12xlarge"
+        },
+        {
+            "ImageId": "ami-0e68dc81dc36750a1",
+            "BlockDeviceMappings": [
+                {
+                    "DeviceName": "/dev/xvda",
+                    "Ebs": {
+                        "DeleteOnTermination": true,
+                        "Iops": 3000,
+                        "SnapshotId": "snap-0350e8a69298af15b",
+                        "VolumeSize": 50,
+                        "VolumeType": "gp3",
+                        "Encrypted": false,
+                        "Throughput": 125
+                    }
+                }
+            ],
+            "EbsOptimized": true,
+            "SubnetId": "subnet-0f3e3a919a52dd990, subnet-0c137a334624e81ad, subnet-0ac27adef959a0e3a",
+            "SecurityGroups": [
+                {
+                    "GroupId": "sg-02538bcc8aba6028e"
+                }
+            ],
+            "InstanceType": "c5.9xlarge"
+        },
+        {
+            "ImageId": "ami-0e68dc81dc36750a1",
+            "BlockDeviceMappings": [
+                {
+                    "DeviceName": "/dev/xvda",
+                    "Ebs": {
+                        "DeleteOnTermination": true,
+                        "Iops": 3000,
+                        "SnapshotId": "snap-0350e8a69298af15b",
+                        "VolumeSize": 50,
+                        "VolumeType": "gp3",
+                        "Encrypted": false,
+                        "Throughput": 125
+                    }
+                }
+            ],
+            "EbsOptimized": true,
+            "SubnetId": "subnet-0f3e3a919a52dd990, subnet-0c137a334624e81ad, subnet-0ac27adef959a0e3a",
+            "SecurityGroups": [
+                {
+                    "GroupId": "sg-02538bcc8aba6028e"
+                }
+            ],
+            "InstanceType": "c5d.24xlarge"
+        },
+        {
+            "ImageId": "ami-0e68dc81dc36750a1",
+            "BlockDeviceMappings": [
+                {
+                    "DeviceName": "/dev/xvda",
+                    "Ebs": {
+                        "DeleteOnTermination": true,
+                        "Iops": 3000,
+                        "SnapshotId": "snap-0350e8a69298af15b",
+                        "VolumeSize": 50,
+                        "VolumeType": "gp3",
+                        "Encrypted": false,
+                        "Throughput": 125
+                    }
+                }
+            ],
+            "EbsOptimized": true,
+            "SubnetId": "subnet-0f3e3a919a52dd990, subnet-0c137a334624e81ad, subnet-0ac27adef959a0e3a",
+            "SecurityGroups": [
+                {
+                    "GroupId": "sg-02538bcc8aba6028e"
+                }
+            ],
+            "InstanceType": "c5d.12xlarge"
+        },
+        {
+            "ImageId": "ami-0e68dc81dc36750a1",
+            "BlockDeviceMappings": [
+                {
+                    "DeviceName": "/dev/xvda",
+                    "Ebs": {
+                        "DeleteOnTermination": true,
+                        "Iops": 3000,
+                        "SnapshotId": "snap-0350e8a69298af15b",
+                        "VolumeSize": 50,
+                        "VolumeType": "gp3",
+                        "Encrypted": false,
+                        "Throughput": 125
+                    }
+                }
+            ],
+            "EbsOptimized": true,
+            "SubnetId": "subnet-0f3e3a919a52dd990, subnet-0c137a334624e81ad, subnet-0ac27adef959a0e3a",
+            "SecurityGroups": [
+                {
+                    "GroupId": "sg-02538bcc8aba6028e"
+                }
+            ],
+            "InstanceType": "c5d.9xlarge"
+        },
+        {
+            "ImageId": "ami-0e68dc81dc36750a1",
+            "BlockDeviceMappings": [
+                {
+                    "DeviceName": "/dev/xvda",
+                    "Ebs": {
+                        "DeleteOnTermination": true,
+                        "Iops": 3000,
+                        "SnapshotId": "snap-0350e8a69298af15b",
+                        "VolumeSize": 50,
+                        "VolumeType": "gp3",
+                        "Encrypted": false,
+                        "Throughput": 125
+                    }
+                }
+            ],
+            "EbsOptimized": true,
+            "SubnetId": "subnet-0f3e3a919a52dd990, subnet-0c137a334624e81ad, subnet-0ac27adef959a0e3a",
+            "SecurityGroups": [
+                {
+                    "GroupId": "sg-02538bcc8aba6028e"
+                }
+            ],
+            "InstanceType": "c7i-flex.large"
+        }
+    ]
+}

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<!-- saved from url=(0044)http://127.0.0.1:8787/posts/rule-30-or-more/ -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The bit behind Wolfram’s “or more” | mishmesh</title>
+<meta name="description" content="A New Kind of Science says Rule 30’s left side reaches period 64 “at 2,107,985,255 or more”. One bit, 1.4 billion cells in, decides it. The bit is 1, so the number is exact.">
+<link rel="canonical" href="https://mishmesh.net/posts/rule-30-or-more/">
+<link rel="alternate" type="application/atom+xml" title="mishmesh" href="http://127.0.0.1:8787/feed.xml">
+<link rel="icon" href="http://127.0.0.1:8787/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./The bit behind Wolfram’s “or more” _ mishmesh_files/site.css">
+<meta name="color-scheme" content="light dark">
+</head>
+<body>
+<a class="skip" href="http://127.0.0.1:8787/posts/rule-30-or-more/#main">Skip to content</a>
+<canvas class="band" data-rule="30" data-seed="1020541317" data-single="0" role="img" aria-label="Rule 30 cellular automaton, seeded from this page's name" width="1905" height="104"></canvas>
+<header class="masthead">
+  <a class="wordmark" href="http://127.0.0.1:8787/index.html">mishmesh</a>
+  <nav aria-label="Site">
+    <a href="http://127.0.0.1:8787/index.html">Posts</a>
+    <a href="http://127.0.0.1:8787/about/index.html">About</a>
+    <a href="http://127.0.0.1:8787/feed.xml">Feed</a>
+  </nav>
+</header>
+<main id="main">
+<article class="post">
+  <h1>The bit behind Wolfram’s “or more”</h1>
+  <p class="dateline"><time datetime="2026-10-17">17 October 2026</time></p>
+  <div class="prose">
+<p>Start Rule 30 from a single black cell and two things grow side by side. The right side looks random; it’s the part people call chaos. The left side is a <em>crystal</em>: every diagonal running parallel to the left edge settles into a repeating pattern. I’ve been staring at that boundary between order and chaos for years. This is the story of the week it finally gave up a secret.</p>
+<h2 id="the-numbers-in-the-book">The numbers in the book</h2>
+<p>The repeating patterns on the left have lengths that only ever double. In 2002, the notes to chapter 2 of <a href="https://wolframscience.com/nksonline/page-871c/"><em>A New Kind of Science</em></a> listed where each doubling first happens, counting depth in from the left edge:</p>
+<table>
+<thead>
+<tr>
+<th>Period doubles</th>
+<th align="right">At depth</th>
+<th align="right">Binary digits</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1 → 2</td>
+<td align="right">3</td>
+<td align="right">2</td>
+</tr>
+<tr>
+<td>2 → 4</td>
+<td align="right">8</td>
+<td align="right">4</td>
+</tr>
+<tr>
+<td>4 → 8</td>
+<td align="right">29</td>
+<td align="right">5</td>
+</tr>
+<tr>
+<td>8 → 16</td>
+<td align="right">400</td>
+<td align="right">9</td>
+</tr>
+<tr>
+<td>16 → 32</td>
+<td align="right">87,867</td>
+<td align="right">17</td>
+</tr>
+<tr>
+<td>32 → 64</td>
+<td align="right">2,107,985,255 <em>or more</em></td>
+<td align="right">31</td>
+</tr>
+</tbody></table>
+<p>Look at the last column. In binary, the depth where period P doubles is about a (P + 1)-bit number, so the number of digits roughly doubles each time.</p>
+<p>And then that “or more”. It stuck with me. Why would a number that precise come with a hedge?</p>
+<h2 id="why-the-hedge">Why the hedge</h2>
+<p>Each diagonal of the crystal is computed from the two diagonals before it. A doubling needs a coincidence. Two neighbouring diagonals have to come out identical, cell for cell, across their whole repeating block. The next diagonal is then pure white, and the one after that is a running total of the repeated pattern. If the pattern has an odd number of black cells, the running total comes back flipped after one block, so the period doubles. The new diagonal’s second half is its first half inverted, like a sine wave crossing its axis.</p>
+<p>If the count is even, nothing doubles, and the crystal can’t decide between a pattern and its colour-flipped twin. That choice gets made by the chaotic side, at the moment the boundary reaches that depth. <a href="https://content.wolfram.com/sites/13/2023/02/16-3-4.pdf">Eric Rowland spotted these choices in 2006</a>, at depth 53,208.</p>
+<p>Following the period-32 crystal forward, the next coin flip comes at depth 1,420,878,969. If it comes up 1, period 64 first appears at exactly 2,107,985,255. If it comes up 0, nothing doubles before depth 3,340,408,060. So 2,107,985,255 is the earliest possible answer. That’s the “or more”.</p>
+<h2 id="reading-the-coin">Reading the coin</h2>
+<p>You can’t get that bit from the crystal. You have to run Rule 30 itself until the boundary gets there, about 1.88 billion steps. The trick is that depth never depends on anything deeper, so you only need to simulate a 600,000-cell band around the boundary instead of the whole growing triangle. We ran it twice, with different made-up cells beyond the band’s far end, so we’d notice if the made-up cells leaked in. Both runs agreed at every checkpoint, and both read the coin at step 1,877,349,410:</p>
+<p><strong>it’s 1.</strong> Period 64 first appears at depth 2,107,985,255, exactly as the book says, and the hedge can go. In the OEIS’s numbering, which counts the edge as 1, that’s the seventh term of <a href="https://oeis.org/A364239">A364239</a>: 2,107,985,256.</p>
+<h2 id="what-comes-next">What comes next</h2>
+<p>Period 128 has to happen. Tigran Nersissian <a href="https://arxiv.org/abs/2609.25077">proved this year</a> that the periods never stop growing. There’s also a short argument for why: the crystal’s rule can be run backwards, so it can never revisit a state, and it runs out of period-64 states eventually.</p>
+<p>But when? A doubling needs two neighbouring 64-cell patterns to match, which is about a 1-in-2<sup>64</sup> coincidence. Counting says the wait averages around 2<sup>65</sup>, about 3.7 × 10<sup>19</sup> diagonals, so a 65-bit number give or take a bit or two. The path to the next white stripe is already completely determined by the numbers we have. It’s just about 10<sup>19</sup> steps long, each one needs the step before it, and on one processor that’s about twelve thousand years. Rule 30’s simple side keeps its secrets by making you do all the work.</p>
+<h2 id="everything-else-we-found">Everything else we found</h2>
+<p>The full field note has the interactive version and the rest: <a href="http://127.0.0.1:8787/notes/rule30-crystal-front/index.html">Rule 30’s crystal front</a>. Highlights:</p>
+<ul>
+<li>The boundary between crystal and chaos is the edge of a <em>difference pattern</em>. Its speed depends on the crystal’s period: 0.2511 cells per step while the period is 16, then 0.24315 for the next 1.88 billion steps.</li>
+<li>The chaotic layer that flips the coins is the same for every starting pattern we tried, so every seed builds the same crystal, at least for the first 150,000 steps. Rowland had wondered whether different starts give different left sides.</li>
+<li>Smaller structure lives between the doublings. Diagonals whose period briefly dips never sit next to each other. They pair up exactly two apart about 1% of the time, a rate you can derive: (3/4)<sup>16</sup>.</li>
+</ul>
+<div class="credits"><h2 id="credits">Credits</h2>
+<p>This is years of my own poking at cellular automata, finally pushed over the line with a lot of help.</p>
+<ul>
+<li><strong>Steph Prime</strong>: the questions and the direction. The order-versus-chaos boundary goes back to my 2025 CA graph library, and the binary-digits pattern came from my notebook.</li>
+<li><strong>Claude</strong> (Anthropic): the crystal-front analysis, the simulations that read the coin, the proofs, and the field note.</li>
+<li><strong>Astra</strong> (ChatGPT Codex, OpenAI): the S = E classification for my CA trace explorer, and the evidence lab.</li>
+<li><strong>Claude Fable</strong> (Anthropic): independent review and replication. It caught that the book had printed the doubling depths first, and found the earlier coin flips at 53,208 and 58,287.</li>
+<li><strong>Built on</strong> Stephen Wolfram’s <em>A New Kind of Science</em> (2002), Eric Rowland (2006), Paolo Xausa and Michael De Vlieger’s OEIS entries A363345 and A364239, Michael Brunnbauer (2019), and Tigran Nersissian (2026).</li>
+</ul>
+</div>
+
+  </div>
+</article>
+<nav class="after" aria-label="More">
+  <a href="http://127.0.0.1:8787/index.html">All posts</a>
+</nav>
+</main>
+<footer class="foot">
+  <p>Written by Steph Prime. Every post credits whoever helped, human or AI, by what they did.</p>
+</footer>
+<script src="./The bit behind Wolfram’s “or more” _ mishmesh_files/ca.js.download" defer=""></script>
+
+
+</body></html>

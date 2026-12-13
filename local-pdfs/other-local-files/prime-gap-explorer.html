@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prime-gap difference layers</title>
+<style>
+:root {color-scheme:light dark;--font-size-base:15px;--background:light-dark(#fff,#1d2228);--foreground:light-dark(#182736,#eef2f5);--border:light-dark(#c4cbd0,#606973);--muted-foreground:light-dark(#4b5761,#bec7cf);--orange:light-dark(#e49a41,#bd7534);--blue:light-dark(#1269b3,#80bfff);--pgl-ink-on-orange:#171c20}
+*{box-sizing:border-box}
+body{margin:0;background:var(--background);color:var(--foreground);font:400 var(--font-size-base)/1.45 system-ui,sans-serif}
+main{max-width:780px;margin:0 auto;padding:clamp(12px,3vw,30px)}
+h2,h3{margin:0;font-weight:500}h2{font-size:1.45em}h3{font-size:1.05em}
+.viz-row,.viz-controls{display:flex;flex-wrap:wrap;gap:.55rem 1rem;align-items:center}
+.form-label{display:grid;gap:.22rem}.form-select{font:inherit;color:inherit;background:var(--background);border:1px solid var(--border);border-radius:4px;min-height:34px;max-width:100%;padding:.2em .4em}
+.form-check{display:flex;align-items:center;gap:.35rem;min-height:34px}.form-check-input{accent-color:var(--foreground)}
+.viz-controls .form-label{max-width:100%}.text-small{font-size:.84em}.text-muted{color:var(--muted-foreground)}.tabular-nums{font-variant-numeric:tabular-nums}
+@media(pointer:coarse){.form-check,.form-select{min-height:44px}.form-select{font-size:16px}}
+</style>
+</head><body><main>
+<section id="prime-gap-layer-inspector" aria-labelledby="pgl-title">
+  <h2 id="pgl-title">Prime-gap difference layers</h2>
+  <div class="viz-controls">
+    <label class="form-label">Starting row
+      <select data-field="seed" class="form-select">
+        <option value="prime18">First 18 normalized prime gaps</option>
+        <option value="prime36">First 36 normalized prime gaps</option>
+        <option value="prime8">First 8 normalized prime gaps</option>
+        <option value="interior">Prime gaps 255–259 · interior cone</option>
+        <option value="synthetic">First 8 gaps, with final 2 changed to 6</option>
+      </select>
+    </label>
+    <label class="form-label">Cell display
+      <select data-field="mode" class="form-select">
+        <option value="magnitude">Exact magnitude</option>
+        <option value="parity">Parity · Rule 102</option>
+        <option value="threshold">Threshold indicator</option>
+        <option value="union">Union of single-seed XOR patterns</option>
+      </select>
+    </label>
+  </div>
+  <div class="viz-row pgl-position">
+    <label class="form-label">Row <select class="form-select" data-field="row"></select></label>
+    <label class="form-label">Column <select class="form-select" data-field="column"></select></label>
+    <label class="form-label">Threshold k <select class="form-select" data-field="threshold"></select></label>
+    <label class="form-check"><input class="form-check-input" data-field="trace" type="checkbox" checked><span class="form-check-label">Trace larger parents for values ≥ k</span></label>
+  </div>
+  <div class="pgl-plot">
+    <svg data-field="plot" role="img" aria-label="Triangular difference diagram. Select a cell by tapping or using the row and column selectors."></svg>
+  </div>
+  <div data-field="legend" class="viz-row text-small" aria-label="Color key"></div>
+  <div aria-live="polite" aria-atomic="true" class="pgl-inspection">
+    <h3 data-field="detail"></h3>
+    <div data-field="values" class="tabular-nums"></div>
+    <div data-field="layers" class="text-small"></div>
+    <div data-field="wall" class="text-small text-muted"></div>
+  </div>
+</section>
+<style>
+#prime-gap-layer-inspector {display:grid; gap:calc(var(--font-size-base) * .8); min-width:0}
+#prime-gap-layer-inspector .pgl-position {align-items:end}
+#prime-gap-layer-inspector .pgl-position label {min-width:0}
+#prime-gap-layer-inspector .pgl-plot svg {display:block;width:100%;color:var(--foreground);overflow:visible}
+#prime-gap-layer-inspector .pgl-plot {min-width:0}
+#prime-gap-layer-inspector .pgl-label {fill:var(--muted-foreground)}
+#prime-gap-layer-inspector .pgl-mark-label {pointer-events:none;dominant-baseline:central;text-anchor:middle}
+#prime-gap-layer-inspector .pgl-inspection {display:grid;gap:calc(var(--font-size-base) * .25)}
+#prime-gap-layer-inspector .pgl-key {display:inline-flex;gap:.35em;align-items:center}
+#prime-gap-layer-inspector .pgl-swatch {display:inline-block;width:.9em;height:.9em;box-sizing:border-box;border:1px solid var(--border)}
+#prime-gap-layer-inspector .pgl-key-trace {display:inline-block;width:1.1em;border-top:2px solid var(--blue)}
+#prime-gap-layer-inspector .pgl-key-selection {display:inline-block;width:.9em;height:.9em;border:2px solid var(--blue);box-sizing:border-box}
+</style>
+<script>
+(() => {
+  const root = document.getElementById("prime-gap-layer-inspector");
+  if (!root) return;
+  const field = name => root.querySelector('[data-field="' + name + '"]');
+  const fields = Object.fromEntries(["seed","mode","row","column","threshold","trace","plot","legend","detail","values","layers","wall"].map(key => [key,field(key)]));
+  const svgNS = "http://www.w3.org/2000/svg";
+  const baseState = {seed:"interior", mode:"magnitude", row:4, column:0, threshold:3, trace:true};
+
+  function oddPrimes(count) {
+    const primes = [];
+    for (let n=3; primes.length<count; n+=2) {
+      let prime = true;
+      for (let d=3; d*d<=n; d+=2) if (n%d===0) { prime = false; break; }
+      if (prime) primes.push(n);
+    }
+    return primes;
+  }
+
+  function triangle(initial, nextValue) {
+    const rows = [initial];
+    while (rows.at(-1).length > 1) {
+      const last = rows.at(-1);
+      rows.push(last.slice(1).map((right, i) => nextValue(last[i],right)));
+    }
+    return rows;
+  }
+
+  function buildDataset(width, offset=0, modified=false) {
+    const primes = oddPrimes(width+1+offset).slice(offset);
+    const gaps = primes.slice(1).map((prime,i) => (prime-primes[i])/2-1);
+    if (modified) gaps[gaps.length-1]=6;
+    const exact = triangle(gaps, (left,right) => Math.abs(left-right));
+    const parity = triangle(gaps.map(value => value%2), (center,right) => (102 >> (2*center+right)) & 1);
+    // The threshold-k union contains a cell if any seed of value >= k reaches it
+    // in that seed's own XOR diagram. Record the strongest such seed once.
+    const strongestSeed = exact.map(row => row.map(() => 0));
+    gaps.forEach((value,seed) => {
+      if (value===0) return;
+      const single = triangle(gaps.map((_,i) => Number(i===seed)), (left,right) => left ^ right);
+      single.forEach((cells,r) => cells.forEach((active,c) => {
+        if (active) strongestSeed[r][c]=Math.max(strongestSeed[r][c],value);
+      }));
+    });
+    return {primes,gaps,exact,parity,strongestSeed,offset,modified,maximum: Math.max(...gaps)};
+  }
+  const datasets = {prime18:buildDataset(18), prime36:buildDataset(36), prime8:buildDataset(8), interior:buildDataset(5,255), synthetic:buildDataset(8,0,true)};
+  let state = {...baseState};
+
+  function clampInteger(value, max, fallback, min=0) {
+    return Number.isInteger(value) ? Math.min(max, Math.max(min,value)) : fallback;
+  }
+  function normalize(input) {
+    const seed = Object.hasOwn(datasets,input.seed) ? input.seed : baseState.seed;
+    const data = datasets[seed];
+    const row = clampInteger(input.row,data.exact.length-1,seed==="interior" ? baseState.row : 1);
+    return {seed, mode:["magnitude","parity","threshold","union"].includes(input.mode) ? input.mode : baseState.mode,
+      row, column:clampInteger(input.column,data.exact[row].length-1,0),
+      threshold:clampInteger(input.threshold,data.maximum,seed==="interior" ? baseState.threshold : 2,1),trace:input.trace!==false};
+  }
+  function save() {
+    const result=window.openai?.setWidgetState?.({modelContent:{...state},privateContent:null});
+    result?.catch?.(() => {});
+  }
+  const restore = saved => {
+    if (!saved?.modelContent) return;
+    state=normalize(saved.modelContent); render();
+  };
+  window.addEventListener("openai:set_globals", event => restore(event.detail?.globals?.widgetState));
+  function valuesList(select, max, value, min=0, offset=0) {
+    const options=[];
+    for (let i=min;i<=max;i++) options.push(new Option(String(i+offset),String(i)));
+    select.replaceChildren(...options); select.value=String(value);
+  }
+  function drawSVG(name,atts,parent) {
+    const node=document.createElementNS(svgNS,name);
+    for (const [key,value] of Object.entries(atts)) node.setAttribute(key,value);
+    parent.append(node);
+    return node;
+  }
+  function traceCells(data) {
+    let {row,column,threshold}=state;
+    if (!state.trace || data.exact[row][column]<threshold) return [];
+    const steps=[[row,column]];
+    while (row>0) {
+      const parents=data.exact[--row];
+      if (parents[column+1] > parents[column]) column++;
+      steps.push([row,column]);
+    }
+    return steps;
+  }
+  function color(value) {
+    if (value===0) return "var(--background)";
+    if (state.mode==="threshold" || value>1) return "var(--orange)";
+    return "var(--foreground)";
+  }
+  function displayValue(data,r,c) {
+    const exact=data.exact[r][c];
+    if (state.mode==="parity") return data.parity[r][c];
+    if (state.mode==="threshold") return Number(exact>=state.threshold);
+    if (state.mode==="union") return Number(data.strongestSeed[r][c]>=state.threshold);
+    return exact;
+  }
+  function drawPlot() {
+    const svg=fields.plot, data=datasets[state.seed], count=data.gaps.length;
+    const width=Math.max(240,root.clientWidth), left=34, top=23;
+    const square=Math.min(count<=8 ? 42 : 24,(width-left-6)/count);
+    const offset=left, height=top+count*square+3;
+    svg.style.height=height+"px";
+    svg.setAttribute("viewBox","0 0 "+width+" "+height);
+    const viewName=fields.mode.selectedOptions[0].textContent;
+    svg.setAttribute("aria-label",viewName+". "+count+" difference rows starting at absolute column "+data.offset+", threshold "+state.threshold+". Select a cell by tapping, or use the row and column selectors.");
+    svg.replaceChildren();
+    const axis=drawSVG("g",{class:"pgl-label text-small"},svg);
+    drawSVG("text",{x:offset-6,y:14,"text-anchor":"end"},axis).textContent="Row";
+    drawSVG("text",{x:offset,y:14},axis).textContent=data.offset ? "Column "+data.offset : "Column 0 · wall";
+    drawSVG("text",{x:offset+count*square,y:14,"text-anchor":"end"},axis).textContent= String(data.offset+count-1);
+    const marks=drawSVG("g",{},svg);
+    for (let r=0;r<count;r++) {
+      if (r===0 || r===count-1 || (r%Math.max(1,Math.ceil(34/square))===0 && r<count-2))
+        drawSVG("text",{x:offset-6,y:top+(r+.5)*square,"text-anchor":"end","dominant-baseline":"central",class:"pgl-label text-small"},svg).textContent=String(r);
+      for (let c=0;c<count-r;c++) {
+        const v=displayValue(data,r,c),x=offset+c*square,y=top+r*square;
+        drawSVG("rect",{x,y,width:square,height:square,fill:color(v),stroke:"var(--border)","stroke-width":.65,
+          "data-row":r,"data-column":c,class:"cursor-interaction","data-tooltip":"Row "+r+", column "+(c+data.offset)+" · "+viewName+" = "+v},marks);
+        if (square>=18)
+          drawSVG("text",{x:x+square/2,y:y+square/2,class:"pgl-mark-label text-small",fill:v===1 && state.mode!=="threshold" ? "var(--background)" : v>0 ? "var(--pgl-ink-on-orange, var(--foreground))" : "var(--foreground)"},marks).textContent=String(v);
+      }
+    }
+    const overlay=drawSVG("g",{"pointer-events":"none"},svg);
+    const steps=traceCells(data);
+    if (steps.length>1) {
+      const points=steps.map(([r,c]) => [offset+(c+.5)*square,top+(r+.5)*square].join(",")).join(" ");
+      drawSVG("polyline",{points,fill:"none",stroke:"var(--background)","stroke-width":4.6,"stroke-linejoin":"round"},overlay);
+      drawSVG("polyline",{points,fill:"none",stroke:"var(--blue)","stroke-width":2.1,"stroke-linejoin":"round"},overlay);
+    }
+    const x=offset+state.column*square,y=top+state.row*square;
+    drawSVG("rect",{x:x+1.5,y:y+1.5,width:square-3,height:square-3,fill:"none",stroke:"var(--background)","stroke-width":3.3},overlay);
+    drawSVG("rect",{x:x+1.5,y:y+1.5,width:square-3,height:square-3,fill:"none",stroke:"var(--blue)","stroke-width":1.9},overlay);
+  }
+  function legend() {
+    const keys = state.mode==="magnitude" ? [[0,"0"],[1,"1"],[2,"2 or more"]]
+      : state.mode==="parity" ? [[0,"Even"],[1,"Odd"]]
+      : state.mode==="union" ? [[0,"No single seed ≥ "+state.threshold+" reaches this cell"],[1,"At least one reaches it"]]
+      : [[0,"Below "+state.threshold],[1,"At least "+state.threshold]];
+    const entries=keys.map(([v,label]) => {
+      const span=document.createElement("span"),swatch=document.createElement("i");
+      span.className="pgl-key"; swatch.className="pgl-swatch"; swatch.style.background=color(v);
+      span.append(swatch,document.createTextNode(label));return span;
+    });
+    for (const [name,label] of [["pgl-key-selection","Selected cell"],["pgl-key-trace","Larger-parent trace (exact values)"]]) {
+      if (name==="pgl-key-trace" && traceCells(datasets[state.seed]).length<2) continue;
+      const span=document.createElement("span"),sample=document.createElement("i");
+      span.className="pgl-key";sample.className=name;span.append(sample,document.createTextNode(label));entries.push(span);
+    }
+    fields.legend.replaceChildren(...entries);
+  }
+  function render() {
+    const data=datasets[state.seed], {row,column,threshold}=state, v=data.exact[row][column];
+    fields.seed.value=state.seed;fields.mode.value=state.mode;fields.trace.checked=state.trace;
+    valuesList(fields.row,data.exact.length-1,row);
+    valuesList(fields.column,data.exact[row].length-1,column,0,data.offset);
+    valuesList(fields.threshold,data.maximum,threshold,1);
+    fields.detail.textContent="Row "+row+" · column "+(column+data.offset)+(column+data.offset===0 ? " · left wall" : "");
+    let source;
+    if (row>0) {
+      const [a,b]=data.exact[row-1].slice(column,column+2);
+      source="|"+a+" − "+b+"| = "+v;
+      const first=Math.min(a,b)+1, last=Math.max(a,b);
+      const different = last<first ? "none" : last===first ? String(first) : first+" through "+last;
+      fields.layers.textContent="At k = "+threshold+", parent indicators are "+Number(a>=threshold)+" and "+Number(b>=threshold)+". Parent indicators differ at levels "+different+" ("+v+" total).";
+    } else {
+      source = !(data.modified && column===data.gaps.length-1) ? "("+data.primes[column+1]+" − "+data.primes[column]+") / 2 − 1 = "+v : "Synthetic last gap: 2 changed to "+v;
+      fields.layers.textContent="Occupied threshold levels: "+(v===0 ? "none" : v===1 ? "1" : "1 through "+v)+".";
+    }
+    const union=Number(data.strongestSeed[row][column]>=threshold);
+    fields.values.textContent=source+"   ·   parity "+data.parity[row][column]+"   ·   indicator ≥ "+threshold+" is "+Number(v>=threshold)+"   ·   single-seed XOR union "+union;
+    const wallRows=data.exact.flatMap((numbers,t) => numbers[0]>=threshold ? [t] : []);
+    fields.wall.textContent=data.offset ? "Interior cone at columns 255–259. The actual prime-gap wall is column 0." : (data.modified ? "Synthetic left-wall" : "Left-wall")+" cells ≥ "+threshold+" in this finite sample: "+(wallRows.length ? wallRows.length+" (first at row "+wallRows[0]+")" : "0")+".";
+    legend();drawPlot();
+  }
+  fields.plot.addEventListener("click",event => {
+    const cell=event.target.closest("[data-row]");if (!cell) return;
+    state.row=Number(cell.dataset.row);state.column=Number(cell.dataset.column);render();save();
+  });
+  for (const key of ["seed","mode","row","column","threshold","trace"]) {
+    fields[key].addEventListener("change",() => {
+      if(key==="seed") {
+        state.seed=fields.seed.value;state.threshold=state.seed==="interior" ? 3 : 2;
+        const apex=["interior","prime8","synthetic"].includes(state.seed);
+        state.row=apex ? datasets[state.seed].exact.length-1 : 1;state.column=apex ? 0 : 7;
+      } else if(key==="mode") state.mode=fields.mode.value;
+      else if(key==="trace") state.trace=fields.trace.checked;
+      else state[key]=Number(fields[key].value);
+      state=normalize(state);render();save();
+    });
+  }
+  if (window.openai?.widgetState?.modelContent) state=normalize(window.openai.widgetState.modelContent);
+  render();new ResizeObserver(drawPlot).observe(root.querySelector(".pgl-plot"));
+})();
+</script>
+</main></body></html>
